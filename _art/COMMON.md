@@ -105,9 +105,17 @@ TITLE: write the Japanese title <<ここに題字>> across the bottom of the bad
 
 `<<ここに題字>>` は、そのゲームの名前にさしかえる（例: `アフロ追い比べ`）。
 
-**日本語が崩れて出てきたら**、文字なしでもう一度描いてもらって、
-`python _art/tools/badge.py <元のPNG> <題字> images/icon/<key>.webp` で乗せる。
-そっちは保険。まずは生成でやってみること。
+**題字をあとから code で乗せるのは禁止。** 一度その逃げ道を作ったら、崩れるたびにそっちへ
+流れて、4枚ぶん「ダサすぎる」と言われてやりなおしになった（2026-11-29）。
+`_art/tools/badge.py` は消してある。
+
+**日本語が崩れて出てきたら、崩れたほうを捨てて、題字ごと描きなおす。**
+`_art/race/sheets/RACE_ICON_v4.png` と `_art/mori/sheets/MORI_ICON_v2.png` が、
+何回か描きなおして題字がきれいに出た実物。**この2枚を添付して「そっくりに」と頼むと通る。**
+やりなおしかたの実例は `_art/icon/Codex生成指示_アイコン題字.md`。
+
+出てきた絵をサイトのアイコンにするのは `python _art/tools/icon.py <元のPNG> images/icon/<key>.webp`。
+あきを詰めて320pxのwebpにするだけで、字には触らない。
 
 ---
 

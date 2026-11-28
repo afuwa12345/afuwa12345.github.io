@@ -124,8 +124,8 @@ TITLE: write the Japanese title 「アフロ五目ならべ」 across the bottom
 ## 3. 絵が出てきたあと（人の作業）
 
 1. 5枚を `_art/gomoku/sheets/` に置いてコミット・push する
-2. 題字がどうしても出なかったアイコンは、題字なしのまま置いておけばよい。
-   `python _art/tools/badge.py _art/gomoku/sheets/GOMOKU_ICON.png アフロ五目ならべ images/icon/gomoku.webp`
-   で後から乗せられる（アフロくずしはこれで直した）
+2. アイコンは `python _art/tools/icon.py _art/gomoku/sheets/GOMOKU_ICON.png images/icon/gomoku.webp`。
+   **題字をあとから乗せる道具は無い。** 題字が出なかったら描きなおすこと
+   （`_art/icon/Codex生成指示_アイコン題字.md`）
 3. 切り分けは作る側（ルーティンか Claude）がやる。石と顔は**同じ台紙にそろえる**こと。
    そろえないと、置いた石が1つずつ上下にずれる

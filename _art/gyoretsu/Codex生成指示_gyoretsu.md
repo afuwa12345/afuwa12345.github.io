@@ -119,9 +119,9 @@ TITLE: write the Japanese title 「アフロ行列」 across the bottom of the b
 
 1. 5枚を `_art/gyoretsu/sheets/` に置いて**コミット・push する**。
    push しないとクラウドのルーティンからは見えない（11/29 はこれで、せっかくの絵が使われなかった）
-2. 題字がどうしても出なかったアイコンは、題字なしのまま置いておけばよい。
-   `python _art/tools/badge.py _art/gyoretsu/sheets/GYORETSU_ICON.png アフロ行列 images/icon/gyoretsu.webp`
-   で後から乗せられる（アフロくずしと五目ならべはこれで入れた）
+2. アイコンは `python _art/tools/icon.py _art/gyoretsu/sheets/GYORETSU_ICON.png images/icon/gyoretsu.webp`。
+   **題字をあとから乗せる道具は無い（消した）。** 題字が出なかったら、
+   `_art/race/sheets/RACE_ICON_v4.png` を添付して「この題字とそっくりに」と頼んで描きなおすこと
 3. 切り分けは作る側（ルーティンか Claude）がやる。
    **先頭と体は、`split4.py` ではなく `_art/gomoku/cut.py` のやりかたで切ること。**
    1枚ずつ余白を詰めると、4方向で大きさが変わって行列がつながらない。
