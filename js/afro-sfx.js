@@ -165,6 +165,14 @@
       kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
       hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1]
     },
+    /* 五目ならべ。畳の部屋。考えながら、じりじり間合いをつめる */
+    gomoku: {
+      bpm: 104, root: 220, scale: SCALE_MIN, wave: 'triangle',
+      lead: [0, null, 2, null, 3, null, 2, null, 4, null, 3, null, 2, null, 0, null],
+      bass: [0, null, null, null, 3, null, null, null, 5, null, null, null, 4, null, 3, null],
+      kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+      hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1]
+    },
     /* 探しもの。こそこそ歩きまわる感じ */
     find: {
       bpm: 126, root: 175, scale: SCALE_MIN, wave: 'triangle',
@@ -254,7 +262,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();

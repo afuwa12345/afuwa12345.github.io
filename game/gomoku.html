@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロ五目ならべ｜AFRO Horse</title>
+<meta name="description" content="アフワとブルマで先に5つ並べたほうが勝ちの五目ならべ（15路）。相手の強さは10段から選べて、1台を交代でまわすふたり対戦もできる無料ゲーム。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/gomoku.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/gomoku.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロ五目ならべ｜AFRO Horse">
+<meta property="og:description" content="先に5つ並べたら勝ち。ブルマの強さは10段から選べる。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/gomoku.webp); --veil: .58; }
+
+  /* ===== 場 =====
+     奥に夏の夕方の座敷をゆっくり流して、手前に盤を浮かせる。
+     盤だけ置くと一枚絵の上に石が乗っているだけに見えるので、
+     奥と手前の両方をいつも動かしている。 */
+  #scPlay { padding-bottom: 6px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  #stage {
+    --bgs: url(../images/bg/gomoku.webp);
+    --sveil: .46;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px;
+    perspective: 950px;
+    overflow: hidden;
+    container-type: size;
+  }
+  /* ちょうちんのあかり。ゆっくり明るくなったり暗くなったりする */
+  #stage::after {
+    content: ''; position: absolute; inset: -6%;
+    background: radial-gradient(42% 34% at 50% 10%, rgba(255, 201, 120, .26), transparent 70%);
+    animation: gLamp 4.6s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes gLamp { from { opacity: .4; } to { opacity: 1; } }
+
+  /* ===== 盤 =====
+     置いた場所のほうへ傾いて、ゆっくり戻る。
+     さわっていないあいだも、ほんの少しだけ息をしている。 */
+  .g-wrap {
+    position: relative;
+    width: min(100cqw, 100cqh, 430px);
+    aspect-ratio: 1 / 1;
+    transform-style: preserve-3d;
+    transition: transform .42s cubic-bezier(.22, 1.4, .36, 1);
+    will-change: transform;
+  }
+  .g-breathe { position: absolute; inset: 0; animation: gBreathe 6s ease-in-out infinite alternate; }
+  @keyframes gBreathe { from { scale: 1; } to { scale: 1.012; } }
+
+  .g-board {
+    position: absolute; inset: 0;
+    background: url(../images/gomoku/board.webp) center/100% 100% no-repeat;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .6));
+  }
+  /* 木の照り。ずっと斜めに流れている */
+  .g-sheen {
+    position: absolute; inset: 5%;
+    border-radius: 5px; overflow: hidden; pointer-events: none;
+    mix-blend-mode: screen; opacity: .42;
+  }
+  .g-sheen::before {
+    content: ''; position: absolute; inset: -40%;
+    background: linear-gradient(118deg,
+      transparent 38%, rgba(255, 236, 190, .18) 47%,
+      rgba(255, 255, 255, .24) 50%, rgba(255, 236, 190, .18) 53%, transparent 62%);
+    animation: gSheen 8.2s linear infinite;
+  }
+  @keyframes gSheen { from { transform: translateX(-62%); } to { transform: translateX(62%); } }
+
+  /* ===== 線とマス =====
+     五目は「交点」に置く。線を引く箱と、押す箱は、わざとずらしてある。
+       線の箱 … 9% の内がわ。はしからはしまでを14で割った所に線を引く
+       押す箱 … 線の箱より、マス半分ぶん（82%/28 = 2.929%）だけ外に広い
+     こうすると 15 等分したマスのまん中が、ちょうど線の交点に来る。 */
+  .g-lines {
+    position: absolute; inset: 9%;
+    --ln: rgba(60, 32, 8, .55);
+    background-image:
+      repeating-linear-gradient(to right,  var(--ln) 0 1px, transparent 1px calc(100% / 14)),
+      repeating-linear-gradient(to bottom, var(--ln) 0 1px, transparent 1px calc(100% / 14));
+    /* いちばん右と下の線は repeating では出ないので、影で足す */
+    box-shadow: inset -1px 0 0 var(--ln), inset 0 -1px 0 var(--ln);
+    pointer-events: none;
+  }
+
+  .g-cells {
+    position: absolute; inset: 6.071%;
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .g-c { position: relative; }
+  /* 星（碁盤にある黒い点） */
+  .g-c.star::before {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%; background: rgba(60, 32, 8, .72);
+  }
+
+  /* 石。4枚とも同じ台紙（180x180・芯148px）に切ってあるので、
+     src を差しかえるだけで位置も大きさもそろう */
+  .g-s {
+    position: absolute; left: 50%; top: 50%;
+    width: 112%; height: auto;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55));
+  }
+  .g-s.drop { animation: gDrop .28s cubic-bezier(.3, 1.6, .4, 1); }
+  @keyframes gDrop {
+    0%   { transform: translate(-50%, -140%) scale(.6, 1.2); opacity: 0; }
+    55%  { transform: translate(-50%, -46%) scale(1.16, .84); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1, 1); }
+  }
+
+  /* 5つそろった石。順番に光ってはねる */
+  .g-s.win {
+    width: 134%;
+    animation: gWin .5s cubic-bezier(.2, 1.5, .4, 1) backwards;
+    z-index: 4;
+  }
+  @keyframes gWin {
+    0%   { transform: translate(-50%, -50%) scale(.82); }
+    50%  { transform: translate(-50%, -64%) scale(1.22); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+
+  /* 置いた瞬間の光 */
+  .g-c.flash::after {
+    content: ''; position: absolute; inset: -40%;
+    background: radial-gradient(circle, rgba(255, 255, 255, .95), transparent 66%);
+    animation: gFlash .32s ease-out forwards;
+    pointer-events: none; z-index: 5;
+  }
+  @keyframes gFlash { from { opacity: 1; } to { opacity: 0; transform: scale(1.7); } }
+
+  /* 飛ぶ粒 */
+  .g-dust {
+    position: absolute; width: 5px; height: 5px; border-radius: 50%;
+    pointer-events: none; z-index: 6; left: 50%; top: 50%;
+  }
+
+  /* ===== ねらい（1回めのタップ） =====
+     交点は 20px ほどしかないので、1回めで「ここ」を見せて、
+     2回めかボタンで決める。押しまちがいで一局が終わるのを防ぐため。 */
+  .g-aim { position: absolute; inset: 0; pointer-events: none; z-index: 3; display: none; }
+  .g-aim.on { display: block; }
+  .g-aim-s {
+    position: absolute; width: 112%; height: auto;
+    transform: translate(-50%, -50%);
+    opacity: .62; filter: drop-shadow(0 0 7px rgba(255, 236, 140, .9));
+    animation: gAim 1.1s ease-in-out infinite;
+  }
+  @keyframes gAim { 0%, 100% { opacity: .45; } 50% { opacity: .85; } }
+  /* 十字。どの交点をねらっているか、盤のはしまで線を伸ばして見せる */
+  .g-aim-h, .g-aim-v {
+    position: absolute; background: rgba(255, 228, 120, .75);
+    box-shadow: 0 0 6px rgba(255, 228, 120, .8);
+  }
+  .g-aim-h { left: 6%; right: 6%; height: 2px; transform: translateY(-50%); }
+  .g-aim-v { top: 6%; bottom: 6%; width: 2px; transform: translateX(-50%); }
+
+  /* 決めるボタン。ねらっているあいだだけ出る */
+  .g-ok {
+    position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    z-index: 8; display: none;
+    padding: 9px 22px; border: 0; border-radius: 999px;
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-weight: 800;
+    font-size: 15px; letter-spacing: .04em; white-space: nowrap;
+    color: #2b1a04; background: linear-gradient(180deg, #ffe88a, #f0b800);
+    box-shadow: 0 4px 0 #a97d00, 0 8px 18px rgba(0, 0, 0, .5);
+    cursor: pointer;
+  }
+  .g-ok.on { display: block; }
+  .g-ok:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 1px 0 #a97d00; }
+
+  /* 画面ゆれ */
+  .g-wrap.sh1 { animation: gSh .2s ease-out; }
+  .g-wrap.sh2 { animation: gSh2 .32s ease-out; }
+  @keyframes gSh {
+    0%, 100% { translate: 0 0; } 25% { translate: -3px 2px; }
+    50% { translate: 3px -2px; } 75% { translate: -2px -1px; }
+  }
+  @keyframes gSh2 {
+    0%, 100% { translate: 0 0; } 15% { translate: -8px 5px; }
+    35% { translate: 8px -6px; } 55% { translate: -6px -3px; } 78% { translate: 5px 3px; }
+  }
+
+  /* 勝ったときの紙ふぶき */
+  .g-conf {
+    position: absolute; width: 9px; height: 13px; z-index: 9;
+    pointer-events: none; border-radius: 1px;
+  }
+
+  /* ===== 番の出しかた ===== */
+  .g-turn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif;
+    font-weight: 800; font-size: 15.5px; letter-spacing: .04em;
+    color: #f4eef1; margin-top: 7px; min-height: 40px;
+  }
+  .g-turn img { width: 38px; height: auto; vertical-align: middle; }
+  .g-turn img.pop { animation: gPop .34s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes gPop { 0% { transform: scale(.7) rotate(-8deg); } 100% { transform: scale(1); } }
+  .g-turn.think b { color: #7ec6f5; }
+  .g-turn.think::after {
+    content: ''; width: 7px; height: 7px; border-radius: 50%;
+    background: #7ec6f5; animation: gThink .7s ease-in-out infinite;
+  }
+  @keyframes gThink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  .g-turn.p1 b { color: #ffd98a; }
+  .g-turn.p2 b { color: #7ec6f5; }
+
+  .ahud-val.long4 { color: var(--red); text-shadow: 0 0 10px var(--red); }
+
+  /* ===== タイトルのレベル選び ===== */
+  #scTitle { overflow-y: auto; }
+  #scTitle .at-logo img { width: 160px; }
+  #scTitle .at-best { margin-top: 12px; }
+  #scTitle .abtn { margin-top: 14px; }
+
+  .g-lv { margin: 13px 0 0; width: 100%; max-width: 330px; }
+  .g-lv-h {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 12.5px; font-weight: 700; color: #f3ecf0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  }
+  .g-lv-h b {
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-weight: 800;
+    font-size: 21px; line-height: 1; color: var(--gold);
+    text-shadow: 0 0 10px var(--gold);
+  }
+  .g-lv-h i { font-style: normal; color: var(--cyan); font-weight: 700; }
+  .g-lv-row { display: flex; gap: 4px; justify-content: center; margin: 8px 0 0; }
+  .g-lv-b {
+    flex: 1 1 0; min-width: 0; aspect-ratio: 1 / 1;
+    border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px;
+    background: rgba(8, 6, 10, .58); color: #e8dfe4; cursor: pointer; padding: 0;
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-weight: 800; font-size: 15px;
+    transition: transform .1s, background .15s, border-color .15s, color .15s;
+  }
+  .g-lv-b:active { transform: translateY(2px); }
+  .g-lv-b.on {
+    background: linear-gradient(180deg, #ffe88a, #f0b800);
+    border-color: #fff0a8; color: #2b1a04;
+    box-shadow: 0 0 14px rgba(255, 214, 10, .55);
+  }
+  .g-lv-note {
+    font-size: 11.5px; font-weight: 700; color: #cfc4ca; margin: 7px 0 0;
+    min-height: 17px; text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  }
+  .g-btns { display: flex; gap: 9px; justify-content: center; }
+  .g-btns .abtn.ghost { padding: 11px 20px; font-size: 14.5px; }
+
+  @media (max-height: 620px) {
+    #scTitle .at-logo img { width: 126px; }
+    #scTitle .at-logo { margin: 2px 0 6px; }
+    #scTitle .at-sub { font-size: 14px; }
+    .g-turn { min-height: 34px; }
+    .g-turn img { width: 32px; }
+  }
+</style>
+</head>
+
+<body class="nav-game">
+
+<div class="abg"></div>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">GOMOKU</div>
+  <h1 class="at-logo"><img src="../images/icon/gomoku.webp" alt="アフロ五目ならべ"></h1>
+  <p class="at-sub">さきに5つ、ならべたほうが勝ち</p>
+
+  <div class="g-lv">
+    <div class="g-lv-h">ブルマの強さ <b id="lvNo">5</b> <i id="lvNm"></i></div>
+    <div class="g-lv-row" id="lvRow"></div>
+    <p class="g-lv-note" id="lvNote"></p>
+  </div>
+
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">ひとりで</button>
+  <div class="g-btns">
+    <button class="abtn ghost" type="button" id="twoBtn">ふたりで</button>
+    <button class="abtn ghost" type="button" id="howBtn">説明</button>
+  </div>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+      <li>線の<b>交わったところ</b>に石を置いていく。<b>あなたがアフワ（茶）、ブルマ（青）が相手</b>。先手はアフワ</li>
+      <li>たて・よこ・ななめ、どれでも<b>さきに5つならべたほうが勝ち</b>。6つ以上ならんでも勝ち</li>
+      <li>石は小さいので<b>2回タップで置く</b>。1回めで「ここ」が光り、もう一度おすか<b>「ここに置く」</b>で決まる</li>
+      <li>記録は<b>点数</b>。勝つと入る。<b>強いレベルほど高く、早く勝つほど高い</b></li>
+      <li>負けても、<b>ならべた最長のぶんだけ</b>点が入る</li>
+      <li><b>ブルマの強さは1〜10</b>から選べる。レベル9からは先を読んでくる</li>
+      <li>記録とランキングは<b>レベル5以上</b>のときだけつく。1〜4は練習用</li>
+      <li><b>「ふたりで」</b>を押すと、1台を交代でまわして人どうしで対戦できる（記録はつかない）</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl" id="lLv">LV</span><span class="ahud-val gold" id="hLv">5</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">MOVES</span><span class="ahud-val" id="hMoves">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">LONG</span><span class="ahud-val" id="hLong">0</span></div>
+    </div>
+  </div>
+
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="g-wrap" id="wrap">
+        <div class="g-breathe">
+          <div class="g-board"></div>
+          <div class="g-sheen"></div>
+          <div class="g-lines"></div>
+          <div class="g-aim" id="aim">
+            <i class="g-aim-h" id="aimH"></i>
+            <i class="g-aim-v" id="aimV"></i>
+            <img class="g-aim-s" id="aimS" src="" alt="">
+          </div>
+          <div class="g-cells" id="cells"></div>
+        </div>
+      </div>
+      <button class="g-ok" type="button" id="okBtn">ここに置く</button>
+      <div class="acue" id="cue" hidden>
+        <div class="acue-big" id="cueBig"></div>
+        <div class="acue-sub" id="cueSub"></div>
+      </div>
+    </div>
+    <div class="g-turn" id="turn"></div>
+    <p class="astage-note">置きたいところをタップ → もう一度で決まり</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script>
+(function () {
+  /* ============================================================
+     アフロ五目ならべ。15路。禁じ手はなし（6つ以上ならんでも勝ち）。
+     ・アフワ(ME)が先手、ブルマ(CP)が後手
+     ・記録は点数。勝つと入り、強いレベルほど・早く勝つほど高い
+     ・ブルマの強さは1〜10で選ぶ。記録がつくのはレベル5以上だけ
+     ・「ふたりで」は1台を交代でまわす人どうしの対戦。記録はつかない
+     ============================================================ */
+  var N = 15;
+  var ME = 1, CP = 2;
+  var DIR = [[0, 1], [1, 0], [1, 1], [1, -1]];
+  var STAR = [3 * N + 3, 3 * N + 11, 7 * N + 7, 11 * N + 3, 11 * N + 11];
+
+  /* ===== 盤のきまり =====
+     ここは node に抜き出して強さを測るのに使った部分と同じ中身。 */
+
+  function other(p) { return p === ME ? CP : ME; }
+  function at(b, r, c) { return (r < 0 || r >= N || c < 0 || c >= N) ? -1 : b[r * N + c]; }
+
+  /* i に p を置いたとき、その並びがどれだけ効くか。
+     「いくつ続くか」と「両はしが空いているか」で値をつける。
+     止められている並びは、ほとんど値うちが無い（五目はここが肝心） */
+  var V = {
+    5: 1000000,     /* 5つ。勝ち */
+    '4o': 100000,   /* 両はし空きの4。次に必ず勝つ */
+    '4c': 12000,    /* 片はし空きの4。ふさげば止まる */
+    '3o': 9000,     /* 両はし空きの3。ふさがないと4oになる */
+    '3c': 420,
+    '2o': 380,
+    '2c': 40,
+    '1o': 18,
+    '1c': 2
+  };
+
+  /* i に p を置いたときの点。dirs をわたすと、方向ごとの種類も入れて返す */
+  function cellScore(b, i, p, dirs) {
+    var r = (i / N) | 0, c = i % N, sum = 0;
+    for (var d = 0; d < 4; d++) {
+      var dr = DIR[d][0], dc = DIR[d][1];
+      var n = 1, k;
+      for (k = 1; k < 5; k++) { if (at(b, r + dr * k, c + dc * k) === p) { n++; } else { break; } }
+      var e1 = at(b, r + dr * k, c + dc * k);
+      for (k = 1; k < 5; k++) { if (at(b, r - dr * k, c - dc * k) === p) { n++; } else { break; } }
+      var e2 = at(b, r - dr * k, c - dc * k);
+
+      var open = (e1 === 0 ? 1 : 0) + (e2 === 0 ? 1 : 0);
+      var key;
+      if (n >= 5) { key = 5; }
+      else if (open === 0) { continue; }        /* 両はしふさがれている。伸びない */
+      else { key = n + (open === 2 ? 'o' : 'c'); }
+      if (dirs) { dirs.push(key); }
+      sum += V[key] || 0;
+    }
+    return sum;
+  }
+
+  /* 置ける場所。すでにある石の近くだけ見る（盤ぜんぶ見ると遅いし、意味が無い） */
+  function cands(b, reach) {
+    var out = [], seen = {}, any = false;
+    for (var i = 0; i < N * N; i++) {
+      if (!b[i]) { continue; }
+      any = true;
+      var r = (i / N) | 0, c = i % N;
+      for (var dr = -reach; dr <= reach; dr++) {
+        for (var dc = -reach; dc <= reach; dc++) {
+          var rr = r + dr, cc = c + dc;
+          if (rr < 0 || rr >= N || cc < 0 || cc >= N) { continue; }
+          var j = rr * N + cc;
+          if (b[j] || seen[j]) { continue; }
+          seen[j] = 1; out.push(j);
+        }
+      }
+    }
+    if (!any) { out.push(7 * N + 7); }
+    return out;
+  }
+
+  /* p が1手で5つにできる場所 */
+  function winCells(b, p, ms) {
+    var out = [];
+    for (var k = 0; k < ms.length; k++) {
+      var d = [];
+      cellScore(b, ms[k], p, d);
+      if (d.indexOf(5) >= 0) { out.push(ms[k]); }
+    }
+    return out;
+  }
+
+  /* p が1手で両取りを作れる場所＝ふさがないと負ける手 */
+  function forkCells(b, p, ms) {
+    var out = [];
+    for (var k = 0; k < ms.length; k++) {
+      var d = [];
+      cellScore(b, ms[k], p, d);
+      var fours = 0, threes = 0;
+      for (var q = 0; q < d.length; q++) {
+        if (d[q] === '4o') { fours += 2; }
+        else if (d[q] === '4c') { fours += 1; }
+        else if (d[q] === '3o') { threes += 1; }
+      }
+      if (fours >= 2 || (fours >= 1 && threes >= 1) || threes >= 2) { out.push(ms[k]); }
+    }
+    return out;
+  }
+
+  /* 5つそろったか。そろっていたら、その並び全部のマスを返す */
+  function winLine(b, i) {
+    var p = b[i];
+    if (!p) { return null; }
+    var r = (i / N) | 0, c = i % N;
+    for (var d = 0; d < 4; d++) {
+      var dr = DIR[d][0], dc = DIR[d][1], line = [i], k;
+      for (k = 1; k < 5; k++) {
+        if (at(b, r + dr * k, c + dc * k) === p) { line.push((r + dr * k) * N + (c + dc * k)); } else { break; }
+      }
+      for (k = 1; k < 5; k++) {
+        if (at(b, r - dr * k, c - dc * k) === p) { line.unshift((r - dr * k) * N + (c - dc * k)); } else { break; }
+      }
+      if (line.length >= 5) { return line; }
+    }
+    return null;
+  }
+
+  /* p のいちばん長い並び（負けたときの点に使う） */
+  function longest(b, p) {
+    var best = 0;
+    for (var i = 0; i < N * N; i++) {
+      if (b[i] !== p) { continue; }
+      var r = (i / N) | 0, c = i % N;
+      for (var d = 0; d < 4; d++) {
+        var dr = DIR[d][0], dc = DIR[d][1];
+        if (at(b, r - dr, c - dc) === p) { continue; }   /* 並びの先頭だけ数える */
+        var n = 1;
+        while (at(b, r + dr * n, c + dc * n) === p) { n++; }
+        if (n > best) { best = n; }
+      }
+    }
+    return best;
+  }
+
+  /* ===== ブルマの強さ10段 =====
+       win  … 5つにできるのを見つける確率
+       blk  … 相手の5つをふさぐ確率
+       fk   … 両取りを作る／相手の両取りをふさぐ確率
+       slip … 何割を気まぐれに打つか
+       def  … 守りをどれだけ重く見るか（0=攻めるだけ）
+       nz   … 点にのせるゆらぎ（大きいほど雑）
+       r    … 石のまわり何マスまで見るか
+       look … 先読み。点の高い手を何通りためして相手の返しまで見るか（0=読まない）
+
+     1段ずつ2通りの打ち手に打たせて測ってある（2026-11-29 実測。各300局、
+     盤のきまりだけ node に抜き出して回した）。
+       A「てきとうに打つ人」… 5つにできるのは見逃さない。相手のリーチは8割ふさぐ。
+                              あとは半分てきとう、半分は自分の形をのばす
+       B「考えて打つ人」   … リーチは必ずふさぐ。両取りも見る。攻めと守りを両方見る
+     アフワ（人）の勝率 A / B と、1局の平均手数:
+       Lv1 100/100 11手   Lv2  93/100 12手   Lv3 77/100 14手   Lv4 54/100 15手
+       Lv5  24/ 97 21手   Lv6  16/ 86 32手   Lv7  7/ 66 52手   Lv8  4/ 31 79手
+       Lv9   1/ 13 100手  Lv10  0/ 10 103手
+     レベル5がはじめの設定。てきとうに打つと2割ほど、考えて打てばだいたい勝てる線。
+     レベル10は意図的に壁。考える時間はいちばん長いLv10でも1手 0.6ms ほど。 */
+  var LV = [
+    { nm: 'ねぼけ',   win: 0.25, blk: 0.00, fk: 0.00, slip: 1.00, def: 0.0,  nz: 1.00, r: 1, look: 0,  tx: 'ほとんど見ていない' },
+    { nm: 'ひよっこ', win: 0.55, blk: 0.15, fk: 0.00, slip: 0.85, def: 0.2,  nz: 0.85, r: 1, look: 0,  tx: '5つになるときだけ気づく' },
+    { nm: 'みならい', win: 0.80, blk: 0.45, fk: 0.00, slip: 0.70, def: 0.4,  nz: 0.70, r: 1, look: 0,  tx: '半分以上は気まぐれ' },
+    { nm: 'かけだし', win: 0.95, blk: 0.70, fk: 0.05, slip: 0.55, def: 0.6,  nz: 0.55, r: 1, look: 0,  tx: 'ふさぐようになった' },
+    { nm: 'ふつう',   win: 1.00, blk: 0.92, fk: 0.22, slip: 0.34, def: 0.85, nz: 0.38, r: 2, look: 0,  tx: 'リーチはだいたいふさぐ' },
+    { nm: 'なかなか', win: 1.00, blk: 1.00, fk: 0.38, slip: 0.24, def: 0.9,  nz: 0.30, r: 2, look: 0,  tx: '形をのばしてくる' },
+    { nm: 'つよい',   win: 1.00, blk: 1.00, fk: 0.55, slip: 0.16, def: 1.0,  nz: 0.20, r: 2, look: 0,  tx: '両取りをねらってくる' },
+    { nm: 'くろおび', win: 1.00, blk: 1.00, fk: 0.85, slip: 0.06, def: 1.1,  nz: 0.10, r: 2, look: 0,  tx: '3つの形をつぶしてくる' },
+    { nm: 'おに',     win: 1.00, blk: 1.00, fk: 1.00, slip: 0.00, def: 1.2,  nz: 0.04, r: 2, look: 6,  tx: '1手先を読んでくる' },
+    { nm: 'むそう',   win: 1.00, blk: 1.00, fk: 1.00, slip: 0.00, def: 1.3,  nz: 0.00, r: 2, look: 12, tx: '手加減なし。勝てたら自慢していい' }
+  ];
+  var RANK_FROM = 5;      /* 記録とランキングがつく下限のレベル */
+
+  /* ブルマの一手 */
+  function think() {
+    var L = LV[lv - 1], rnd = Math.random;
+    var ms = cands(bd, L.r);
+    if (!ms.length) { return -1; }
+
+    /* 1. 自分が5つにできるなら置く */
+    var w = winCells(bd, CP, ms);
+    if (w.length && rnd() < L.win) { return w[0]; }
+
+    /* 2. 相手の5つをふさぐ */
+    var lose = winCells(bd, ME, ms);
+    if (lose.length && rnd() < L.blk) { return lose[0]; }
+
+    /* 3. 両取りを作る → 相手の両取りをふさぐ */
+    if (rnd() < L.fk) {
+      var mine = forkCells(bd, CP, ms);
+      if (mine.length) { return mine[rnd() * mine.length | 0]; }
+      var theirs = forkCells(bd, ME, ms);
+      if (theirs.length) { return theirs[rnd() * theirs.length | 0]; }
+    }
+
+    /* 4. 気まぐれ */
+    if (rnd() < L.slip) { return ms[rnd() * ms.length | 0]; }
+
+    /* 5. 攻めと守りを足して点をつける */
+    var arr = [];
+    for (var k = 0; k < ms.length; k++) {
+      var i = ms[k];
+      var s = cellScore(bd, i, CP) + cellScore(bd, i, ME) * L.def;
+      s *= 1 + (rnd() - 0.5) * L.nz;
+      arr.push({ i: i, s: s });
+    }
+    arr.sort(function (a, c) { return c.s - a.s; });
+    if (!L.look) { return arr[0].i; }
+
+    /* 6. 先読み（上の段だけ）。
+       点が高い手を何通りか置いてみて、「そのあと相手に勝ち筋や両取りを
+       与えてしまう手」を落とす。これだけでも打ち返しがぐっと嫌らしくなる */
+    var bestV = -Infinity, pick = arr[0].i;
+    var top = Math.min(L.look, arr.length);
+    for (var t = 0; t < top; t++) {
+      var j = arr[t].i;
+      bd[j] = CP;
+      var ms2 = cands(bd, L.r);
+      var pen = 0;
+      if (winCells(bd, ME, ms2).length) { pen = 400000; }
+      else if (forkCells(bd, ME, ms2).length) { pen = 50000; }
+      bd[j] = 0;
+      var v = arr[t].s - pen;
+      if (v > bestV) { bestV = v; pick = j; }
+    }
+    return pick;
+  }
+
+  /* ===== 絵 ===== */
+  function img(n) { return '../images/gomoku/' + n + '.webp'; }
+  var STONE = { 1: 's_afuwa', 2: 's_buruma' };
+  var STONE_W = { 1: 's_afuwa_win', 2: 's_buruma_win' };
+  var FACE = { 1: 'p_afuwa', 2: 'p_buruma' };
+  var FACE_W = { 1: 'p_afuwa_win', 2: 'p_buruma_win' };
+  (function () {
+    var all = ['s_afuwa', 's_buruma', 's_afuwa_win', 's_buruma_win',
+               'p_afuwa', 'p_buruma', 'p_afuwa_win', 'p_buruma_win', 'board'];
+    for (var i = 0; i < all.length; i++) { var im = new Image(); im.src = img(all[i]); }
+  })();
+
+  var wrap    = document.getElementById('wrap');
+  var cellBox = document.getElementById('cells');
+  var aim     = document.getElementById('aim');
+  var aimH    = document.getElementById('aimH');
+  var aimV    = document.getElementById('aimV');
+  var aimS    = document.getElementById('aimS');
+  var okBtn   = document.getElementById('okBtn');
+  var cue     = document.getElementById('cue');
+  var cueBig  = document.getElementById('cueBig');
+  var cueSub  = document.getElementById('cueSub');
+  var turnEl  = document.getElementById('turn');
+  var lLv     = document.getElementById('lLv');
+  var hLv     = document.getElementById('hLv');
+  var hMoves  = document.getElementById('hMoves');
+  var hLong   = document.getElementById('hLong');
+  var lvNo    = document.getElementById('lvNo');
+  var lvNm    = document.getElementById('lvNm');
+  var lvRow   = document.getElementById('lvRow');
+  var lvNote  = document.getElementById('lvNote');
+
+  var cells = [];
+  var bd = null;          /* 盤。0=空 1=アフワ 2=ブルマ */
+  var lv = 5;
+  var mode = 1;           /* 1=ひとりで 2=ふたりで */
+  var turn = ME;
+  var busy = true;
+  var over = false;
+  var myMoves = 0;        /* 自分（ふたりようでは手番の人）が置いた数 */
+  var allMoves = 0;
+  var aimAt = -1;         /* いまねらっている交点。-1 でねらっていない */
+
+  /* マスをつくる。1回だけ */
+  (function build() {
+    for (var i = 0; i < N * N; i++) {
+      var c = document.createElement('div');
+      c.className = 'g-c' + (STAR.indexOf(i) >= 0 ? ' star' : '');
+      cellBox.appendChild(c);
+      cells.push(c);
+    }
+    /* マス1つは 20px ほどしかない。すき間で取りこぼさないよう、
+       押した場所から「いちばん近い交点」を計算で出す */
+    cellBox.addEventListener('click', function (e) {
+      if (busy || over) { return; }
+      var r = cellBox.getBoundingClientRect();
+      var w = r.width / N, h = r.height / N;
+      var c = Math.max(0, Math.min(N - 1, Math.floor((e.clientX - r.left) / w)));
+      var rw = Math.max(0, Math.min(N - 1, Math.floor((e.clientY - r.top) / h)));
+      tapped(rw * N + c);
+    });
+    okBtn.addEventListener('click', function () {
+      if (busy || over || aimAt < 0) { return; }
+      var i = aimAt;
+      clearAim();
+      play(i, turn);
+    });
+  })();
+
+  /* ---------- ねらい ---------- */
+
+  function tapped(i) {
+    if (bd[i]) { Sfx.bad(); return; }
+    if (aimAt === i) { clearAim(); play(i, turn); return; }
+    showAim(i);
+  }
+
+  function showAim(i) {
+    aimAt = i;
+    var r = (i / N) | 0, c = i % N;
+    /* 交点の位置。線の箱（9%〜91%）のなかで、はしからはしを14等分した所 */
+    var x = 9 + c * (82 / 14), y = 9 + r * (82 / 14);
+    aimS.src = img(STONE[turn]);
+    aimS.style.left = x + '%';
+    aimS.style.top = y + '%';
+    aimS.style.width = (82 / 14 * 1.12) + '%';
+    aimH.style.top = y + '%';
+    aimV.style.left = x + '%';
+    aim.classList.add('on');
+    okBtn.classList.add('on');
+    Sfx.tap();
+  }
+
+  function clearAim() {
+    aimAt = -1;
+    aim.classList.remove('on');
+    okBtn.classList.remove('on');
+  }
+
+  /* ---------- 見ため ---------- */
+
+  function put(i, p, anim) {
+    var el = document.createElement('img');
+    el.className = 'g-s' + (anim ? ' drop' : '');
+    el.src = img(STONE[p]);
+    el.alt = '';
+    cells[i].appendChild(el);
+    return el;
+  }
+
+  function dust(i, p) {
+    var col = p === ME ? '#f3e2c2' : '#8fd0f7';
+    for (var k = 0; k < 5; k++) {
+      var d = document.createElement('i');
+      d.className = 'g-dust';
+      d.style.background = col;
+      cells[i].appendChild(d);
+      var dx = (Math.random() * 2 - 1) * 26, dy = -(10 + Math.random() * 20);
+      (function (d, dx, dy) {
+        d.animate(
+          [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+           { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(.2)', opacity: 0 }],
+          { duration: 440, easing: 'cubic-bezier(.2,.8,.3,1)' }
+        ).onfinish = function () { d.remove(); };
+      })(d, dx, dy);
+    }
+  }
+
+  /* 盤を、置いた場所のほうへ傾ける */
+  function tilt(i) {
+    var r = (i / N) | 0, c = i % N;
+    var ry = (c - 7) / 7 * 7, rx = -(r - 7) / 7 * 7;
+    wrap.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+    setTimeout(function () { wrap.style.transform = ''; }, 420);
+  }
+
+  function shake(big) {
+    var k = big ? 'sh2' : 'sh1';
+    wrap.classList.remove('sh1', 'sh2');
+    void wrap.offsetWidth;
+    wrap.classList.add(k);
+    setTimeout(function () { wrap.classList.remove(k); }, 340);
+  }
+
+  function confetti() {
+    var cols = ['#ffd84d', '#ff6b6b', '#6ad5ff', '#9dff6a', '#ffffff'];
+    var box = document.getElementById('stage');
+    for (var k = 0; k < 26; k++) {
+      var d = document.createElement('i');
+      d.className = 'g-conf';
+      d.style.background = cols[k % cols.length];
+      d.style.left = (10 + Math.random() * 80) + '%';
+      d.style.top = '-6%';
+      box.appendChild(d);
+      (function (d) {
+        d.animate(
+          [{ transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+           { transform: 'translateY(' + (260 + Math.random() * 220) + 'px) rotate(' +
+             (420 + Math.random() * 460) + 'deg)', opacity: 0 }],
+          { duration: 1200 + Math.random() * 700, easing: 'cubic-bezier(.25,.6,.4,1)' }
+        ).onfinish = function () { d.remove(); };
+      })(d);
+    }
+  }
+
+  function showCue(big, sub, ms) {
+    cueBig.textContent = big;
+    cueSub.textContent = sub || '';
+    cue.hidden = false;
+    setTimeout(function () { cue.hidden = true; }, ms || 900);
+  }
+
+  function nameOf(p) { return p === ME ? 'アフワ' : 'ブルマ'; }
+
+  function sayTurn(who, think_, face) {
+    turnEl.classList.toggle('think', !!think_);
+    turnEl.classList.toggle('p1', mode === 2 && who === ME);
+    turnEl.classList.toggle('p2', mode === 2 && who === CP);
+    var src = img((face === 'win' ? FACE_W : FACE)[who]);
+    var ic = '<img class="pop" src="' + src + '" alt="">';
+    if (mode === 2) {
+      /* .g-turn は flex なので、ひとつの span にまとめないと
+         「アフワ」と「の番」のあいだに gap のすきまが入る */
+      turnEl.innerHTML = ic + '<span><b>' + nameOf(who) + '</b>の番</span>';
+      return;
+    }
+    turnEl.innerHTML = who === ME
+      ? ic + '<span>あなたの番</span>'
+      : ic + '<span><b>ブルマが考えとる</b></span>';
+  }
+
+  function paintHud() {
+    hMoves.textContent = allMoves;
+    var lg = longest(bd, mode === 2 ? turn : ME);
+    hLong.textContent = lg;
+    hLong.classList.toggle('long4', lg >= 4);
+  }
+
+  /* ---------- 進行 ---------- */
+
+  function play(i, p) {
+    if (bd[i]) { return; }
+    busy = true;
+
+    bd[i] = p;
+    allMoves++;
+    if (p === ME) { myMoves++; }
+    put(i, p, true);
+    cells[i].classList.remove('flash');
+    void cells[i].offsetWidth;
+    cells[i].classList.add('flash');
+    dust(i, p);
+    Sfx.hit();
+    tilt(i);
+
+    var line = winLine(bd, i);
+
+    /* ヒットストップ。置いた瞬間を一拍止めてから、つぎへ */
+    setTimeout(function () {
+      shake(!!line);
+      paintHud();
+
+      if (line) { return setTimeout(function () { done(p, line); }, 220); }
+
+      /* リーチ（4つならんで、まだ止められていない）を知らせる */
+      var d = [];
+      cellScore(bd, i, p, d);
+      var reach = d.indexOf('4o') >= 0 || d.indexOf('4c') >= 0;
+      if (reach && (mode === 2 || p === ME)) {
+        Sfx.up();
+        showCue('リーチ！', mode === 2 ? nameOf(p) + 'があと1つ' : 'あと1つで5つ', 850);
+        return setTimeout(function () { next(other(p)); }, 880);
+      }
+      if (reach && p === CP) {
+        Sfx.bad();
+        showCue('ブルマがリーチ', 'ふさがないと負ける', 850);
+        return setTimeout(function () { next(other(p)); }, 880);
+      }
+
+      if (allMoves >= N * N) { return done(0, null); }
+      setTimeout(function () { next(other(p)); }, 170);
+    }, 90);
+  }
+
+  function next(p) {
+    if (over) { return; }
+    if (allMoves >= N * N) { return done(0, null); }
+
+    /* ふたりようは、どっちの番でも人が置く */
+    if (mode === 2 || p === ME) {
+      busy = false;
+      turn = p;
+      sayTurn(p);
+      paintHud();
+    } else {
+      busy = true;
+      turn = CP;
+      sayTurn(CP, true);
+      setTimeout(function () {
+        var i = think();
+        if (i < 0 || bd[i]) {
+          /* 念のため。置ける所が返ってこなかったら、空いているどこかへ */
+          var free = [];
+          for (var k = 0; k < bd.length; k++) { if (!bd[k]) { free.push(k); } }
+          if (!free.length) { return done(0, null); }
+          i = free[Math.random() * free.length | 0];
+        }
+        play(i, CP);
+      }, 400 + Math.random() * 300);
+    }
+  }
+
+  /* ===== 点数 =====
+     勝ったときだけ大きく入る。早く勝つほど、強いレベルほど高い。
+     負けても、ならべた最長のぶんだけ入る（4つまで行けば 1勝クラス）。 */
+  function scoreOf(win) {
+    if (win === ME) {
+      return 1200 + (lv - 4) * 260 + Math.max(0, 34 - myMoves) * 35;
+    }
+    if (win === 0) { return 700; }              /* 盤がうまって引き分け */
+    return longest(bd, ME) * 160;               /* 負け。3つで480、4つで640 */
+  }
+
+  /* 記録をつけない回の結果。ランキングの器（#gResult）を借りて出す */
+  function card(eye, big, grade, note) {
+    var box = document.getElementById('gResult');
+    box.innerHTML = '';
+    var c = document.createElement('div');
+    c.className = 'gr-card';
+    c.innerHTML =
+      '<div class="gr-eyebrow">' + eye + '</div>' +
+      '<div class="gr-score">' + big + '</div>' +
+      '<div class="gr-grade">' + grade + '</div>' +
+      '<p class="gr-best">' + note + '</p>' +
+      '<div class="gr-acts">' +
+        '<button class="gr-btn primary" type="button" data-a="go">もう一回</button>' +
+        '<button class="gr-btn" type="button" data-a="tt">えらびなおす</button>' +
+      '</div>' +
+      '<a class="gr-back" href="../game.html">&larr; ゲーム一覧にもどる</a>';
+    box.appendChild(c);
+    box.classList.add('on');
+    c.querySelector('[data-a="go"]').onclick = function () { box.classList.remove('on'); go(mode); };
+    c.querySelector('[data-a="tt"]').onclick = function () { box.classList.remove('on'); toTitle(); };
+  }
+
+  function toTitle() {
+    over = true;
+    busy = true;
+    clearAim();
+    Sfx.bgmStop();
+    screen('scTitle');
+  }
+
+  function done(win, line) {
+    over = true;
+    busy = true;
+    clearAim();
+    Sfx.bgmStop();
+
+    /* そろった5つを、順番に光らせてはねさせる */
+    if (line) {
+      for (var k = 0; k < line.length; k++) {
+        (function (i, k) {
+          setTimeout(function () {
+            var el = cells[i].querySelector('.g-s');
+            if (!el) { return; }
+            el.src = img(STONE_W[win]);
+            el.classList.add('win');
+            Sfx.note(540 + k * 90);
+          }, k * 110);
+        })(line[k], k);
+      }
+    }
+    var wait = line ? line.length * 110 + 220 : 120;
+
+    setTimeout(function () {
+      turnEl.classList.remove('think', 'p1', 'p2');
+      if (win) {
+        /* ここは sayTurn を使わない。あれは「あなたの番」と書くので、
+           うしろに「の勝ち」を足すと「あなたの番の勝ち」になってしまう */
+        turnEl.innerHTML = '<img class="pop" src="' + img(FACE_W[win]) + '" alt="">' +
+                           '<span><b>' + nameOf(win) + '</b>の勝ち</span>';
+      } else {
+        turnEl.textContent = 'ひきわけ';
+      }
+
+      if (win === ME || (mode === 2 && win)) { Sfx.record(); confetti(); } else { Sfx.over(); }
+      showCue(
+        win === 0 ? 'ひきわけ' : (mode === 2 ? nameOf(win) + 'の勝ち！' : (win === ME ? 'かった！' : 'まけた…')),
+        win === 0 ? '盤がうまった' : (win === ME ? myMoves + '手で5つならべた' : 'ブルマが5つならべた'),
+        1300);
+
+      setTimeout(function () {
+        /* ふたりようは、どっちが勝ったかだけ。記録はつけない */
+        if (mode === 2) {
+          card('2 PLAYERS', win ? nameOf(win) + 'の勝ち' : 'ひきわけ',
+               allMoves + '手', 'ふたりで遊んだぶんは記録にのこらへん');
+          return;
+        }
+        /* 弱いレベルの点を記録にすると、ランキングが意味を失う。
+           レベル1〜4は練習あつかいで、自己ベストにも残さない */
+        if (lv < RANK_FROM) {
+          card('PRACTICE', scoreOf(win) + '点',
+               win === ME ? '勝ち' : (win === 0 ? 'ひきわけ' : 'まけ'),
+               'レベル' + lv + '（' + LV[lv - 1].nm + '）は練習。記録はレベル' + RANK_FROM + '以上から');
+          return;
+        }
+        AfroScore.finish(scoreOf(win));
+      }, 1350);
+    }, wait);
+  }
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) { all[i].classList.toggle('active', all[i].id === id); }
+  }
+
+  AfroScore.setup({
+    game: 'gomoku',
+    title: 'アフロ五目ならべ',
+    hash: 'アフロ五目ならべ',
+    unit: '点',
+    lower: false,
+    grades: [
+      { v: 3200, name: '不死身のアフワ' },
+      { v: 2600, name: 'G1級' },
+      { v: 2000, name: 'オープン級' },
+      { v: 1400, name: '3勝クラス' },
+      { v: 600,  name: '1勝クラス' },
+      { v: 0,    name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  function go(m) {
+    mode = m || mode;
+    over = false;
+    turn = ME;
+    myMoves = 0;
+    allMoves = 0;
+    clearAim();
+    lLv.textContent = mode === 2 ? 'MODE' : 'LV';
+    hLv.textContent = mode === 2 ? '2P' : lv;
+
+    bd = [];
+    for (var i = 0; i < N * N; i++) { bd.push(0); }
+    for (var k = 0; k < cells.length; k++) {
+      cells[k].classList.remove('flash');
+      cells[k].innerHTML = '';
+    }
+
+    paintHud();
+    screen('scPlay');
+    Sfx.bgm('gomoku');
+    Sfx.start();
+    showCue('はじめ！',
+            mode === 2 ? 'アフワ（茶）から。交代でまわす' : 'レベル' + lv + '　' + LV[lv - 1].nm,
+            900);
+    setTimeout(function () { next(ME); }, 820);
+  }
+
+  /* ---------- レベル選び ---------- */
+
+  function paintLv() {
+    var L = LV[lv - 1];
+    lvNo.textContent = lv;
+    lvNm.textContent = L.nm;
+    lvNote.textContent = L.tx + (lv < RANK_FROM ? '　※練習（記録なし）' : '');
+    var bs = lvRow.children;
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].classList.toggle('on', +bs[i].getAttribute('data-l') === lv);
+    }
+  }
+
+  (function buildLv() {
+    for (var i = 1; i <= LV.length; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'g-lv-b';
+      b.textContent = i;
+      b.setAttribute('data-l', i);
+      b.setAttribute('aria-label', 'レベル' + i + ' ' + LV[i - 1].nm);
+      lvRow.appendChild(b);
+    }
+    lvRow.addEventListener('click', function (e) {
+      var b = e.target.closest('.g-lv-b');
+      if (!b) { return; }
+      lv = +b.getAttribute('data-l');
+      try { localStorage.setItem('afro.gomoku.lv', String(lv)); } catch (err) {}
+      Sfx.tap();
+      paintLv();
+    });
+    /* 前に選んだ強さを覚えておく */
+    var sv = null;
+    try { sv = localStorage.getItem('afro.gomoku.lv'); } catch (err) {}
+    var v = parseInt(sv, 10);
+    if (v >= 1 && v <= LV.length) { lv = v; }
+    paintLv();
+  })();
+
+  document.getElementById('startBtn').addEventListener('click', function () { Sfx.unlock(); go(1); });
+  document.getElementById('twoBtn').addEventListener('click', function () { Sfx.unlock(); go(2); });
+
+  var snd = document.getElementById('sndBtn');
+  function paintSnd() {
+    snd.classList.toggle('on', Sfx.enabled());
+    snd.textContent = Sfx.enabled() ? 'SOUND' : 'MUTED';
+  }
+  snd.addEventListener('click', function () { Sfx.toggle(); paintSnd(); });
+  paintSnd();
+
+  /* 動きを外から確かめるための口。ふだんは使わない */
+  window.__gm = {
+    state: function () { return { over: over, busy: busy, turn: turn, lv: lv, mode: mode,
+                                  moves: allMoves, my: myMoves, board: bd }; },
+    tap: tapped,
+    put: function (i, p) { play(i, p === undefined ? turn : p); },
+    go: go
+  };
+})();
+</script>
+</body>
+</html>
