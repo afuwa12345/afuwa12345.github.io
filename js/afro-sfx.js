@@ -166,6 +166,14 @@
       hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1]
     },
     /* 五目ならべ。畳の部屋。考えながら、じりじり間合いをつめる */
+    /* 行列。朝の芝を、軽く走っていく。だんだん長くなるので弾む拍にした */
+    gyoretsu: {
+      bpm: 132, root: 294, scale: SCALE_MAJ, wave: 'square',
+      lead: [0, 2, 4, null, 4, 2, 0, null, 2, 4, 5, null, 4, 2, 1, null],
+      bass: [0, null, 0, null, 4, null, 4, null, 5, null, 5, null, 3, null, 4, null],
+      kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
+      hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1]
+    },
     gomoku: {
       bpm: 104, root: 220, scale: SCALE_MIN, wave: 'triangle',
       lead: [0, null, 2, null, 3, null, 2, null, 4, null, 3, null, 2, null, 0, null],

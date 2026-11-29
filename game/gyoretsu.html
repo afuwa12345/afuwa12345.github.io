@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロ行列｜AFRO Horse</title>
+<meta name="description" content="アフワを走らせてニンジンを拾う無料スネークゲーム。拾うたびにうしろのアフロ馬が1頭ずつ増えて行列が長くなります。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/gyoretsu.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/gyoretsu.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロ行列｜AFRO Horse">
+<meta property="og:description" content="ニンジンを拾うたびに、うしろのアフロ馬が1頭ずつ増える無料スネークゲーム。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/gyoretsu.webp); --veil: .5; }
+
+  #scPlay { padding-bottom: 4px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- 走る場所 ---------- */
+  #stage {
+    /* 朝の芝。ここは明るいままにしておく。
+       afro-arcade.css の .astage は黒を 0.3 かぶせてくるので、消しておく。
+       veil も 0。この2つを残すと、せっかくのアフロの色が全部にごる */
+    --bgs: url(../images/bg/gyoretsu.webp);
+    --sveil: 0;
+    background-color: transparent;
+    display: flex; align-items: center; justify-content: center;
+    container-type: size;
+    /* 縦長の画面で伸ばしきると、盤のまわりの芝ばかりになって間が抜ける */
+    max-height: min(540px, 128vw);
+    overflow: hidden; touch-action: none;
+  }
+  /* 芝の上をゆっくり流れる朝の光。世界が止まって見えないように */
+  #stage::after {
+    content: ''; position: absolute; inset: -30%; pointer-events: none; z-index: 1;
+    background: linear-gradient(104deg,
+      rgba(255,255,255,0) 38%, rgba(255,252,222,.18) 50%, rgba(255,255,255,0) 62%);
+    animation: gSweep 7.5s linear infinite;
+  }
+  @keyframes gSweep {
+    from { transform: translateX(-42%); }
+    to   { transform: translateX(42%); }
+  }
+
+  /* 走るところ。かならず正方形 */
+  .g-field {
+    position: relative; z-index: 2;
+    width: min(100cqw - 10px, 100cqh - 10px, 430px);
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    border: 4px solid #f2f0e4;
+    outline: 3px solid #2b2017;
+    background: rgba(255, 255, 255, .05);
+    box-shadow: 0 10px 26px rgba(0,0,0,.45);
+    animation: gBreathe 6.5s ease-in-out infinite alternate;
+  }
+  @keyframes gBreathe { from { scale: 1; } to { scale: 1.008; } }
+
+  /* マス目。濃すぎると絵がうるさくなるので、ほんのり */
+  .g-grid {
+    position: absolute; inset: 0; pointer-events: none; opacity: .42;
+    background-image:
+      repeating-linear-gradient(to right,  rgba(255,255,255,.3) 0 1px, transparent 1px var(--c, 28px)),
+      repeating-linear-gradient(to bottom, rgba(255,255,255,.3) 0 1px, transparent 1px var(--c, 28px));
+  }
+
+  /* ---------- 行列 ---------- */
+  #gl { position: absolute; inset: 0; pointer-events: none; }
+  .g-seg {
+    position: absolute; left: 0; top: 0; line-height: 0;
+    will-change: transform;
+  }
+  .g-seg img {
+    display: block; width: 100%; height: auto;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.45));
+  }
+  .g-seg.head img { filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+  /* 先頭に金の輪。アフワと黒馬は小さくすると見わけがつかないので、
+     どれが自分の頭なのかを、いつでも一目で分かるようにしておく */
+  .g-seg.head::before {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 86%; height: 86%; transform: translate(-50%, -50%);
+    border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,214,10,.9), 0 0 16px 2px rgba(255,214,10,.6);
+    animation: gHalo 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes gHalo { from { opacity: .62; } to { opacity: 1; } }
+
+  /* ---------- 拾うもの ---------- */
+  .g-it {
+    position: absolute; left: 0; top: 0; line-height: 0; z-index: 2;
+    will-change: transform;
+  }
+  .g-it img { display: block; width: 100%; height: auto;
+              filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+  .g-it.carrot img { animation: gFloat 1.5s ease-in-out infinite alternate; }
+  .g-it.apple  img { animation: gFloat 1.1s ease-in-out infinite alternate; }
+  .g-it.star   img { animation: gSpin 1.6s ease-in-out infinite; }
+  @keyframes gFloat { from { transform: translateY(-5%) scale(1); }
+                      to   { transform: translateY(5%) scale(1.06); } }
+  @keyframes gSpin  { 0% { transform: rotate(-11deg) scale(1); }
+                      50% { transform: rotate(11deg) scale(1.12); }
+                      100% { transform: rotate(-11deg) scale(1); } }
+  /* もうすぐ消えるものは点滅させる */
+  .g-it.soon { animation: gSoon .3s steps(2) infinite; }
+  @keyframes gSoon { 50% { opacity: .25; } }
+
+  /* 岩はじっとしている。でも置かれた瞬間だけ落ちてくる */
+  .g-it.rock img { animation: gDropIn .34s cubic-bezier(.2,1.5,.4,1) backwards; }
+  @keyframes gDropIn { from { transform: translateY(-160%) scale(.7); opacity: 0; } }
+
+  /* 食べた瞬間のはじけ */
+  .g-pop {
+    position: absolute; left: 0; top: 0; line-height: 0; z-index: 75; pointer-events: none;
+    animation: gPop .4s ease-out forwards;
+  }
+  .g-pop img { display: block; width: 100%; height: auto; }
+  @keyframes gPop {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(2.1) rotate(16deg); }
+  }
+  /* 飛び散る粒 */
+  .g-bit {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    z-index: 75; pointer-events: none;
+    animation: gBit .5s ease-out forwards;
+  }
+  @keyframes gBit {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.25); }
+  }
+  /* 走ったあとのほこり */
+  .g-dust {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(246,238,206,.6); z-index: 1; pointer-events: none;
+    animation: gDust .42s ease-out forwards;
+  }
+  @keyframes gDust {
+    0%   { opacity: .6; transform: translate(-50%, -50%) scale(.5); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); }
+  }
+  /* とった点 */
+  .g-fl {
+    position: absolute; z-index: 78; pointer-events: none;
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-weight: 800;
+    font-size: 19px; letter-spacing: .04em; color: var(--gold);
+    text-shadow: 0 0 10px rgba(255,214,10,.8), 0 2px 5px rgba(0,0,0,.9);
+    animation: gFl .72s ease-out forwards;
+  }
+  @keyframes gFl {
+    0%   { opacity: 0; transform: translate(-50%, -20%) scale(.7); }
+    22%  { opacity: 1; transform: translate(-50%, -90%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -210%) scale(1); }
+  }
+  /* 食べた瞬間の光 */
+  .g-flash {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    border-radius: 8px;
+    background: radial-gradient(circle at var(--fx,50%) var(--fy,50%),
+                rgba(255,248,214,.6), transparent 46%);
+    transition: opacity .18s;
+  }
+  .g-flash.on { opacity: 1; transition: opacity .02s; }
+
+  /* ゆれているあいだも、息（gBreathe）は止めない。
+     片方だけ書くと、一度ゆれたきり盤が固まってしまう */
+  .g-field.sh { animation: gSh .34s, gBreathe 6.5s ease-in-out infinite alternate; }
+  @keyframes gSh {
+    0%,100% { transform: translate(0,0); }
+    15% { transform: translate(-6px, 4px); }
+    35% { transform: translate(6px, -4px); }
+    55% { transform: translate(-5px, -3px); }
+    78% { transform: translate(4px, 3px); }
+  }
+
+  /* 紙ふぶき（記録のとき） */
+  .g-conf {
+    position: absolute; top: -14px; width: 9px; height: 14px; z-index: 80;
+    pointer-events: none; animation: gConf 1.5s linear forwards;
+  }
+  @keyframes gConf {
+    to { transform: translateY(460px) rotate(540deg); opacity: 0; }
+  }
+
+  /* ---------- 十字ボタン ---------- */
+  .g-pad {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 5px; width: 168px; margin: 8px auto 2px; flex: none;
+  }
+  .g-pad button {
+    appearance: none; -webkit-appearance: none;
+    border: 2px solid var(--grey2); border-radius: 11px;
+    background: rgba(28,22,26,.82); color: #f3ecef;
+    font-size: 19px; line-height: 1; padding: 11px 0;
+    cursor: pointer; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .07s, background .1s, border-color .1s;
+  }
+  .g-pad button:active, .g-pad button.on {
+    background: var(--magenta); border-color: var(--magenta); color: #fff;
+    transform: scale(.92);
+  }
+  .g-pad .sp { visibility: hidden; }
+
+  .ahud-val.combo { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); }
+  .ahud-val.long { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+
+  @media (max-width: 380px) {
+    .g-pad { width: 150px; }
+    .g-pad button { font-size: 17px; padding: 9px 0; }
+  }
+</style>
+</head>
+<body class="nav-game">
+
+<div class="abg"></div>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">SNAKE</div>
+  <h1 class="at-logo" data-name="アフロ行列"><img src="../images/icon/gyoretsu.webp" alt="アフロ行列"></h1>
+  <p class="at-sub">ニンジンを拾うたび、うしろが1頭ずつ増える</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li>アフワは止まらない。進む向きだけを変えられる</li>
+    <li>下の十字ボタンか、画面をスッとなぞる。パソコンは矢印か WASD</li>
+    <li>ニンジンを拾うと、うしろにアフロ馬が1頭つく</li>
+    <li>リンゴは40点、星は120点。しばらくすると消える</li>
+    <li>つづけて拾うと「れんぞく」。点が2倍、3倍になる</li>
+    <li>柵・岩・自分の行列にぶつかったら終わり</li>
+    <li>長くなるほど速くなる</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">LONG</span><span class="ahud-val long" id="hLong">3</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">COMBO</span><span class="ahud-val combo" id="hCombo">x1</span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="g-field" id="field">
+        <div class="g-grid" id="grid"></div>
+        <div id="gl"></div>
+        <div class="g-flash" id="flash"></div>
+        <div class="acue" id="cue"></div>
+      </div>
+    </div>
+    <div class="g-pad" id="pad">
+      <span class="sp"></span><button type="button" data-d="1">▲</button><span class="sp"></span>
+      <button type="button" data-d="2">◀</button><span class="sp"></span><button type="button" data-d="0">▶</button>
+      <span class="sp"></span><button type="button" data-d="3">▼</button><span class="sp"></span>
+    </div>
+    <p class="astage-note">十字ボタン／なぞる／矢印キー</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script>
+(function () {
+
+  /* ===== 盤のきまり =====
+     15x15。スマホの横幅いっぱい（約 350px）で1マス 23px。
+     これ以上こまかくすると、アフロの顔がつぶれて誰が誰だか分からなくなる */
+  var N = 15;
+
+  /* 向き。0=右 1=上 2=左 3=下。アフロの顔の絵もこの順番 */
+  var DX = [1, 0, -1, 0];
+  var DY = [0, -1, 0, 1];
+  var HEAD = ['h_right', 'h_up', 'h_left', 'h_down'];
+  var BODY = ['b_buruma', 'b_chafuwa', 'b_kuro', 'b_ginma'];
+
+  /* 拾うもの */
+  var ITEM = {
+    carrot: { img: 'i_carrot', pt: 10,  grow: 1, life: 0,    col: '#ff9326' },
+    apple:  { img: 'i_apple',  pt: 40,  grow: 1, life: 9000, col: '#ff2f3c' },
+    star:   { img: 'i_star',   pt: 120, grow: 2, life: 6000, col: '#ffd60a' }
+  };
+  var APPLE_P = 0.26;   /* ニンジンを拾ったあと、リンゴが出る確率 */
+  var STAR_P  = 0.09;   /* 同じく、星が出る確率 */
+
+  /* 速さ。拾うたびに縮む。1マスぶんにかける時間（ミリ秒） */
+  var MS0 = 205, MS_DN = 4.2, MS_MIN = 92;
+
+  /* 岩。ニンジン5本ごとに1つ増える */
+  var ROCK_EVERY = 5, ROCK_MAX = 10;
+
+  /* れんぞく。前に拾ってから何ミリ秒いないなら続いていることにするか */
+  var COMBO_MS = 4200, COMBO_MAX = 4;
+
+  var LEN0 = 3;
+
+  var stage  = document.getElementById('stage');
+  var field  = document.getElementById('field');
+  var gridEl = document.getElementById('grid');
+  var glEl   = document.getElementById('gl');
+  var flash  = document.getElementById('flash');
+  var cueEl  = document.getElementById('cue');
+  var scoreEl = document.getElementById('hScore');
+  var longEl  = document.getElementById('hLong');
+  var comboEl = document.getElementById('hCombo');
+
+  var cell = 24, S = 360;
+  var snake = [], prev = [], segs = [];
+  var items = [], rocks = [];
+  var dir = 0, want = [], pending = 0;
+  var score = 0, combo = 1, lastEat = 0, carrots = 0, best = 0, growQ = 0, said = 0;
+  var stepMs = MS0, stepAt = 0, playing = false, over = false, raf = 0, waveT = 0;
+
+  function img(n) { return '../images/gyoretsu/' + n + '.webp'; }
+
+  /* 先に読み込む。拾った瞬間に絵が出てこないと手ごたえが消える */
+  (function () {
+    var all = HEAD.concat(BODY, ['i_carrot', 'i_apple', 'i_star', 'i_rock']);
+    for (var i = 0; i < all.length; i++) { var im = new Image(); im.src = img(all[i]); }
+  })();
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'gyoretsu',
+    title: 'アフロ行列',
+    hash: 'アフロ行列',
+    unit: '点',
+    lower: false,
+    /* 境目は実測から決めた（2026-11-30、腕前ちがいの自動プレイを1段300回ずつ。
+       盤のきまりだけ node に抜き出して回した。_art/gyoretsu/measure.js）。
+       点の 25% ／ 中央 ／ 90% ／ 行列の長さ（中央）:
+         A てきとうに曲がる人      220 ／  270 ／  440 ／  9とう
+         B ニンジンへ向かう人     1840 ／ 2500 ／ 4080 ／ 29とう
+         C ぶつからないか見る人   4930 ／ 5740 ／ 7130 ／ 64とう
+       A は「とりあえず曲がっているだけ」なので新馬で止まる。
+       向かうべきほうへ歩けるようになると 1勝→3勝。
+       行列を自分でよけられるようになって、はじめて G1 が見えてくる */
+    grades: [
+      { v: 7000, name: '不死身のアフワ' },
+      { v: 4500, name: 'G1級' },
+      { v: 2500, name: 'オープン級' },
+      { v: 1000, name: '3勝クラス' },
+      { v: 300,  name: '1勝クラス' },
+      { v: 0,    name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms) {
+    cueEl.innerHTML = '<div class="acue-big">' + big + '</div>' +
+                      (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () {
+      cueEl.classList.remove('on');
+      setTimeout(function () { cueEl.innerHTML = ''; }, 160);
+    }, ms || 850);
+  }
+
+  function shake() {
+    field.classList.remove('sh');
+    void field.offsetWidth;
+    field.classList.add('sh');
+  }
+
+  function blink(c, r) {
+    flash.style.setProperty('--fx', ((c + 0.5) / N * 100) + '%');
+    flash.style.setProperty('--fy', ((r + 0.5) / N * 100) + '%');
+    flash.classList.add('on');
+    setTimeout(function () { flash.classList.remove('on'); }, 70);
+  }
+
+  function px(c, r, size) {
+    /* マスのまん中に、大きさ size のものを置くときの左上 */
+    return [(c + 0.5) * cell - size / 2, (r + 0.5) * cell - size / 2];
+  }
+
+  function measure() {
+    S = field.clientWidth;
+    cell = S / N;
+    gridEl.style.setProperty('--c', cell + 'px');
+    var sz = cell * 1.26;
+    for (var i = 0; i < segs.length; i++) { segs[i].style.width = sz + 'px'; }
+    for (var j = 0; j < items.length; j++) { items[j].el.style.width = (cell * 1.04) + 'px'; }
+    for (var k = 0; k < rocks.length; k++) { rocks[k].el.style.width = (cell * 1.04) + 'px'; }
+    place();
+  }
+
+  /* ---------- 行列のからだ ---------- */
+
+  function fitSegs() {
+    var sz = cell * 1.26;
+    while (segs.length < snake.length) {
+      var d = document.createElement('div');
+      d.className = 'g-seg';
+      d.style.width = sz + 'px';
+      d.innerHTML = '<img alt="">';
+      glEl.appendChild(d);
+      segs.push(d);
+    }
+    while (segs.length > snake.length) {
+      glEl.removeChild(segs.pop());
+    }
+    for (var i = 0; i < segs.length; i++) {
+      var src = i === 0 ? HEAD[dir] : BODY[(i - 1) % 4];
+      var im = segs[i].firstChild;
+      if (im.getAttribute('data-n') !== src) {
+        im.src = img(src);
+        im.setAttribute('data-n', src);
+      }
+      segs[i].classList.toggle('head', i === 0);
+      segs[i].style.zIndex = String(60 - Math.min(i, 55));
+    }
+  }
+
+  /* 1マスぶんの進みぐあい t（0〜1）で、行列ぜんぶを置きなおす */
+  function place(t) {
+    if (t === undefined) { t = 1; }
+    var sz = cell * 1.26;
+    var off = (cell - sz) / 2;
+    for (var i = 0; i < segs.length && i < snake.length; i++) {
+      var a = prev[i] || snake[i], b = snake[i];
+      var x = (a[0] + (b[0] - a[0]) * t) * cell + off;
+      var y = (a[1] + (b[1] - a[1]) * t) * cell + off;
+      /* うしろへ順に伝わる波。これが無いと、ただの棒が滑っているだけに見える */
+      var bob = Math.sin(waveT - i * 0.62) * cell * 0.055;
+      segs[i].style.transform = 'translate3d(' + x.toFixed(2) + 'px,' +
+                                (y + bob).toFixed(2) + 'px,0)';
+    }
+  }
+
+  /* ---------- 拾うものと岩 ---------- */
+
+  function occupied(c, r) {
+    var i;
+    for (i = 0; i < snake.length; i++) { if (snake[i][0] === c && snake[i][1] === r) return true; }
+    for (i = 0; i < items.length; i++) { if (items[i].c === c && items[i].r === r) return true; }
+    for (i = 0; i < rocks.length; i++) { if (rocks[i].c === c && rocks[i].r === r) return true; }
+    return false;
+  }
+
+  function freeCell(minGap) {
+    var h = snake[0];
+    for (var n = 0; n < 400; n++) {
+      var c = (Math.random() * N) | 0, r = (Math.random() * N) | 0;
+      if (occupied(c, r)) continue;
+      if (minGap && Math.abs(c - h[0]) + Math.abs(r - h[1]) < minGap) continue;
+      return [c, r];
+    }
+    /* まんいち埋まっていたら、あいているところを順に探す */
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (!occupied(x, y)) return [x, y];
+    return null;
+  }
+
+  function addItem(kind) {
+    var at = freeCell(kind === 'carrot' ? 3 : 5);
+    if (!at) return;
+    var k = ITEM[kind];
+    var el = document.createElement('div');
+    el.className = 'g-it ' + kind;
+    el.style.width = (cell * 1.04) + 'px';
+    el.innerHTML = '<img src="' + img(k.img) + '" alt="">';
+    var p = px(at[0], at[1], cell * 1.04);
+    el.style.transform = 'translate3d(' + p[0] + 'px,' + p[1] + 'px,0)';
+    field.appendChild(el);
+    items.push({ c: at[0], r: at[1], kind: kind, el: el, born: performance.now() });
+  }
+
+  function addRock() {
+    if (rocks.length >= ROCK_MAX) return;
+    var at = freeCell(6);
+    if (!at) return;
+    var el = document.createElement('div');
+    el.className = 'g-it rock';
+    el.style.width = (cell * 1.04) + 'px';
+    el.innerHTML = '<img src="' + img('i_rock') + '" alt="">';
+    var p = px(at[0], at[1], cell * 1.04);
+    el.style.transform = 'translate3d(' + p[0] + 'px,' + p[1] + 'px,0)';
+    field.appendChild(el);
+    rocks.push({ c: at[0], r: at[1], el: el });
+  }
+
+  function dropItem(i) {
+    field.removeChild(items[i].el);
+    items.splice(i, 1);
+  }
+
+  /* ---------- はじける ---------- */
+
+  function pop(c, r, kind) {
+    var sz = cell * 1.04;
+    var p = px(c, r, sz);
+    var d = document.createElement('div');
+    d.className = 'g-pop';
+    d.style.width = sz + 'px';
+    d.style.transform = 'translate3d(' + p[0] + 'px,' + p[1] + 'px,0)';
+    d.innerHTML = '<img src="' + img(ITEM[kind].img) + '" alt="">';
+    field.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 420);
+
+    var cx = (c + 0.5) * cell, cy = (r + 0.5) * cell;
+    for (var i = 0; i < 9; i++) {
+      var a = Math.random() * Math.PI * 2, L = 16 + Math.random() * 28;
+      var b = document.createElement('i');
+      b.className = 'g-bit';
+      b.style.background = ITEM[kind].col;
+      b.style.left = cx + 'px';
+      b.style.top = cy + 'px';
+      b.style.setProperty('--dx', (Math.cos(a) * L).toFixed(1) + 'px');
+      b.style.setProperty('--dy', (Math.sin(a) * L).toFixed(1) + 'px');
+      field.appendChild(b);
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 520); })(b);
+    }
+  }
+
+  function floatPt(c, r, txt) {
+    var f = document.createElement('div');
+    f.className = 'g-fl';
+    f.textContent = txt;
+    f.style.left = ((c + 0.5) * cell) + 'px';
+    f.style.top = ((r + 0.2) * cell) + 'px';
+    field.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 760);
+  }
+
+  function dust(c, r) {
+    var d = document.createElement('i');
+    d.className = 'g-dust';
+    d.style.left = ((c + 0.5) * cell) + 'px';
+    d.style.top = ((r + 0.62) * cell) + 'px';
+    field.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 440);
+  }
+
+  function confetti() {
+    var cols = ['#ffd60a', '#ff2bd6', '#00f0ff', '#12d17a', '#ff0844'];
+    for (var i = 0; i < 26; i++) {
+      var c = document.createElement('i');
+      c.className = 'g-conf';
+      c.style.left = (Math.random() * 100) + '%';
+      c.style.background = cols[i % cols.length];
+      c.style.animationDelay = (Math.random() * 0.5) + 's';
+      field.appendChild(c);
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 2100); })(c);
+    }
+  }
+
+  /* ---------- 1マス進む ---------- */
+
+  function turnTo(d) {
+    if (!playing || over) return;
+    /* 真うしろへは曲がれない。曲がる予約は2つまで覚えておく
+       （速くなると、1マスのあいだに2回押したくなる） */
+    var base = want.length ? want[want.length - 1] : dir;
+    if (d === base || (d + 2) % 4 === base) return;
+    if (want.length < 2) {
+      want.push(d);
+      Sfx.tap();
+      var b = document.querySelector('.g-pad button[data-d="' + d + '"]');
+      if (b) { b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 110); }
+    }
+  }
+
+  function step() {
+    if (want.length) { dir = want.shift(); }
+
+    var h = snake[0];
+    var nc = h[0] + DX[dir], nr = h[1] + DY[dir];
+    var i;
+
+    /* 柵 */
+    if (nc < 0 || nc >= N || nr < 0 || nr >= N) { die('柵にぶつかった'); return; }
+    /* 岩 */
+    for (i = 0; i < rocks.length; i++) {
+      if (rocks[i].c === nc && rocks[i].r === nr) { die('岩にぶつかった'); return; }
+    }
+
+    /* 何か拾うか。拾うなら何マスぶん伸びるか先に決める。
+       星は2頭ぶん。1回の進みで増やせるのは1頭なので、あまりは growQ に積んでおく */
+    var hit = -1;
+    for (i = 0; i < items.length; i++) {
+      if (items[i].c === nc && items[i].r === nr) { hit = i; break; }
+    }
+    var add = 0;
+    if (hit >= 0) { add = ITEM[items[hit].kind].grow; }
+    else if (growQ > 0) { add = 1; growQ--; }
+    var grows = add > 0;
+    if (add > 1) { growQ += add - 1; }
+
+    /* 自分の行列。いちばんうしろは、このあと動くので当たらない。
+       ただし、このターンに伸びるときはその場に残るので当たる */
+    var last = grows ? snake.length : snake.length - 1;
+    for (i = 0; i < last; i++) {
+      if (snake[i][0] === nc && snake[i][1] === nr) { die('自分の行列にぶつかった'); return; }
+    }
+
+    /* 進む。prev には「動く前の場所」を、新しい並びにそろえて入れておく。
+       これがないと、1マスのあいだを滑らかにつなげない */
+    var old = snake;
+    prev = old.slice();
+    if (grows) { prev.push(old[old.length - 1]); }
+
+    snake = [[nc, nr]];
+    for (i = 0; i < old.length - (grows ? 0 : 1); i++) { snake.push(old[i]); }
+
+    if (hit >= 0) { eat(hit, nc, nr); }
+
+    fitSegs();
+    stepAt = performance.now();
+    if (hit < 0 && Math.random() < 0.55) { dust(h[0], h[1]); }
+  }
+
+  function eat(idx, c, r) {
+    var kind = items[idx].kind;
+    var k = ITEM[kind];
+    dropItem(idx);
+
+    var now = performance.now();
+    combo = (now - lastEat < COMBO_MS) ? Math.min(COMBO_MAX, combo + 1) : 1;
+    lastEat = now;
+
+    var got = k.pt * combo;
+    score += got;
+    scoreEl.textContent = score;
+    comboEl.textContent = 'x' + combo;
+    longEl.textContent = snake.length + growQ;
+
+    pop(c, r, kind);
+    floatPt(c, r, '+' + got);
+    blink(c, r);
+
+    if (kind === 'carrot') {
+      Sfx.good();
+      carrots++;
+      stepMs = Math.max(MS_MIN, MS0 - carrots * MS_DN);
+      addItem('carrot');
+      if (Math.random() < STAR_P && !has('star')) { addItem('star'); }
+      else if (Math.random() < APPLE_P && !has('apple')) { addItem('apple'); }
+      if (carrots % ROCK_EVERY === 0) { addRock(); }
+    } else {
+      Sfx.up();
+      shake();
+    }
+
+    /* 10頭ごとに声をかける。長くなっていくのがこのゲームの見せ場 */
+    var len = snake.length + growQ;
+    if (len >= 10 && ((len / 10) | 0) > ((said / 10) | 0)) {
+      cue((((len / 10) | 0) * 10) + 'とう！', combo > 1 ? 'れんぞく x' + combo : '', 760);
+      Sfx.record();
+    }
+    said = len;
+  }
+
+  function has(kind) {
+    for (var i = 0; i < items.length; i++) { if (items[i].kind === kind) return true; }
+    return false;
+  }
+
+  function die(why) {
+    if (over) return;
+    over = true;
+    playing = false;
+    cancelAnimationFrame(raf);
+    place(1);
+    shake();
+    Sfx.bad();
+    Sfx.bgmStop();
+
+    /* 行列が前からぱっと光って、うしろへ消えていく */
+    for (var i = 0; i < segs.length; i++) {
+      (function (el, n) {
+        setTimeout(function () {
+          el.style.transition = 'opacity .22s, filter .22s';
+          el.style.filter = 'brightness(2.6)';
+          setTimeout(function () { el.style.opacity = '0'; }, 110);
+        }, 40 + n * 26);
+      })(segs[i], i);
+    }
+
+    var bonus = snake.length * 20;
+    score += bonus;
+    scoreEl.textContent = score;
+
+    setTimeout(function () { Sfx.over(); }, 320);
+    cue('つかまえた！', why + '　／　' + snake.length + 'とう ＋' + bonus, 1400);
+    if (score > best) { best = score; confetti(); }
+    setTimeout(function () { AfroScore.finish(score); }, 1500);
+  }
+
+  /* ---------- 時計 ---------- */
+
+  function frame(t) {
+    if (!playing) return;
+    raf = requestAnimationFrame(frame);
+    waveT = t / 170;
+
+    var p = (t - stepAt) / stepMs;
+    if (p >= 1) {
+      step();
+      if (!playing) return;
+      p = 0;
+    }
+    place(p);
+
+    /* 時間で消えるもの */
+    for (var i = items.length - 1; i >= 0; i--) {
+      var k = ITEM[items[i].kind];
+      if (!k.life) continue;
+      var age = t - items[i].born;
+      if (age > k.life) { dropItem(i); continue; }
+      items[i].el.classList.toggle('soon', age > k.life - 2200);
+    }
+  }
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    screen('scPlay');
+    cancelAnimationFrame(raf);
+
+    while (items.length) { dropItem(0); }
+    while (rocks.length) { field.removeChild(rocks.pop().el); }
+    while (segs.length) { glEl.removeChild(segs.pop()); }
+
+    var mid = (N / 2) | 0;
+    snake = [];
+    for (var i = 0; i < LEN0; i++) { snake.push([mid - i, mid]); }
+    prev = snake.slice();
+    dir = 0; want = [];
+    score = 0; combo = 1; carrots = 0; lastEat = -99999; growQ = 0; said = 0;
+    stepMs = MS0; over = false;
+
+    scoreEl.textContent = '0';
+    longEl.textContent = LEN0;
+    comboEl.textContent = 'x1';
+
+    fitSegs();
+    measure();
+    addItem('carrot');
+
+    Sfx.bgm('gyoretsu');
+    cue('よーい', 'ニンジンをさがせ', 700);
+
+    playing = true;
+    /* 出だしに少し間をおく。いきなり走り出すと、十字ボタンを見つける前に柵へ行く */
+    stepAt = performance.now() + 620;
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- 指とキー ---------- */
+
+  var padEl = document.getElementById('pad');
+  padEl.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-d]') : null;
+    if (!b) return;
+    e.preventDefault();
+    turnTo(+b.getAttribute('data-d'));
+  });
+  padEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  /* なぞって曲がる */
+  var sx = 0, sy = 0, sw = false;
+  stage.addEventListener('pointerdown', function (e) {
+    sx = e.clientX; sy = e.clientY; sw = true;
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!sw) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+    turnTo(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 3 : 1));
+    sx = e.clientX; sy = e.clientY;
+  });
+  addEventListener('pointerup', function () { sw = false; });
+  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  var KEY = {
+    ArrowRight: 0, ArrowUp: 1, ArrowLeft: 2, ArrowDown: 3,
+    d: 0, w: 1, a: 2, s: 3, D: 0, W: 1, A: 2, S: 3
+  };
+  addEventListener('keydown', function (e) {
+    var d = KEY[e.key];
+    if (d === undefined) return;
+    e.preventDefault();
+    turnTo(d);
+  });
+
+  addEventListener('resize', function () { if (playing || over) measure(); });
+
+  document.getElementById('startBtn').addEventListener('click', function () { Sfx.unlock(); go(); });
+
+  var snd = document.getElementById('sndBtn');
+  function paintSnd() {
+    snd.classList.toggle('on', Sfx.enabled());
+    snd.textContent = Sfx.enabled() ? 'SOUND' : 'MUTED';
+  }
+  snd.addEventListener('click', function () { Sfx.toggle(); paintSnd(); });
+  paintSnd();
+
+  /* 動きを外から確かめるための口。ふだんは使わない */
+  window.__gy = {
+    state: function () {
+      return { playing: playing, over: over, dir: dir, score: score, combo: combo,
+               len: snake.length, head: snake[0], snake: snake,
+               items: items.map(function (i) { return [i.kind, i.c, i.r]; }),
+               rocks: rocks.map(function (i) { return [i.c, i.r]; }), stepMs: stepMs };
+    },
+    turn: turnTo,
+    step: function () { step(); place(1); },
+    go: go
+  };
+})();
+</script>
+</body>
+</html>
