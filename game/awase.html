@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロあわせ｜AFRO Horse</title>
+<meta name="description" content="おなじアフロ馬どうしを寄せて合体させる無料パズルゲーム。合わせるたびにアフロが豪華になります。2048と同じ遊びかた。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/awase.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/awase.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロあわせ｜AFRO Horse">
+<meta property="og:description" content="おなじアフロ馬どうしを寄せて合体。合わせるたびにアフロが豪華になる無料パズルゲーム。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/awase.webp); --veil: .5; }
+
+  #scPlay { padding-bottom: 4px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- テーブルの上 ---------- */
+
+  #stage {
+    /* 朝のテーブル。ここは明るいままにしておく。
+       afro-arcade.css の .astage は黒を 0.3 かぶせてくるので、消しておく。
+       veil も 0。この2つを残すと、せっかくのアフロの色が全部にごる
+       （アフロ行列で一度やらかした） */
+    --bgs: url(../images/bg/awase.webp);
+    --sveil: 0;
+    background-color: transparent;
+    display: flex; align-items: center; justify-content: center;
+    container-type: size;
+    max-height: min(560px, 132vw);
+    overflow: hidden; touch-action: none;
+  }
+
+  /* 朝の光が、ゆっくり斜めに流れる。世界が止まって見えないように */
+  #stage::after {
+    content: ''; position: absolute; inset: -40%;
+    background: linear-gradient(118deg, transparent 38%,
+                rgba(255, 246, 214, .30) 48%, rgba(255, 246, 214, .04) 56%, transparent 64%);
+    animation: aSweep 8.5s linear infinite;
+    pointer-events: none; z-index: 2;
+  }
+  @keyframes aSweep { from { transform: translate3d(-34%, -24%, 0); }
+                      to   { transform: translate3d(34%, 24%, 0); } }
+
+  /* ---------- 盤 ---------- */
+
+  .a-board {
+    position: relative;
+    /* 盤は、テーブルがまわりに見えるぶんだけ小さくしてある。
+       いっぱいまで広げると、せっかくの下地が隠れて世界が止まって見える */
+    width: min(100cqw - 26px, 100cqh - 26px, 420px);
+    aspect-ratio: 1/1;
+    border-radius: 14px;
+    /* 明るい木のお盆。ここを茶色く濃くすると、コマのアフロの色が全部沈む。
+       コマが主役なので、下じきは白っぽく引いておく */
+    background: rgba(255, 246, 229, .30);
+    border: 4px solid #fff6e4;
+    outline: 3px solid #6b4420;
+    box-shadow: 0 12px 30px rgba(60, 30, 0, .45);
+    animation: aBreathe 7s ease-in-out infinite alternate;
+    z-index: 3;
+  }
+  @keyframes aBreathe { from { transform: scale(1); } to { transform: scale(1.012); } }
+
+  /* ゆれているあいだも、息（aBreathe）は止めない。
+     片方だけ書くと、一度ゆれたきり盤が固まってしまう */
+  .a-board.sh { animation: aSh .32s, aBreathe 7s ease-in-out infinite alternate; }
+  @keyframes aSh {
+    0%,100% { transform: translate(0, 0); }
+    20% { transform: translate(-5px, 3px); }
+    45% { transform: translate(4px, -4px); }
+    70% { transform: translate(-3px, -2px); }
+  }
+
+  /* あいているマス。明るいお盆に、くぼみが空いているように見せる */
+  .a-slot {
+    position: absolute; border-radius: 50%;
+    background: rgba(104, 64, 28, .26);
+    box-shadow: inset 0 3px 6px rgba(52, 30, 8, .4),
+                0 1px 0 rgba(255, 255, 255, .35);
+  }
+
+  /* ---------- コマ ---------- */
+
+  .a-tile {
+    position: absolute; left: 0; top: 0;
+    display: flex; align-items: center; justify-content: center;
+    will-change: transform;
+    /* すべる速さ。これを切ると、ただマスが書きかわるだけの味気ないものになる */
+    transition: transform .12s cubic-bezier(.3, .9, .4, 1);
+  }
+  .a-tile img { width: 100%; height: 100%; display: block;
+                filter: drop-shadow(0 3px 5px rgba(60, 30, 0, .45)); }
+
+  /* 数字。アフロの顔だけだと段が分かりにくいので、右下に小さく出す */
+  .a-num {
+    position: absolute; right: -2%; bottom: -2%;
+    min-width: 38%; padding: 0 .28em;
+    font: 800 clamp(9px, 3.1cqw, 15px)/1.45 'Bebas Neue', 'Noto Sans JP', sans-serif;
+    letter-spacing: .02em; text-align: center; color: #fff;
+    background: rgba(26, 14, 6, .82);
+    border: 2px solid rgba(255, 255, 255, .85);
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .4);
+    pointer-events: none;
+  }
+
+  /* 出てきたとき */
+  .a-tile.new { animation: aPop .22s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes aPop { from { transform: scale(.1); opacity: 0; } }
+  .a-tile.new > .a-in { animation: aPopIn .22s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes aPopIn { from { transform: scale(.2); } }
+
+  /* 合体したとき。ここが気持ちよさの中心なので、大きめに張る */
+  .a-in { width: 100%; height: 100%; position: relative; display: block; }
+  .a-tile.merged > .a-in { animation: aMerge .3s cubic-bezier(.2, 1.5, .4, 1); }
+  @keyframes aMerge {
+    0% { transform: scale(.76); }
+    45% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  /* 合体のときに広がる輪 */
+  .a-ring {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    border: 4px solid #fff; z-index: 70;
+    animation: aRing .46s ease-out forwards;
+  }
+  @keyframes aRing {
+    from { transform: scale(.35); opacity: .95; }
+    to   { transform: scale(2.1); opacity: 0; }
+  }
+
+  /* とびちる粒 */
+  .a-sp {
+    position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    pointer-events: none; z-index: 72;
+    animation: aSp .52s ease-out forwards;
+  }
+  @keyframes aSp { to { transform: translate3d(var(--dx), var(--dy), 0) scale(.2); opacity: 0; } }
+
+  /* 点の浮き */
+  .a-fl {
+    position: absolute; pointer-events: none; z-index: 76;
+    font: 800 clamp(14px, 4.4cqw, 24px)/1 'Bebas Neue', 'Noto Sans JP', sans-serif;
+    color: var(--gold); text-shadow: 0 0 10px rgba(255, 214, 10, .8), 0 2px 3px rgba(0,0,0,.6);
+    animation: aFl .78s ease-out forwards;
+  }
+  @keyframes aFl {
+    0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+    22% { transform: translate(-50%, -78%) scale(1.14); opacity: 1; }
+    100% { transform: translate(-50%, -165%) scale(1); opacity: 0; }
+  }
+
+  /* 合体した場所がぱっと光る */
+  .a-flash {
+    position: absolute; inset: 0; pointer-events: none; z-index: 68;
+    border-radius: 14px; opacity: 0;
+    background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%),
+                var(--fc, #fff) 0%, transparent var(--fr, 34%));
+  }
+  .a-flash.on { animation: aFlash .3s ease-out; }
+  @keyframes aFlash { from { opacity: .72; } to { opacity: 0; } }
+
+  /* 紙ふぶき（自己ベスト） */
+  .a-cf { position: absolute; width: 9px; height: 15px; z-index: 80;
+          pointer-events: none; animation: aCf 1.5s ease-in forwards; }
+  @keyframes aCf {
+    from { transform: translateY(-16px) rotate(0); opacity: 1; }
+    to   { transform: translateY(330px) rotate(760deg); opacity: 0; }
+  }
+
+  /* 掛け声。明るいお盆とコマの上に白い字を置くと読めないので、
+     字のうしろにだけ暗い板をしく（盤ぜんたいは暗くしない） */
+  .acue { z-index: 84; }
+  .acue .acue-big, .acue .acue-sub {
+    background: rgba(22, 11, 2, .74);
+    border-radius: 10px;
+    padding: 2px 14px;
+  }
+  .acue .acue-sub { padding: 3px 12px; }
+
+  /* ---------- 十字ボタン ---------- */
+
+  .a-pad {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 5px; width: min(188px, 56vw); margin: 7px auto 0;
+  }
+  .a-pad button {
+    aspect-ratio: 1/1; border: 0; border-radius: 11px;
+    background: rgba(255, 255, 255, .11);
+    border: 2px solid rgba(255, 255, 255, .2);
+    color: #fff; font-size: 17px; line-height: 1;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .1s, transform .1s;
+  }
+  .a-pad button:active, .a-pad button.lit {
+    background: var(--gold); color: #1a0e06; transform: scale(.9);
+  }
+  .a-pad .sp { visibility: hidden; }
+
+  .ahud-val.top { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
+  .ahud-val.mv  { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+</style>
+</head>
+<body class="nav-game">
+
+<div class="abg"></div>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">PUZZLE</div>
+  <h1 class="at-logo" data-name="アフロあわせ"><img src="../images/icon/awase.webp" alt="アフロあわせ"></h1>
+  <p class="at-sub">おなじアフロどうしを寄せて、合体させる</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li>画面をスッとなぞると、コマが全部そっちへ寄る</li>
+    <li>下の十字ボタンでもいい。パソコンは矢印か WASD</li>
+    <li>おなじアフロがぶつかると、合体して1段えらいアフロになる</li>
+    <li>寄せるたび、あいているところに新しいコマが1つ出る</li>
+    <li>動かせなくなったら終わり</li>
+    <li>まずは「ほのお」（2048）を目指す。その上に「ほしぞら」がいる</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">TOP</span><span class="ahud-val top" id="hTop">2</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">MOVE</span><span class="ahud-val mv" id="hMove">0</span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="a-board" id="board">
+        <div class="a-flash" id="flash"></div>
+        <div class="acue" id="cue"></div>
+      </div>
+    </div>
+    <div class="a-pad" id="pad">
+      <span class="sp"></span><button type="button" data-d="1">▲</button><span class="sp"></span>
+      <button type="button" data-d="2">◀</button><span class="sp"></span><button type="button" data-d="0">▶</button>
+      <span class="sp"></span><button type="button" data-d="3">▼</button><span class="sp"></span>
+    </div>
+    <p class="astage-note">なぞる／十字ボタン／矢印キー</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script>
+(function () {
+
+  /* ===== 盤のきまり =====
+     4x4。2048 とおなじ。コマは12段あって、上に行くほどアフロが豪華になる。
+     段は「2の何乗か」で持つ（e=1 が 2、e=12 が 4096）。絵の名前もこれで決まる */
+  var N = 4;
+  var EMAX = 12;
+
+  /* 段ごとの名前と色。名前は合体したときの掛け声に、色は粒と光に使う */
+  var RANK = [
+    null,
+    { n: 2,    name: 'アフワ',       col: '#efe2c4' },
+    { n: 4,    name: 'ブルマ',       col: '#7fc3ec' },
+    { n: 8,    name: 'チャフワ',     col: '#cf7a46' },
+    { n: 16,   name: 'ギンマ',       col: '#d6d6d6' },
+    { n: 32,   name: 'ハチマキ',     col: '#ff2f3c' },
+    { n: 64,   name: 'サングラス',   col: '#a24fd0' },
+    { n: 128,  name: 'はなかざり',   col: '#35b84a' },
+    { n: 256,  name: 'きんのくさり', col: '#ff2bd6' },
+    { n: 512,  name: 'おうかん',     col: '#ffd60a' },
+    { n: 1024, name: 'にじ',         col: '#ff8adf' },
+    { n: 2048, name: 'ほのお',       col: '#ff7a18' },
+    { n: 4096, name: 'ほしぞら',     col: '#6f7bdd' }
+  ];
+
+  /* 新しく出るコマ。1割だけ 4 が出る（2048 と同じ） */
+  var FOUR_P = 0.1;
+
+  /* 向き。0=右 1=上 2=左 3=下 */
+  var VX = [1, 0, -1, 0];
+  var VY = [0, -1, 0, 1];
+
+  var stage = document.getElementById('stage');
+  var board = document.getElementById('board');
+  var flash = document.getElementById('flash');
+  var cueEl = document.getElementById('cue');
+  var padEl = document.getElementById('pad');
+  var scoreEl = document.getElementById('hScore');
+  var topEl   = document.getElementById('hTop');
+  var moveEl  = document.getElementById('hMove');
+
+  var g = [];              /* 4x4。コマか null */
+  var tiles = [];          /* いま画面にいるコマ */
+  var S = 400, cell = 90, gap = 10, pad = 10;
+  var score = 0, moves = 0, topE = 1, best = 0;
+  var playing = false, over = false, busy = false, seenTop = 1;
+
+  function img(e) { return '../images/awase/t' + RANK[e].n + '.webp'; }
+
+  /* 先に読み込む。合体した瞬間に絵が出てこないと、手ごたえが消える */
+  (function () {
+    for (var e = 1; e <= EMAX; e++) { var im = new Image(); im.src = img(e); }
+  })();
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'awase',
+    title: 'アフロあわせ',
+    hash: 'アフロあわせ',
+    unit: '点',
+    lower: false,
+    /* 境目は実測から決めた（2026-12-01、腕前ちがいの自動プレイを1段300回ずつ。
+       盤のきまりだけ node に抜き出して回した。_art/awase/measure.js）。
+       点の 25% ／ 中央 ／ 90% ／ いちばん大きいコマ（中央）:
+         A てきとうに寄せる人    696 ／  1068 ／  1880 ／  128
+         B すみに寄せる人       1616 ／  2468 ／  4156 ／  256
+         C 先を読む人          14928 ／ 17184 ／ 36448 ／ 1024
+       段ごとの点のめやすが、ちょうど境目になるようにしてある。
+       128 で 1勝、256 で 3勝、512 でオープン、1024 で G1、2048 でいちばん上 */
+    grades: [
+      { v: 30000, name: 'ほのおのアフロ' },
+      { v: 14000, name: 'G1級' },
+      { v: 6000,  name: 'オープン級' },
+      { v: 2500,  name: '3勝クラス' },
+      { v: 1000,  name: '1勝クラス' },
+      { v: 0,     name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms) {
+    cueEl.innerHTML = '<div class="acue-big">' + big + '</div>' +
+                      (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 1100);
+  }
+
+  function shake() {
+    board.classList.remove('sh');
+    void board.offsetWidth;
+    board.classList.add('sh');
+  }
+
+  /* 盤の大きさが変わったら、マスの大きさを測りなおす */
+  function fit() {
+    S = board.clientWidth;
+    gap = Math.max(5, Math.round(S * 0.028));
+    cell = (S - gap * (N + 1)) / N;
+    pad = gap;
+    var slots = board.querySelectorAll('.a-slot');
+    for (var i = 0; i < slots.length; i++) {
+      var r = (i / N) | 0, c = i % N;
+      slots[i].style.cssText = 'left:' + xy(c) + 'px;top:' + xy(r) + 'px;' +
+                               'width:' + cell + 'px;height:' + cell + 'px';
+    }
+    for (var j = 0; j < tiles.length; j++) {
+      tiles[j].el.style.width = cell + 'px';
+      tiles[j].el.style.height = cell + 'px';
+      place(tiles[j]);
+    }
+  }
+
+  function xy(i) { return pad + i * (cell + gap); }
+
+  function place(t) {
+    t.el.style.transform = 'translate3d(' + xy(t.c) + 'px,' + xy(t.r) + 'px,0)';
+  }
+
+  function makeEl(t) {
+    var el = document.createElement('div');
+    el.className = 'a-tile';
+    el.style.width = cell + 'px';
+    el.style.height = cell + 'px';
+    el.innerHTML = '<span class="a-in"><img src="' + img(t.e) + '" alt=""><span class="a-num">' +
+                   RANK[t.e].n + '</span></span>';
+    t.el = el;
+    board.appendChild(el);
+    place(t);
+    return el;
+  }
+
+  function face(t) {
+    t.el.querySelector('img').src = img(t.e);
+    t.el.querySelector('.a-num').textContent = RANK[t.e].n;
+  }
+
+  /* 合体したところで、粒・輪・光・点を出す */
+  function burst(r, c, e) {
+    var cx = xy(c) + cell / 2, cy = xy(r) + cell / 2;
+    var col = RANK[e].col;
+
+    var ring = document.createElement('div');
+    ring.className = 'a-ring';
+    ring.style.cssText = 'left:' + (cx - cell / 2) + 'px;top:' + (cy - cell / 2) + 'px;' +
+                         'width:' + cell + 'px;height:' + cell + 'px;border-color:' + col;
+    board.appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 480);
+
+    var n = 7 + Math.min(5, e);
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+      var d = cell * (0.55 + Math.random() * 0.7);
+      var sp = document.createElement('div');
+      sp.className = 'a-sp';
+      sp.style.cssText = 'left:' + (cx - 4) + 'px;top:' + (cy - 4) + 'px;background:' + col +
+                         ';--dx:' + (Math.cos(a) * d).toFixed(1) + 'px' +
+                         ';--dy:' + (Math.sin(a) * d).toFixed(1) + 'px';
+      board.appendChild(sp);
+      (function (x) { setTimeout(function () { x.remove(); }, 540); })(sp);
+    }
+
+    var fl = document.createElement('div');
+    fl.className = 'a-fl';
+    fl.textContent = '+' + RANK[e].n;
+    fl.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px';
+    board.appendChild(fl);
+    setTimeout(function () { fl.remove(); }, 800);
+
+    flash.style.setProperty('--fx', ((cx / S) * 100).toFixed(1) + '%');
+    flash.style.setProperty('--fy', ((cy / S) * 100).toFixed(1) + '%');
+    flash.style.setProperty('--fc', col);
+    flash.style.setProperty('--fr', (24 + e * 2) + '%');
+    flash.classList.remove('on');
+    void flash.offsetWidth;
+    flash.classList.add('on');
+  }
+
+  function confetti() {
+    var cols = ['#ffd60a', '#ff0844', '#00f0ff', '#ff2bd6', '#12d17a'];
+    for (var i = 0; i < 26; i++) {
+      var c = document.createElement('div');
+      c.className = 'a-cf';
+      c.style.cssText = 'left:' + (Math.random() * 100) + '%;background:' +
+                        cols[i % cols.length] + ';animation-delay:' + (Math.random() * .5) + 's';
+      board.appendChild(c);
+      (function (x) { setTimeout(function () { x.remove(); }, 2100); })(c);
+    }
+  }
+
+  /* ---------- 盤のうごき ---------- */
+
+  function at(r, c) { return g[r][c]; }
+
+  function empties() {
+    var out = [];
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (!g[r][c]) out.push([r, c]);
+    return out;
+  }
+
+  function spawn(quiet) {
+    var e = empties();
+    if (!e.length) return null;
+    var p = e[(Math.random() * e.length) | 0];
+    var t = { r: p[0], c: p[1], e: Math.random() < FOUR_P ? 2 : 1 };
+    g[t.r][t.c] = t;
+    tiles.push(t);
+    makeEl(t);
+    if (!quiet) {
+      t.el.classList.add('new');
+      setTimeout(function () { t.el.classList.remove('new'); }, 240);
+    }
+    return t;
+  }
+
+  /* その向きへ動かせるか（盤を変えずに調べる） */
+  function canMove() {
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        if (!g[r][c]) return true;
+        if (c + 1 < N && g[r][c + 1] && g[r][c + 1].e === g[r][c].e) return true;
+        if (r + 1 < N && g[r + 1][c] && g[r + 1][c].e === g[r][c].e) return true;
+      }
+    }
+    return false;
+  }
+
+  /* 寄せる。動いたら true。
+     ※ この中身は _art/awase/measure.js の Game.prototype.move とおなじにしてある。
+        かたほうだけ直すと、むずかしさの実測がうそになる */
+  function slide(d) {
+    var dx = VX[d], dy = VY[d];
+    var rows = [0, 1, 2, 3], cols = [0, 1, 2, 3];
+    if (dx === 1) cols = [3, 2, 1, 0];
+    if (dy === 1) rows = [3, 2, 1, 0];
+
+    var moved = false, got = 0, merged = [];
+    var i, j, r, c, t;
+
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) { if (g[r][c]) g[r][c].ate = false; }
+
+    for (i = 0; i < N; i++) {
+      for (j = 0; j < N; j++) {
+        r = rows[i]; c = cols[j];
+        t = g[r][c];
+        if (!t) continue;
+
+        /* 行けるところまで行く */
+        var nr = r, nc = c;
+        while (true) {
+          var pr = nr + dy, pc = nc + dx;
+          if (pr < 0 || pr >= N || pc < 0 || pc >= N) break;
+          if (g[pr][pc]) break;
+          nr = pr; nc = pc;
+        }
+
+        /* その先に、おなじ段のコマがいるか */
+        var qr = nr + dy, qc = nc + dx;
+        var other = (qr >= 0 && qr < N && qc >= 0 && qc < N) ? g[qr][qc] : null;
+
+        if (other && other.e === t.e && !other.ate && t.e < EMAX) {
+          g[r][c] = null;
+          t.r = qr; t.c = qc;
+          t.gone = other;          /* すべりこんで消える。消える先をおぼえておく */
+          other.e += 1;
+          other.ate = true;
+          other.pop = true;
+          got += RANK[other.e].n;
+          merged.push(other);
+          moved = true;
+        } else if (nr !== r || nc !== c) {
+          g[r][c] = null;
+          g[nr][nc] = t;
+          t.r = nr; t.c = nc;
+          moved = true;
+        }
+      }
+    }
+    return { moved: moved, got: got, merged: merged };
+  }
+
+  /* ---------- ひと手 ---------- */
+
+  function turn(d) {
+    if (!playing || over || busy) return;
+
+    var res = slide(d);
+    if (!res.moved) {
+      /* 動かないときは、盤を軽くゆらして「だめ」と知らせる */
+      Sfx.tap();
+      board.classList.remove('sh');
+      void board.offsetWidth;
+      board.classList.add('sh');
+      return;
+    }
+
+    busy = true;
+    moves++;
+    Sfx.tap();
+
+    /* 1. 全部のコマを、新しい場所へすべらせる */
+    var i;
+    for (i = 0; i < tiles.length; i++) { place(tiles[i]); }
+
+    /* 2. すべり終わってから、消えるコマを片づけて、合体したコマを光らせる */
+    setTimeout(function () {
+      var alive = [];
+      for (i = 0; i < tiles.length; i++) {
+        var t = tiles[i];
+        if (t.gone) { t.el.remove(); t.gone = null; }
+        else { alive.push(t); }
+      }
+      tiles = alive;
+
+      var big = 1;
+      for (i = 0; i < res.merged.length; i++) {
+        var m = res.merged[i];
+        m.pop = false;
+        face(m);
+        m.el.classList.remove('merged');
+        void m.el.offsetWidth;
+        m.el.classList.add('merged');
+        burst(m.r, m.c, m.e);
+        /* 段が上がるほど高い音。合体の手ごたえはここがいちばん効く */
+        Sfx.note(196 * Math.pow(1.148, m.e));
+        if (m.e > big) big = m.e;
+      }
+
+      if (res.got) {
+        score += res.got;
+        scoreEl.textContent = score;
+      }
+      if (big >= 6) { shake(); }
+
+      /* はじめて出した段は、名前を呼んで祝う */
+      if (big > seenTop) {
+        seenTop = big;
+        if (big >= 5) {
+          cue(RANK[big].name + '！', RANK[big].n + ' までいった', 1300);
+          Sfx.up();
+        }
+      }
+      moveEl.textContent = moves;
+
+      /* 3. 新しいコマを1つ出す */
+      setTimeout(function () {
+        spawn(false);
+
+        /* いちばん大きいコマは、盤から数えなおす。合体しなくても 4 がぽんと湧くので、
+           合体のぶんだけ見ていると表示がずれる。出したあとに数えるのが大事 */
+        topE = 1;
+        for (var k = 0; k < tiles.length; k++) { if (tiles[k].e > topE) { topE = tiles[k].e; } }
+        topEl.textContent = RANK[topE].n;
+
+        busy = false;
+        if (!canMove()) { die(); }
+      }, 60);
+    }, 125);
+  }
+
+  /* ---------- おしまい ---------- */
+
+  function die() {
+    if (over) return;
+    over = true;
+    playing = false;
+    Sfx.bgmStop();
+    Sfx.over();
+
+    cue('もう動かせない', RANK[topE].name + '　／　' + moves + '手', 1500);
+
+    /* 上の段から順に、ぱっと光らせてから暗くする */
+    var sorted = tiles.slice().sort(function (a, b) { return b.e - a.e; });
+    for (var i = 0; i < sorted.length; i++) {
+      (function (t, k) {
+        setTimeout(function () {
+          t.el.style.transition = 'filter .2s, opacity .4s';
+          t.el.style.filter = 'brightness(2.4)';
+          setTimeout(function () {
+            t.el.style.filter = 'brightness(.45)';
+            t.el.style.opacity = '.55';
+          }, 110);
+        }, k * 34);
+      })(sorted[i], i);
+    }
+
+    if (score > best) { best = score; confetti(); Sfx.record(); }
+    setTimeout(function () { AfroScore.finish(score); }, 1600);
+  }
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    screen('scPlay');
+    board.querySelectorAll('.a-tile,.a-sp,.a-ring,.a-fl,.a-cf').forEach(function (n) { n.remove(); });
+
+    g = [];
+    for (var r = 0; r < N; r++) { g.push([null, null, null, null]); }
+    tiles = [];
+    score = 0; moves = 0; topE = 1; seenTop = 1;
+    over = false; busy = false; playing = true;
+    scoreEl.textContent = '0';
+    topEl.textContent = '2';
+    moveEl.textContent = '0';
+
+    fit();
+    spawn(true);
+    spawn(true);
+
+    Sfx.bgm('awase');
+    cue('よせて、あわせる', 'おなじアフロどうしが合体する', 1500);
+  }
+
+  /* ---------- そうさ ---------- */
+
+  padEl.addEventListener('pointerdown', function (ev) {
+    var b = ev.target.closest('button[data-d]');
+    if (!b) return;
+    ev.preventDefault();
+    b.classList.add('lit');
+    setTimeout(function () { b.classList.remove('lit'); }, 110);
+    turn(+b.dataset.d);
+  });
+
+  /* なぞる。2048 はこれが主役なので、しきい値は低め（18px）にしてある */
+  var sx = 0, sy = 0, down = false;
+  stage.addEventListener('pointerdown', function (ev) {
+    down = true; sx = ev.clientX; sy = ev.clientY;
+  });
+  stage.addEventListener('pointermove', function (ev) {
+    if (!down) return;
+    var dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+    down = false;
+    if (Math.abs(dx) > Math.abs(dy)) { turn(dx > 0 ? 0 : 2); }
+    else { turn(dy > 0 ? 3 : 1); }
+  });
+  stage.addEventListener('pointerup', function () { down = false; });
+  stage.addEventListener('pointercancel', function () { down = false; });
+
+  var KEY = {
+    ArrowRight: 0, ArrowUp: 1, ArrowLeft: 2, ArrowDown: 3,
+    d: 0, w: 1, a: 2, s: 3, D: 0, W: 1, A: 2, S: 3
+  };
+  document.addEventListener('keydown', function (ev) {
+    if (!playing) return;
+    var d = KEY[ev.key];
+    if (d === undefined) return;
+    ev.preventDefault();
+    turn(d);
+  });
+
+  window.addEventListener('resize', function () { if (playing) fit(); });
+
+  /* あいているマスの下じき */
+  (function () {
+    for (var i = 0; i < N * N; i++) {
+      var s = document.createElement('div');
+      s.className = 'a-slot';
+      board.insertBefore(s, flash);
+    }
+  })();
+
+  document.getElementById('startBtn').addEventListener('click', function () {
+    Sfx.unlock();
+    go();
+  });
+  document.getElementById('howBtn').addEventListener('click', function () {
+    document.getElementById('howPop').hidden = false;
+  });
+  document.getElementById('howClose').addEventListener('click', function () {
+    document.getElementById('howPop').hidden = true;
+  });
+
+  best = AfroScore.best ? (AfroScore.best() || 0) : 0;
+
+  /* 中を見るための口。くずし・五目・行列と同じで、わざと残してある */
+  window.__aw = {
+    state: function () {
+      var b = [];
+      for (var r = 0; r < N; r++) {
+        var row = [];
+        for (var c = 0; c < N; c++) { row.push(g[r][c] ? RANK[g[r][c].e].n : 0); }
+        b.push(row);
+      }
+      return { playing: playing, over: over, busy: busy, score: score,
+               moves: moves, top: RANK[topE].n, board: b, tiles: tiles.length };
+    },
+    turn: turn,
+    set: function (rows) {
+      /* 盤を好きな形にしてから調べたいとき用 */
+      board.querySelectorAll('.a-tile').forEach(function (n) { n.remove(); });
+      tiles = [];
+      for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+        g[r][c] = null;
+        var v = rows[r][c];
+        if (!v) continue;
+        var e = 1; while (RANK[e].n !== v) { e++; }
+        var t = { r: r, c: c, e: e };
+        g[r][c] = t; tiles.push(t); makeEl(t);
+      }
+      fit();
+    },
+    go: go
+  };
+
+})();
+</script>
+</body>
+</html>

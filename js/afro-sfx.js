@@ -167,6 +167,14 @@
     },
     /* 五目ならべ。畳の部屋。考えながら、じりじり間合いをつめる */
     /* 行列。朝の芝を、軽く走っていく。だんだん長くなるので弾む拍にした */
+    /* あわせ。木のテーブルで考えるゲーム。急かさない、ゆったりした拍にした */
+    awase: {
+      bpm: 92, root: 262, scale: SCALE_MAJ, wave: 'triangle',
+      lead: [0, null, 2, null, 4, null, 2, null, 5, null, 4, null, 2, null, 0, null],
+      bass: [0, null, null, null, 3, null, null, null, 4, null, null, null, 2, null, null, null],
+      kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+      hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
+    },
     gyoretsu: {
       bpm: 132, root: 294, scale: SCALE_MAJ, wave: 'square',
       lead: [0, 2, 4, null, 4, 2, 0, null, 2, 4, 5, null, 4, 2, 1, null],

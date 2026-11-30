@@ -112,6 +112,15 @@
           <p class="game-desc">光った順にタップ</p>
         </span>
       </a>
+      <a class="game-card" href="game/awase.html" data-game="awase">
+        <span class="game-badge">点数</span>
+        <span class="game-shot icon"><img src="images/icon/awase.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロあわせ</span>
+          <p class="game-desc">おなじアフロを寄せて、合体させる</p>
+        </span>
+      </a>
+
       <a class="game-card" href="game/gyoretsu.html" data-game="gyoretsu">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/gyoretsu.webp" alt="" loading="lazy"></span>
@@ -292,6 +301,7 @@
     mori:   function (v) { return v + '点'; },
     osero:  function (v) { return v + '枚'; },
     kuzushi: function (v) { return v + '点'; },
+    awase:  function (v) { return v + '点'; },
     gyoretsu: function (v) { return v + '点'; },
     gomoku: function (v) { return v + '点'; },
     tower:  function (v) { return v + '段'; },
