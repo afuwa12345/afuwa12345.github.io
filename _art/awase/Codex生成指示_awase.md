@@ -1,6 +1,10 @@
 # Codex 一括生成指示：ゲーム「アフロあわせ」（2048）
 
 下の「生成リスト」の5枚を、順番にすべて生成すること。画像生成は内蔵 image_gen を使い、1回の生成で1枚ずつ作る。
+
+> **アイコンを1枚目に置いてある。かならずそこから描くこと。**
+> くずし・五目・行列と、3回つづけてアイコンだけが出てこなかった。3回とも指示書の最後に置いていて、
+> 生成が途中で打ち切られると、いつもアイコンから落ちていた。だから順番を入れかえた。
 パスはすべて `00_サイト本体/` からの相対パス。
 
 - 共通ブロック（COMMON / CHARACTERS / COMMON_BG / COMMON_ICON）と参照画像は `_art/COMMON.md` のものを使う。
@@ -30,21 +34,21 @@
 
 | 順 | 保存先 | 中身 | 参照画像 |
 |---|---|---|---|
-| 1 | `_art/awase/sheets/AWASE_T1.png` | 下の段 4コマ（2x2・透過） | MASTER, FACE |
-| 2 | `_art/awase/sheets/AWASE_T2.png` | 中の段 4コマ（2x2・透過） | MASTER |
-| 3 | `_art/awase/sheets/AWASE_T3.png` | 上の段 4コマ（2x2・透過） | MASTER |
-| 4 | `_art/awase/sheets/AWASE_BG.png` | 盤を置く場所の下地1枚 | BG |
-| 5 | `_art/awase/sheets/AWASE_ICON.png` | アイコン1枚（題字つき） | ICON, MASTER |
+| 1 | `_art/awase/sheets/AWASE_ICON.png` | アイコン1枚（題字つき） | ICON, MASTER |
+| 2 | `_art/awase/sheets/AWASE_T1.png` | 下の段 4コマ（2x2・透過） | MASTER, FACE |
+| 3 | `_art/awase/sheets/AWASE_T2.png` | 中の段 4コマ（2x2・透過） | MASTER |
+| 4 | `_art/awase/sheets/AWASE_T3.png` | 上の段 4コマ（2x2・透過） | MASTER |
+| 5 | `_art/awase/sheets/AWASE_BG.png` | 盤を置く場所の下地1枚 | BG |
 
-1枚目 … COMMON ＋ CHARACTERS(ALL + AFUWA) ＋ 下の T1
-2枚目 … COMMON ＋ CHARACTERS(ALL) ＋ 下の T2
-3枚目 … COMMON ＋ CHARACTERS(ALL) ＋ 下の T3
-4枚目 … COMMON_BG ＋ 下の BG（キャラは出てこない）
-5枚目 … COMMON_ICON ＋ CHARACTERS(ALL + AFUWA) ＋ 下の ICON
+1枚目 … COMMON_ICON ＋ CHARACTERS(ALL + AFUWA) ＋ 下の ICON
+2枚目 … COMMON ＋ CHARACTERS(ALL + AFUWA) ＋ 下の T1
+3枚目 … COMMON ＋ CHARACTERS(ALL) ＋ 下の T2
+4枚目 … COMMON ＋ CHARACTERS(ALL) ＋ 下の T3
+5枚目 … COMMON_BG ＋ 下の BG（キャラは出てこない）
 
 ## 2. 個別指示
 
-### 1枚目 AWASE_T1　下の段（2x2・透過）
+### 2枚目 AWASE_T1　下の段（2x2・透過）
 
 ```text
 Draw four ROUND GAME PIECES, each showing the face of an afro horse mascot seen from the front, filling a perfect circle. These are the lowest four ranks in a merging puzzle, so they must look plain and humble — they get fancier in the other sheets.
@@ -59,7 +63,7 @@ BOTTOM-RIGHT T_16: GINMA, pale face, small silver-grey afro. Calm, eyes open.
 Thick dark outlines, flat colours, no gradients, no gloss, no drop shadow. Transparent background (PNG alpha). Nothing but the four round pieces.
 ```
 
-### 2枚目 AWASE_T2　中の段（2x2・透過）
+### 3枚目 AWASE_T2　中の段（2x2・透過）
 
 ```text
 Draw four ROUND GAME PIECES in the same style and EXACTLY the same diameter and position as the attached lower-rank sheet. These are the middle four ranks of a merging puzzle, so each is clearly grander than the last: bigger hair, brighter colours, one small accessory each.
@@ -74,7 +78,7 @@ The face underneath is the same simple horse face every time — only the hair, 
 Thick dark outlines, flat colours, no gradients, no drop shadow. Transparent background (PNG alpha). Nothing but the four round pieces.
 ```
 
-### 3枚目 AWASE_T3　上の段（2x2・透過）
+### 4枚目 AWASE_T3　上の段（2x2・透過）
 
 ```text
 Draw four ROUND GAME PIECES in the same style and EXACTLY the same diameter and position as the attached lower-rank sheets. These are the four highest ranks of a merging puzzle — the rewards — so they must look spectacular, like trophies.
@@ -87,7 +91,7 @@ BOTTOM-RIGHT T_4096: an afro horse with a deep starry NIGHT-SKY afro — dark in
 Thick dark outlines, flat colours, no soft gradients, no drop shadow. Keep them readable at 72 pixels: big shapes, few details. Transparent background (PNG alpha). Nothing but the four round pieces.
 ```
 
-### 4枚目 AWASE_BG　盤を置く場所の下地
+### 5枚目 AWASE_BG　盤を置く場所の下地
 
 ```text
 A wide background scene, 1536x1024, no transparency. This is what a square game board is placed on top of, so it is furniture, not a landscape.
@@ -99,7 +103,7 @@ A warm sunlit wooden table seen from almost directly above: honey-coloured plank
 Same soft flat cartoon style as the attached background reference.
 ```
 
-### 5枚目 AWASE_ICON　丸バッジ（題字つき）
+### 1枚目 AWASE_ICON　丸バッジ（題字つき）
 
 ```text
 Inside the circular badge: a 2x2 cluster of round afro-horse game pieces on a warm wooden board — two plain ones at the bottom, a gold-crowned one and a flame-haired one at the top — with the two top ones merging in a burst of yellow light and sparkles between them. Bright, punchy, celebratory.
