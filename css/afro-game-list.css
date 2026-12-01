@@ -332,6 +332,28 @@
   .game-card.wide .game-desc { font-size: 13px; }
 }
 
+/* ---------- よく遊ばれている印 ----------
+   ランキングの件数ではなく、あそばれた回数（server/rank.gs の ?hit=）。
+   少ないうちは出さないので、過疎って見えることはない */
+
+.game-hot {
+  position: absolute; top: 7px; right: 7px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 9.5px; line-height: 1;
+  padding: 4px 7px 5px 6px; border-radius: 100px;
+  background: rgba(10, 6, 16, .78);
+  border: 1px solid rgba(255, 140, 40, .40);
+  color: #ffc48a;
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.game-hot::before { content: '\1F525'; font-size: 9.5px; }
+.game-hot i { font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; }
+/* よく遊ばれている上位3本だけ明るくする */
+.game-hot.top {
+  border-color: rgba(255, 140, 40, .9); color: #ffe0b2;
+  box-shadow: 0 0 14px rgba(255, 120, 20, .45);
+}
+
 /* ---------- 得点板（あなた／1位の2段） ----------
    前は「世界の1位」しか出していなかった。それだと17枚が同じことしか言わず、
    絵をどれだけよくしてもリンク集に見える。自分の記録が入ると、

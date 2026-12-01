@@ -512,6 +512,52 @@
 
   /* ---------- 3. 世界の1位。取れたら2段目を埋める ---------- */
 
+  /* ---------- あそばれた回数 ----------
+     記録の数（＝インスタのIDを入れた人の数）は17本ぜんぶで0〜5件しかなく、
+     それを人気として出すと、かえって誰も遊んでいないサイトに見える。
+     なので回数は別に数えている（server/rank.gs の ?hit=）。
+     少ないうちは何も出さない。「3回」と書いてあるより、無いほうがいい。
+     炎の絵は CSS に置いてある（.game-hot::before） */
+
+  var HOT_MIN = 5;     /* これ未満のゲームには出さない */
+  var HOT_ALL = 20;    /* 合計がこれを超えたら、下の一行にも出す */
+
+  function paintPlays(plays) {
+    if (!plays) return;
+
+    /* 多い順に3本だけ、炎を明るくする */
+    var rank = [];
+    for (var g in plays) { if (plays[g] >= HOT_MIN) rank.push([g, plays[g]]); }
+    rank.sort(function (a, b) { return b[1] - a[1]; });
+    var hot = {};
+    for (var i = 0; i < rank.length && i < 3; i++) { hot[rank[i][0]] = true; }
+
+    var all = 0;
+    for (var k = 0; k < cards.length; k++) {
+      var card = cards[k];
+      if (!card.classList.contains('game-card')) continue;
+      var g2 = card.getAttribute('data-game');
+      var n = Number(plays[g2] || 0);
+      all += n;
+      if (n < HOT_MIN) continue;
+
+      var shot = card.querySelector('.game-shot');
+      if (!shot || card.querySelector('.game-hot')) continue;
+      var chip = document.createElement('span');
+      chip.className = 'game-hot' + (hot[g2] ? ' top' : '');
+      chip.innerHTML = '<i>' + n + '</i>';
+      card.insertBefore(chip, shot.nextSibling);
+    }
+
+    if (all >= HOT_ALL) {
+      var note = document.querySelector('.arc-note');
+      if (note) {
+        note.innerHTML = 'これまでに <b>' + all + '</b> 回あそばれました。' +
+                         '記録はインスタのIDだけで残せます';
+      }
+    }
+  }
+
   function paintTop(top) {
     var kings = 0;
     for (var i = 0; i < cards.length; i++) {
@@ -546,7 +592,7 @@
   var URL_ = window.AFRO_RANK_URL || '';
   if (!URL_) { giveUp(); return; }
 
-  var KEY = 'afro.top.v1';
+  var KEY = 'afro.top.v2';   /* v1 は中身の形がちがうので読まない */
   var LIFE = 5 * 60 * 1000;      /* 5分は取り直さない */
 
   var cached = null;
@@ -557,7 +603,7 @@
       if (o && Date.now() - o.t < LIFE) cached = o.d;
     }
   } catch (e) {}
-  if (cached) { paintTop(cached); return; }
+  if (cached) { paintTop(cached.top || cached); paintPlays(cached.plays); return; }
 
   var ctrl = window.AbortController ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : 0;
@@ -565,8 +611,10 @@
     .then(function (r) { clearTimeout(timer); return r.json(); })
     .then(function (d) {
       if (!d || !d.ok || !d.top) { giveUp(); return; }
-      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: d.top })); } catch (e) {}
+      var keep = { top: d.top, plays: d.plays || null };
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: keep })); } catch (e) {}
       paintTop(d.top);
+      paintPlays(d.plays);
     })['catch'](function () { clearTimeout(timer); giveUp(); });
 })();
 </script>

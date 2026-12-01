@@ -135,7 +135,19 @@
            '&url=' + encodeURIComponent('https://afro-horse.com/game/' + CFG.game + '.html');
   }
 
+  /* あそばれた回数を1つ数える。ゲーム一覧の「よく遊ばれている」に使う。
+     返事は見ない。失敗しても遊びのじゃまをしない（server/rank.gs の ?hit=）。
+     1回の「あそんだ」＝1回のゲームオーバー、で数えている */
+  function hit() {
+    if (!URL_) return;
+    try {
+      fetch(URL_ + '?hit=' + encodeURIComponent(CFG.game),
+            { mode: 'no-cors', keepalive: true })['catch'](function () {});
+    } catch (e) {}
+  }
+
   function finish(score) {
+    hit();
     var prev = getBest();
     var isBest = better(score, prev);
     if (isBest) setBest(score);

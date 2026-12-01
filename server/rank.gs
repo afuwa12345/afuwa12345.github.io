@@ -20,7 +20,8 @@
      ・ゲームごとにシートが自動で作られる（jump / catch / whack / quiz / …）
      ・列は date / insta / score の3つ
      ・GET  … ?game=jump&lower=0  でそのゲームの上位20件
-     ・GET  … ?game=_top          で全ゲームの1位をまとめて
+     ・GET  … ?game=_top          で全ゲームの1位と、あそばれた回数
+     ・GET  … ?hit=jump           あそばれた回数を1つ足す（終わったときに1回）
      ・GET  … ?debug=1            いまの状態を見る（確かめ用）
      ・POST … {game, insta, score, lower} を1行追加する
      ・登録は Instagram のIDだけ。同じIDは一番いい記録だけ残る
@@ -80,6 +81,41 @@ function recall_(game) {
 }
 
 
+/* ---------- あそばれた回数 ----------
+   2026-12-01 に足した。ゲーム一覧に「よく遊ばれている」を出すため。
+
+   なぜ記録の数を使わないか: ランキングに載るのはインスタのIDを入れた人だけで、
+   実際には17本ぜんぶで0〜5件しかない。それを人気として出すと、
+   かえって誰も遊んでいないサイトに見える。だから**遊ばれた回数を数えなおす**。
+
+   数えかた: ゲームが終わったときに ?hit=<key> を1回叩いてもらうだけ。
+   ScriptProperties に n.<game> として足していく。
+   鍵はかけていない。同時に終わったぶんが数回落ちることはあるが、
+   これは順位でも記録でもなく、ただの目安なので、速さを取る。
+   （URLを直に叩けば誰でも増やせるのも承知のうえ。記録とは別ものとして扱う） */
+
+function bump_(game) {
+  try {
+    var pr = PropertiesService.getScriptProperties();
+    var k = 'n.' + game;
+    pr.setProperty(k, String(Number(pr.getProperty(k) || 0) + 1));
+  } catch (err) {}
+}
+
+function playsAll_() {
+  var out = {};
+  try {
+    var all = PropertiesService.getScriptProperties().getProperties();
+    for (var k in all) {
+      if (k.indexOf('n.') !== 0) continue;
+      var n = Number(all[k]);
+      if (n > 0) out[k.slice(2)] = n;
+    }
+  } catch (err) {}
+  return out;
+}
+
+
 /* ---------- 取得 ---------- */
 
 function doGet(e) {
@@ -87,8 +123,15 @@ function doGet(e) {
 
   if (p.debug) return json(debugInfo_());
 
+  /* あそばれた回数を1つ足す。返事は見られていないので軽くしておく */
+  if (p.hit) {
+    var hg = slug_(p.hit);
+    if (hg) bump_(hg);
+    return json({ ok: !!hg });
+  }
+
   var game = String(p.game || '');
-  if (game === '_top') return json({ ok: true, top: topAll() });
+  if (game === '_top') return json({ ok: true, top: topAll(), plays: playsAll_() });
 
   game = slug_(game);
   if (!game) return json({ ok: false, error: 'bad game' });
@@ -269,5 +312,5 @@ function debugInfo_() {
       小さいほうが上: g ? recall_(g) : null
     };
   }
-  return { ok: true, シート: out };
+  return { ok: true, シート: out, あそばれた回数: playsAll_() };
 }

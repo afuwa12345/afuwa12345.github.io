@@ -1325,6 +1325,15 @@ function startGame(){
 function endGame(){
   stopTimer();
   stopBGM();
+  /* あそばれた回数を1つ数える。ゲーム一覧の「よく遊ばれている」に使う。
+     返事は見ない。失敗しても遊びのじゃまをしない（server/rank.gs の ?hit=）。
+     ほかの16本は js/afro-score.js がやっている。クイズだけ自前なのでここに書く */
+  try {
+    if (GAS_URL) {
+      fetch(GAS_URL + '?hit=' + encodeURIComponent(GAME_KEY),
+            { mode:'no-cors', keepalive:true })['catch'](function(){});
+    }
+  } catch(e) {}
   setTimeout(seGameOver, 200); // 不正解音と被らないように少し遅らせる
   const best=parseInt(localStorage.getItem('afuwa_quiz_best')||'0');
   const isNewBest=state.correct>best;
