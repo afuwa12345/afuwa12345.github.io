@@ -1419,7 +1419,8 @@ async function fetchRanking(force){
       try{
         const ctrl = new AbortController();
         const timer = setTimeout(()=>ctrl.abort(), 8000); // 8秒タイムアウト
-        const res = await fetch(GAS_URL + '?game=' + encodeURIComponent(GAME_KEY),
+        // lower=0 は「大きいほうが上」。Apps Script に向きを教えている（server/rank.gs）
+        const res = await fetch(GAS_URL + '?game=' + encodeURIComponent(GAME_KEY) + '&lower=0',
                                 {method:'GET', signal:ctrl.signal});
         clearTimeout(timer);
         const data = await res.json();

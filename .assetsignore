@@ -8,3 +8,4 @@ wrangler.jsonc
 .assetsignore
 CNAME
 _art
+server

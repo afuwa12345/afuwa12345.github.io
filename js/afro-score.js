@@ -79,7 +79,11 @@
       tries++;
       var ctrl = window.AbortController ? new AbortController() : null;
       var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : 0;
-      return fetch(URL_ + '?game=' + encodeURIComponent(CFG.game),
+      /* 並べる向き（小さいほうが上か）も一緒に送る。これを送るようにしたので、
+         Apps Script 側はゲームごとの表を持たなくてよくなった（server/rank.gs）。
+         新しいゲームを出すときに、向こう側へキーを足す作業はもう要らない */
+      return fetch(URL_ + '?game=' + encodeURIComponent(CFG.game) +
+                   '&lower=' + (CFG.lower ? '1' : '0'),
                    ctrl ? { signal: ctrl.signal } : {})
         .then(function (r) { clearTimeout(timer); return r.json(); })
         .then(function (d) {
