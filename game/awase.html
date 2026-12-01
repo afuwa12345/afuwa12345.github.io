@@ -202,6 +202,12 @@
   }
   .acue .acue-sub { padding: 3px 12px; }
 
+  /* 遊んでいる最中の掛け声は、盤のまんなかをふさがない。
+     ここを隠されると、どこが空いているのか分からなくなる */
+  .acue.low { justify-content: flex-end; padding: 0 10px 10px; gap: 5px; }
+  .acue.low .acue-big { font-size: 21px; }
+  .acue.low .acue-sub { font-size: 13px; }
+
   /* ---------- 十字ボタン ---------- */
 
   .a-pad {
@@ -381,9 +387,13 @@
 
   /* ---------- 見せかた ---------- */
 
-  function cue(big, sub, ms) {
+  /* 掛け声。遊んでいる最中のものは low を立てて、盤の下の帯に出す。
+     まんなかに出すとコマが隠れて次の手が読めない。
+     まんなかでよいのは、もう動かせなくなったときだけ */
+  function cue(big, sub, ms, low) {
     cueEl.innerHTML = '<div class="acue-big">' + big + '</div>' +
                       (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.toggle('low', !!low);
     cueEl.classList.add('on');
     clearTimeout(cue._t);
     cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 1100);
@@ -639,7 +649,7 @@
       if (big > seenTop) {
         seenTop = big;
         if (big >= 5) {
-          cue(RANK[big].name + '！', RANK[big].n + ' までいった', 1300);
+          cue(RANK[big].name + '！', RANK[big].n + ' までいった', 1300, true);
           Sfx.up();
         }
       }
@@ -711,7 +721,9 @@
     spawn(true);
 
     Sfx.bgm('awase');
-    cue('よせて、あわせる', 'おなじアフロどうしが合体する', 1500);
+    /* ここにあった「よせて、あわせる」は消した。
+       タイトル画面と説明にもう書いてあるうえに、はじまった瞬間の盤を
+       まんなかでふさいでしまい、最初の2コマが見えなかった（12/01） */
   }
 
   /* ---------- そうさ ---------- */
