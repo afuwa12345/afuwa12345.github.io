@@ -1,0 +1,422 @@
+/* ============================================================
+   ゲーム一覧（game.html だけが読む）
+
+   もとは afro.css の中に「ゲーム一覧」として入っていたが、
+   使っているのは game.html 1枚だけなので、こちらへ移した。
+   他のページに重たいCSSを配らなくて済む。
+
+   ■ 作りの考え（2026-12-01）
+   前は、白いカードにアイコンを並べただけだった。きれいではあるけれど
+   「アイコンが並んでいるだけ」で、ゲームの入口に見えなかった。
+   タップした先（css/afro-arcade.css）は真っ暗なネオンの世界なのに、
+   一覧だけが白いブログの記事一覧の顔をしていたのが原因。
+
+   そこで一覧を**暗いゲームセンターの床**に降ろした。
+     ・入ったときの世界と、中の世界をつなげる
+     ・アイコンは丸バッジなので、暗い地のほうが色が立つ
+     ・17本を棚（ジャンル）に分けて、ひと並びの壁にしない
+     ・今日のぶんは主役として大きく出す
+
+   帯（.nav / .phead）は他のページと揃えるのでここでは触らない。
+   ============================================================ */
+
+/* ---------- アーケードの床 ---------- */
+
+.arcade {
+  position: relative;
+  margin-top: 0;
+  padding: 20px 0 26px;
+  background:
+    radial-gradient(130% 62% at 50% 0%, rgba(92, 44, 146, .42) 0%, transparent 64%),
+    radial-gradient(90% 50% at 12% 100%, rgba(0, 170, 190, .14) 0%, transparent 70%),
+    linear-gradient(180deg, #110a1c 0%, #080510 56%, #0b0714 100%);
+  color: #f3eefa;
+  overflow: hidden;
+}
+
+/* 走査線。ゲーム本体の .abg と同じ化粧で、中とつながって見える */
+.arcade::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  opacity: .18;
+  background: repeating-linear-gradient(180deg,
+    rgba(255, 255, 255, .06) 0 1px, transparent 1px 3px);
+}
+
+/* 下は明るいページに戻るので、境目をぼかす */
+.arcade::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 40px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--paper));
+}
+
+.arcade > .wrap { position: relative; z-index: 1; }
+
+/* ---------- 床の見出し ---------- */
+
+.arc-head {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 14px;
+}
+.arc-head b {
+  font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+  font-size: 19px; line-height: 1.2; color: #fff;
+  text-shadow: 0 0 14px rgba(180, 120, 255, .55);
+}
+.arc-head .arc-en {
+  font-family: 'Anton', sans-serif; font-size: 10px; letter-spacing: .22em;
+  color: #00f0ff; text-shadow: 0 0 10px rgba(0, 240, 255, .55);
+  white-space: nowrap;
+}
+.arc-head .arc-line { flex: 1; height: 1px; min-width: 10px;
+  background: linear-gradient(90deg, rgba(190, 150, 255, .45), transparent); }
+.arc-head .arc-n {
+  font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: .06em;
+  color: #ffd60a; text-shadow: 0 0 10px rgba(255, 214, 10, .5);
+  white-space: nowrap;
+}
+.arc-head .arc-n i { font-style: normal; font-size: 10.5px; color: #cdbce6; margin-left: 2px; }
+
+/* ---------- あなたの成績 ----------
+   一覧が「ゲームのリンク集」で終わらないように、ページの頭で
+   いまの自分の状態を見せる。あと何本あそんでいないか、何本で1位か */
+
+.arc-you {
+  margin: 0 0 16px; padding: 12px 14px 11px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(40, 26, 62, .85), rgba(18, 11, 30, .9));
+  border: 1px solid rgba(188, 150, 255, .22);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
+}
+.ay-bar {
+  height: 6px; border-radius: 100px; overflow: hidden;
+  background: rgba(255, 255, 255, .08);
+}
+.ay-bar i {
+  display: block; height: 100%; width: 0; border-radius: 100px;
+  background: linear-gradient(90deg, #00f0ff, #12d17a);
+  box-shadow: 0 0 12px rgba(0, 240, 255, .55);
+  transition: width .9s cubic-bezier(.2, .8, .3, 1);
+}
+.ay-row { display: flex; gap: 6px; margin-top: 9px; }
+.ay-cell {
+  flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 4px;
+  padding: 4px 0 5px; border-radius: 7px;
+  background: rgba(255, 255, 255, .04);
+}
+.ay-cell b {
+  font-family: 'Bebas Neue', sans-serif; font-size: 20px; line-height: 1;
+  color: #fff; letter-spacing: .03em;
+}
+.ay-cell em { font-style: normal; font-size: 10.5px; color: #a897c6; }
+.ay-cell.king b { color: #ffd60a; text-shadow: 0 0 12px rgba(255, 214, 10, .5); }
+.ay-note { margin: 8px 0 0; font-size: 11px; line-height: 1.5; color: #b4a5cf; text-align: center; }
+
+/* ---------- きょうの1本 ---------- */
+
+.feat {
+  position: relative; display: flex; align-items: center; gap: 13px;
+  padding: 13px 14px; margin: 0 0 20px;
+  border-radius: 16px; text-decoration: none; color: inherit;
+  background:
+    radial-gradient(80% 120% at 0% 50%, rgba(255, 43, 214, .20) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(70, 44, 108, .92), rgba(26, 16, 42, .96));
+  border: 1px solid rgba(255, 214, 10, .42);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, .5) inset,
+    0 14px 34px rgba(0, 0, 0, .55),
+    0 0 26px rgba(255, 190, 40, .14);
+  overflow: hidden;
+  transition: transform .16s, box-shadow .16s, border-color .16s;
+}
+.feat:hover, .feat:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(255, 214, 10, .85);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, .5) inset,
+    0 18px 40px rgba(0, 0, 0, .6),
+    0 0 36px rgba(255, 190, 40, .3);
+}
+.feat:active { transform: translateY(0); }
+
+/* ななめに流れる光。止まっている画面は安く見える */
+.feat .feat-sweep {
+  position: absolute; inset: -40% -60%; pointer-events: none;
+  background: linear-gradient(104deg,
+    transparent 38%, rgba(255, 255, 255, .13) 48%,
+    rgba(255, 255, 255, .03) 55%, transparent 64%);
+  animation: featSweep 6.5s linear infinite;
+}
+@keyframes featSweep {
+  from { transform: translate3d(-32%, 0, 0); }
+  to   { transform: translate3d(32%, 0, 0); }
+}
+
+.feat-tag {
+  position: absolute; top: 0; left: 0; z-index: 2;
+  font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900;
+  font-size: 10px; letter-spacing: .04em; line-height: 1;
+  padding: 5px 11px 6px; border-radius: 16px 0 14px 0;
+  background: linear-gradient(135deg, #ffd60a, #ff9f0a);
+  color: #2a1a00; box-shadow: 0 2px 10px rgba(255, 190, 40, .45);
+}
+
+.feat-ico {
+  position: relative; z-index: 1; flex: none;
+  width: 104px; height: 104px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 214, 10, .30), transparent 68%);
+}
+.feat-ico img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .6));
+  animation: featBob 3.4s ease-in-out infinite alternate;
+}
+@keyframes featBob { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
+
+.feat-body { position: relative; z-index: 1; min-width: 0; flex: 1; }
+.feat-name {
+  display: block; font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+  font-size: 19px; line-height: 1.25; color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+}
+.feat-desc {
+  display: block; font-size: 12px; line-height: 1.65; margin-top: 4px;
+  color: #cfc1e4;
+}
+.feat-go {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 9px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: .14em;
+  padding: 4px 14px 3px; border-radius: 100px;
+  background: linear-gradient(180deg, #12d17a, #0a9a58);
+  color: #04210f; box-shadow: 0 4px 14px rgba(18, 209, 122, .4);
+}
+.feat-go::after { content: '\25B6'; font-size: 9px; }
+
+@media (max-width: 360px) {
+  .feat { gap: 10px; padding: 12px 11px; }
+  .feat-ico { width: 84px; height: 84px; }
+  .feat-name { font-size: 16.5px; }
+}
+
+/* ---------- 棚（ジャンル） ---------- */
+
+.shelf { margin: 0 0 20px; }
+.shelf:last-of-type { margin-bottom: 4px; }
+
+.shelf-head {
+  display: flex; align-items: center; gap: 9px;
+  margin: 0 0 9px; padding-left: 10px;
+  position: relative;
+}
+/* 左のネオンの棒。棚ごとに色が変わる（--sc） */
+.shelf-head::before {
+  content: ''; position: absolute; left: 0; top: 3px; bottom: 3px;
+  width: 3px; border-radius: 3px;
+  background: var(--sc, #00f0ff);
+  box-shadow: 0 0 10px var(--sc, #00f0ff);
+}
+.shelf-head b {
+  font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900;
+  font-size: 14.5px; line-height: 1.3; color: #fff; white-space: nowrap;
+}
+.shelf-head .sh-en {
+  font-family: 'Anton', sans-serif; font-size: 9.5px; letter-spacing: .2em;
+  color: var(--sc, #00f0ff); white-space: nowrap;
+  text-shadow: 0 0 9px var(--sc, #00f0ff);
+}
+.shelf-head .sh-line { flex: 1; height: 1px; min-width: 8px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .16), transparent); }
+
+.sh-act { --sc: #ff2bd6; }
+.sh-brn { --sc: #00f0ff; }
+.sh-vs  { --sc: #ffd60a; }
+.sh-nrv { --sc: #12d17a; }
+
+/* ---------- 並べかた ---------- */
+
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+@media (min-width: 620px) { .games { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- 1枚のカード（きょう体ふうに） ---------- */
+
+.game-card {
+  display: block; position: relative; overflow: hidden;
+  border-radius: 12px; text-decoration: none; color: inherit;
+  background: linear-gradient(180deg, rgba(62, 42, 92, .70) 0%, rgba(22, 14, 36, .94) 100%);
+  border: 1px solid rgba(188, 150, 255, .20);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .06) inset,
+    0 8px 20px rgba(0, 0, 0, .45);
+  transition: transform .16s, box-shadow .16s, border-color .16s;
+}
+.game-card:hover, .game-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(0, 240, 255, .55);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .1) inset,
+    0 14px 28px rgba(0, 0, 0, .55),
+    0 0 22px rgba(0, 240, 255, .22);
+}
+/* スマホは hover が無いので、押したときの手ごたえを別に付ける */
+.game-card:active { transform: translateY(0) scale(.975); }
+
+.game-shot { display: block; aspect-ratio: 1 / 1; overflow: hidden; }
+.game-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* アイコンは丸バッジ。暗い地に、うしろから光を当てて浮かせる */
+.game-shot.icon {
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(150, 96, 220, .38) 0%, transparent 66%),
+    linear-gradient(165deg, #241a3a 0%, #120c1f 100%);
+}
+.game-shot.icon img {
+  width: 86%; height: 86%; object-fit: contain;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .6));
+  transition: transform .22s;
+}
+.game-card:hover .game-shot.icon img { transform: scale(1.06); }
+
+/* アイコンの絵がまだ無いタイル。絵文字で代える */
+.game-shot.icon.noimg::after {
+  content: attr(data-emoji); font-size: 44px; line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45));
+}
+
+/* カードを縦に伸ばして、得点板を下ぞろえにする。
+   説明が1行のものと2行のものが混ざると、得点板の高さがばらついて
+   「並べただけ」の雑な感じが出る。そろえるとぐっと棚らしくなる */
+.game-card { display: flex; flex-direction: column; }
+.game-body { padding: 10px 11px 12px; display: flex; flex-direction: column; flex: 1 1 auto; }
+.game-desc { flex: 1 1 auto; }
+.game-name {
+  display: block;
+  font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900;
+  font-size: 14px; line-height: 1.35; color: #fff;
+}
+.game-desc {
+  font-size: 11.5px; color: #b3a4ca; line-height: 1.6; margin: 3px 0 0;
+}
+
+/* 点の種類。ネオンの小さな札 */
+.game-badge {
+  position: absolute; top: 7px; left: 7px; z-index: 2;
+  font-size: 9.5px; font-weight: 700; line-height: 1;
+  padding: 4px 8px 5px; border-radius: 100px;
+  background: rgba(10, 6, 16, .78);
+  border: 1px solid rgba(0, 240, 255, .45);
+  color: #9ff4ff;
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+
+/* ---------- 棚の先頭は横長のきょう体 ----------
+   17枚ぜんぶ同じ正方形だと、どれだけ絵がよくても「ならべただけ」の壁になる。
+   棚ごとに1枚だけ横長にすると、目が止まる場所ができる */
+
+.game-card.wide { grid-column: span 2; flex-direction: row; align-items: stretch; }
+/* 横長のときは正方形をやめて、カードの高さいっぱいの「側面パネル」にする。
+   aspect-ratio を残したまま伸ばすと、縦に間のびして絵が下に落ちる */
+.game-card.wide .game-shot {
+  width: 122px; flex: none; aspect-ratio: auto; align-self: stretch;
+}
+.game-card.wide .game-body { justify-content: center; padding: 11px 13px 12px; }
+.game-card.wide .game-name { font-size: 15.5px; }
+.game-card.wide .game-desc { flex: 0 0 auto; font-size: 12px; }
+.game-card.wide .game-sc { max-width: 320px; }
+@media (max-width: 360px) {
+  .game-card.wide .game-shot { width: 98px; }
+}
+@media (min-width: 620px) {
+  .game-card.wide .game-shot { width: 44%; max-width: 240px; }
+  .game-card.wide .game-name { font-size: 18px; }
+  .game-card.wide .game-desc { font-size: 13px; }
+}
+
+/* ---------- 得点板（あなた／1位の2段） ----------
+   前は「世界の1位」しか出していなかった。それだと17枚が同じことしか言わず、
+   絵をどれだけよくしてもリンク集に見える。自分の記録が入ると、
+   タイル1枚ずつに意味が出る */
+
+.game-sc {
+  display: block; margin: 8px 0 0;
+  border-radius: 7px; overflow: hidden;
+  border: 1px solid rgba(188, 150, 255, .18);
+  background: rgba(8, 5, 14, .55);
+  font-size: 10.5px; line-height: 1.3;
+}
+.sc-row {
+  display: flex; align-items: baseline; gap: 6px;
+  padding: 4px 8px 5px; min-width: 0;
+}
+.sc-row + .sc-row { border-top: 1px solid rgba(188, 150, 255, .14); }
+.sc-row em {
+  font-style: normal; font-family: 'Bebas Neue', sans-serif;
+  font-size: 10px; letter-spacing: .12em; color: #8d7cab; flex: none;
+}
+.sc-row b {
+  font-weight: 700; color: #cdbee6; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sc-row i {
+  font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums;
+  margin-left: auto; flex: none; white-space: nowrap;
+}
+
+/* 1段目：あなた */
+.sc-you { background: rgba(0, 240, 255, .07); }
+.sc-you em { color: #00f0ff; }
+.sc-you i { color: #9ff4ff; text-shadow: 0 0 9px rgba(0, 240, 255, .45); }
+/* まだ遊んでいないゲーム */
+.sc-you.yet i { color: #6f6090; font-weight: 700; text-shadow: none; }
+
+/* 2段目：世界の1位 */
+.sc-top em { color: #c9a800; }
+.sc-top i { color: #ffd60a; text-shadow: 0 0 9px rgba(255, 214, 10, .4); }
+.sc-top.none i { color: #6f6090; font-weight: 700; text-shadow: none; }
+.sc-top.wait i { color: #4d4268; }
+
+/* まだ一度も遊んでいないカード。ふちを水色にして、ひと目で分かるようにする */
+.game-card.is-yet { border-color: rgba(0, 240, 255, .30); }
+.game-card.is-yet .game-badge { border-color: rgba(0, 240, 255, .7); color: #cdfbff; }
+
+/* 自分が1位を持っているカード。金のふちにする */
+.game-card.is-king {
+  border-color: rgba(255, 214, 10, .62);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .08) inset,
+    0 8px 20px rgba(0, 0, 0, .45),
+    0 0 20px rgba(255, 190, 40, .22);
+}
+.game-card.is-king .sc-top em::after { content: ' \1F451'; }
+.game-card.is-king .sc-top b { color: #ffeaa0; }
+
+/* きょうの1本の中に出すぶんは、少し大きく */
+.feat .game-sc { font-size: 11.5px; max-width: 280px; }
+
+/* ---------- 床のしめくくり ---------- */
+
+.arc-note {
+  position: relative; z-index: 1;
+  margin: 16px 0 0; text-align: center;
+  font-size: 11.5px; color: #a897c6;
+}
+.arc-note b { color: #ffd60a; font-weight: 900; }
+
+/* ---------- 画面に入ってきたら、ふわっと出す ----------
+   スマホには hover が無いので、このページは放っておくと一切動かない。
+   棚が順に立ち上がるだけで、ぐっと「生きている」画面になる */
+
+.arcade .reveal { opacity: 0; transform: translateY(12px); }
+.arcade .reveal.in {
+  opacity: 1; transform: none;
+  transition: opacity .42s ease, transform .42s cubic-bezier(.2, .8, .3, 1);
+  transition-delay: var(--d, 0s);
+}
+
+/* ---------- 動きを減らす設定の人には動かさない ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .feat .feat-sweep, .feat-ico img { animation: none; }
+  .game-card, .feat, .game-shot.icon img { transition: none; }
+  .arcade .reveal, .arcade .reveal.in { opacity: 1; transform: none; transition: none; }
+}

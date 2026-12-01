@@ -33,6 +33,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
+<link rel="stylesheet" href="css/afro-game-list.css">
 <script>
   /* ページを開いたら必ず一番上から表示する */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -64,64 +65,47 @@
   <img class="phead-chara" src="images/game_hero.webp" alt="" aria-hidden="true">
 </header>
 
-<section>
+<section class="arcade">
   <div class="wrap">
-    <div class="sec-head">
-      <h2 class="sec-ja">ゲーム</h2>
-      <span class="sec-en">PLAY NOW</span>
+
+    <div class="arc-head">
+      <b>ゲームセンター</b>
+      <span class="arc-en">PLAY NOW</span>
+      <span class="arc-line"></span>
+      <span class="arc-n">17<i>本</i></span>
     </div>
 
-    <div class="games tile">
-      <a class="game-card" href="afuwa_quiz.html" data-game="quiz">
-        <span class="game-badge">正解数</span>
-        <span class="game-shot icon"><img src="images/icon/quiz.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフワの馬Quiz</span>
-          <p class="game-desc">GI勝ち馬439頭から出題</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/jump.html" data-game="jump">
-        <span class="game-badge">距離 m</span>
-        <span class="game-shot icon"><img src="images/icon/jump.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロジャンプ</span>
-          <p class="game-desc">タップで跳んで生垣を越える</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/catch.html" data-game="catch">
-        <span class="game-badge">そろえた数</span>
-        <span class="game-shot icon"><img src="images/icon/catch.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロキャッチ</span>
-          <p class="game-desc">落ちたアフロの持ち主を当てる</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/whack.html" data-game="whack">
-        <span class="game-badge">点数</span>
-        <span class="game-shot icon"><img src="images/icon/whack.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロたたき</span>
-          <p class="game-desc">出てきた馬を60秒たたく</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/memory.html" data-game="memory">
-        <span class="game-badge">段数</span>
-        <span class="game-shot icon"><img src="images/icon/memory.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロ記憶</span>
-          <p class="game-desc">光った順にタップ</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/awase.html" data-game="awase">
-        <span class="game-badge">点数</span>
-        <span class="game-shot icon"><img src="images/icon/awase.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロあわせ</span>
-          <p class="game-desc">おなじアフロを寄せて、合体させる</p>
-        </span>
-      </a>
+    <!-- あなたの成績。中身は下のスクリプトが localStorage から入れる。
+         JSが動かないときは出さない（空の枠だけ残すほうがみっともない） -->
+    <div class="arc-you" id="arcYou" hidden>
+      <div class="ay-bar"><i id="ayFill"></i></div>
+      <div class="ay-row">
+        <span class="ay-cell"><b id="ayPlayed">0</b><em>あそんだ</em></span>
+        <span class="ay-cell king"><b id="ayKing">0</b><em>1位</em></span>
+        <span class="ay-cell"><b id="ayLeft">0</b><em>まだ</em></span>
+      </div>
+      <p class="ay-note" id="ayNote"></p>
+    </div>
 
-      <a class="game-card" href="game/gyoretsu.html" data-game="gyoretsu">
+    <!-- きょうの1本。いちばん新しいゲーム（data-date がいちばん後ろのカード）。
+         書きかえ忘れても下のスクリプトが直すが、文字が先に出るようにここにも書く -->
+    <a class="feat" href="game/awase.html" data-game="awase">
+      <span class="feat-sweep" aria-hidden="true"></span>
+      <span class="feat-tag">きょうの1本</span>
+      <span class="feat-ico"><img src="images/icon/awase.webp" alt=""></span>
+      <span class="feat-body">
+        <span class="feat-name">アフロあわせ</span>
+        <span class="feat-desc">おなじアフロを寄せて、合体させる</span>
+        <span class="feat-go">PLAY</span>
+      </span>
+    </a>
+
+    <!-- 棚の1枚目だけ横長にしてある。17枚ぜんぶ同じ四角だと、
+         どれだけ絵がよくても「ならべただけ」の壁に見える -->
+    <div class="shelf">
+      <div class="shelf-head sh-act"><b>うごかす</b><span class="sh-en">ACTION</span><span class="sh-line"></span></div>
+      <div class="games">
+      <a class="game-card wide" href="game/gyoretsu.html" data-game="gyoretsu" data-date="2026-11-30">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/gyoretsu.webp" alt="" loading="lazy"></span>
         <span class="game-body">
@@ -129,16 +113,7 @@
           <p class="game-desc">ニンジンを拾って、行列をのばす</p>
         </span>
       </a>
-
-      <a class="game-card" href="game/gomoku.html" data-game="gomoku">
-        <span class="game-badge">点数</span>
-        <span class="game-shot icon"><img src="images/icon/gomoku.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロ五目ならべ</span>
-          <p class="game-desc">さきに5つ、ならべたほうが勝ち</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/kuzushi.html" data-game="kuzushi">
+      <a class="game-card" href="game/kuzushi.html" data-game="kuzushi" data-date="2026-11-28">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/kuzushi.webp" alt="" loading="lazy"></span>
         <span class="game-body">
@@ -146,55 +121,7 @@
           <p class="game-desc">アフワをはじいてブロックを割る</p>
         </span>
       </a>
-      <a class="game-card" href="game/osero.html" data-game="osero">
-        <span class="game-badge">枚数</span>
-        <span class="game-shot icon"><img src="images/icon/osero.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロオセロ</span>
-          <p class="game-desc">ブルマをはさんでひっくり返す</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/mori.html" data-game="mori">
-        <span class="game-badge">合計点</span>
-        <span class="game-shot icon"><img src="images/icon/mori.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロ盛り</span>
-          <p class="game-desc">限界まで盛る。超えたら爆発</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/race.html" data-game="race">
-        <span class="game-badge">タイム</span>
-        <span class="game-shot icon"><img src="images/icon/race.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロ追い比べ</span>
-          <p class="game-desc">ゴール前200mの叩き合い</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/gate.html" data-game="gate">
-        <span class="game-badge">平均 ms</span>
-        <span class="game-shot icon"><img src="images/icon/gate.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロ発走</span>
-          <p class="game-desc">開いた瞬間にタップ</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/pair.html" data-game="pair">
-        <span class="game-badge">クリア秒数</span>
-        <span class="game-shot icon" data-emoji="🃏"><img src="images/icon/pair.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロペア</span>
-          <p class="game-desc">同じ顔の2枚をそろえる</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/tower.html" data-game="tower">
-        <span class="game-badge">段数</span>
-        <span class="game-shot icon" data-emoji="🧱"><img src="images/icon/tower.webp" alt="" loading="lazy"></span>
-        <span class="game-body">
-          <span class="game-name">アフロタワー</span>
-          <p class="game-desc">ずれたぶんだけ細くなる</p>
-        </span>
-      </a>
-      <a class="game-card" href="game/dodge.html" data-game="dodge">
+      <a class="game-card" href="game/dodge.html" data-game="dodge" data-date="2026-09-16">
         <span class="game-badge">秒数</span>
         <span class="game-shot icon" data-emoji="💦"><img src="images/icon/dodge.webp" alt="" loading="lazy"></span>
         <span class="game-body">
@@ -202,7 +129,69 @@
           <p class="game-desc">降ってくる物をよける</p>
         </span>
       </a>
-      <a class="game-card" href="game/find.html" data-game="find">
+      <a class="game-card" href="game/jump.html" data-game="jump" data-date="2026-09-15">
+        <span class="game-badge">距離 m</span>
+        <span class="game-shot icon"><img src="images/icon/jump.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロジャンプ</span>
+          <p class="game-desc">タップで跳んで生垣を越える</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/whack.html" data-game="whack" data-date="2026-09-15">
+        <span class="game-badge">点数</span>
+        <span class="game-shot icon"><img src="images/icon/whack.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロたたき</span>
+          <p class="game-desc">出てきた馬を60秒たたく</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/catch.html" data-game="catch" data-date="2026-09-15">
+        <span class="game-badge">そろえた数</span>
+        <span class="game-shot icon"><img src="images/icon/catch.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロキャッチ</span>
+          <p class="game-desc">落ちたアフロの持ち主を当てる</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/gate.html" data-game="gate" data-date="2026-09-15">
+        <span class="game-badge">平均 ms</span>
+        <span class="game-shot icon"><img src="images/icon/gate.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロ発走</span>
+          <p class="game-desc">開いた瞬間にタップ</p>
+        </span>
+      </a>
+      </div>
+    </div>
+
+    <div class="shelf">
+      <div class="shelf-head sh-brn"><b>かんがえる</b><span class="sh-en">BRAIN</span><span class="sh-line"></span></div>
+      <div class="games">
+      <a class="game-card wide" href="game/awase.html" data-game="awase" data-date="2026-12-01">
+        <span class="game-badge">点数</span>
+        <span class="game-shot icon"><img src="images/icon/awase.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロあわせ</span>
+          <p class="game-desc">おなじアフロを寄せて、合体させる</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/memory.html" data-game="memory" data-date="2026-09-15">
+        <span class="game-badge">段数</span>
+        <span class="game-shot icon"><img src="images/icon/memory.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロ記憶</span>
+          <p class="game-desc">光った順にタップ</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/pair.html" data-game="pair" data-date="2026-09-16">
+        <span class="game-badge">クリア秒数</span>
+        <span class="game-shot icon" data-emoji="🃏"><img src="images/icon/pair.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロペア</span>
+          <p class="game-desc">同じ顔の2枚をそろえる</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/find.html" data-game="find" data-date="2026-09-16">
         <span class="game-badge">問題数</span>
         <span class="game-shot icon" data-emoji="🔍"><img src="images/icon/find.webp" alt="" loading="lazy"></span>
         <span class="game-body">
@@ -210,8 +199,70 @@
           <p class="game-desc">1頭だけちがう色を探す</p>
         </span>
       </a>
+      <a class="game-card" href="afuwa_quiz.html" data-game="quiz" data-date="2026-04-29">
+        <span class="game-badge">正解数</span>
+        <span class="game-shot icon"><img src="images/icon/quiz.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフワの馬Quiz</span>
+          <p class="game-desc">GI勝ち馬439頭から出題</p>
+        </span>
+      </a>
+      </div>
     </div>
-    <p class="sec-hint">ぜんぶスコアで競えます</p>
+
+    <div class="shelf">
+      <div class="shelf-head sh-vs"><b>たいせん</b><span class="sh-en">VERSUS</span><span class="sh-line"></span></div>
+      <div class="games">
+      <a class="game-card wide" href="game/gomoku.html" data-game="gomoku" data-date="2026-11-29">
+        <span class="game-badge">点数</span>
+        <span class="game-shot icon"><img src="images/icon/gomoku.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロ五目ならべ</span>
+          <p class="game-desc">さきに5つ、ならべたほうが勝ち</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/osero.html" data-game="osero" data-date="2026-11-27">
+        <span class="game-badge">枚数</span>
+        <span class="game-shot icon"><img src="images/icon/osero.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロオセロ</span>
+          <p class="game-desc">ブルマをはさんでひっくり返す</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/race.html" data-game="race" data-date="2026-11-26">
+        <span class="game-badge">タイム</span>
+        <span class="game-shot icon"><img src="images/icon/race.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロ追い比べ</span>
+          <p class="game-desc">ゴール前200mの叩き合い</p>
+        </span>
+      </a>
+      </div>
+    </div>
+
+    <div class="shelf">
+      <div class="shelf-head sh-nrv"><b>ギリギリ</b><span class="sh-en">NERVE</span><span class="sh-line"></span></div>
+      <div class="games">
+      <a class="game-card wide" href="game/tower.html" data-game="tower" data-date="2026-09-16">
+        <span class="game-badge">段数</span>
+        <span class="game-shot icon" data-emoji="🧱"><img src="images/icon/tower.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロタワー</span>
+          <p class="game-desc">ずれたぶんだけ細くなる</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/mori.html" data-game="mori" data-date="2026-11-26">
+        <span class="game-badge">合計点</span>
+        <span class="game-shot icon"><img src="images/icon/mori.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロ盛り</span>
+          <p class="game-desc">限界まで盛る。超えたら爆発</p>
+        </span>
+      </a>
+      </div>
+    </div>
+
+    <p class="arc-note">ぜんぶ<b>むりょう</b>。記録はインスタのIDだけで残せます</p>
   </div>
 </section>
 
@@ -280,14 +331,83 @@
 </script>
 
 
+<script>
+/* ===== 画面に入ってきた棚を、ふわっと出す =====
+   スマホには hover が無く、このページは放っておくと一切動かない。
+   JSが動かない環境では reveal を付けないので、ふつうに出たままになる */
+(function () {
+  if (!window.IntersectionObserver) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var items = document.querySelectorAll('.arcade .feat, .arcade .shelf');
+  for (var i = 0; i < items.length; i++) { items[i].classList.add('reveal'); }
+
+  var io = new IntersectionObserver(function (es) {
+    for (var i = 0; i < es.length; i++) {
+      if (!es[i].isIntersecting) continue;
+      es[i].target.classList.add('in');
+      io.unobserve(es[i].target);
+    }
+  }, { rootMargin: '0px 0px -8% 0px' });
+
+  for (var j = 0; j < items.length; j++) { io.observe(items[j]); }
+})();
+</script>
+
+<script>
+/* ===== きょうの1本 =====
+   いちばん新しいゲーム（data-date がいちばん後ろのカード）を上の枠に出す。
+   HTML にも書いてあるので、ここが動かなくても文字は出る。
+   これは「新しいゲームを足したのに上の枠を書きかえ忘れた」ときの直しで、
+   毎日ゲームを増やすこのサイトでは、忘れるほうが普通だから入れてある。 */
+(function () {
+  var feat = document.querySelector('.feat');
+  if (!feat) return;
+
+  var cards = document.querySelectorAll('.game-card[data-date]');
+  var best = null;
+  for (var i = 0; i < cards.length; i++) {
+    if (!best || cards[i].getAttribute('data-date') > best.getAttribute('data-date')) {
+      best = cards[i];
+    }
+  }
+  if (!best) return;
+
+  var key = best.getAttribute('data-game');
+  if (key === feat.getAttribute('data-game')) return;   /* 合っていた */
+
+  var img  = best.querySelector('.game-shot img');
+  var name = best.querySelector('.game-name');
+  var desc = best.querySelector('.game-desc');
+
+  feat.setAttribute('href', best.getAttribute('href'));
+  feat.setAttribute('data-game', key);
+  var fi = feat.querySelector('.feat-ico img');
+  if (fi && img) { fi.setAttribute('src', img.getAttribute('src')); }
+  var fn = feat.querySelector('.feat-name');
+  if (fn && name) { fn.textContent = name.textContent; }
+  var fd = feat.querySelector('.feat-desc');
+  if (fd && desc) { fd.textContent = desc.textContent; }
+})();
+</script>
+
 <script src="js/afro-rank-config.js"></script>
 <script>
-/* ===== ゲーム一覧に、いまの1位を出す =====
-   つなぎ先が無いときや、取れなかったときは何も出さない。
-   ページの見え方はスタンプが無くても成り立つようにしてある。 */
+/* ============================================================
+   ゲーム一覧を「あなたの記録表」にする
+
+   前は、カードに世界の1位しか出していなかった。
+   それだと17枚ぜんぶが同じことしか言わないので、どれだけ絵をよくしても
+   ただのリンク集に見える（本人の言葉で「ならべただけ」）。
+
+   自己ベストは各ゲームが localStorage に残している:
+     ふつうのゲーム … afro.<key>.best   （js/afro-score.js）
+     クイズだけ     … afuwa_quiz_best   （afuwa_quiz.html）
+   これを読んで、タイルごとに「あなた」と「1位」を2段で出す。
+   世界の1位はサーバーに聞くが、**自己ベストは先に出す**。
+   つながらなくても、自分の記録は必ず見えるようにしておく。
+   ============================================================ */
 (function () {
-  var URL_ = window.AFRO_RANK_URL || '';
-  if (!URL_) return;
 
   /* 点の見せかた。各ゲームの結果画面と同じ書き方にそろえてある */
   var UNIT = {
@@ -310,34 +430,9 @@
     dodge:  function (v) { return (v / 10).toFixed(1) + '秒'; }
   };
 
-  var KEY = 'afro.top.v1';
-  var LIFE = 5 * 60 * 1000;      /* 5分は取り直さない */
-
-  function paint(top) {
-    var me = '';
-    try { me = (localStorage.getItem('afro.insta') || '').toLowerCase(); } catch (e) {}
-
-    var cards = document.querySelectorAll('.game-card[data-game]');
-    for (var i = 0; i < cards.length; i++) {
-      var card = cards[i];
-      var g = card.getAttribute('data-game');
-      var rec = top[g];
-      var body = card.querySelector('.game-body');
-      if (!body || card.querySelector('.game-top')) continue;
-
-      var el = document.createElement('span');
-      el.className = 'game-top';
-      if (!rec) {
-        el.classList.add('none');
-        el.innerHTML = '<b>まだ記録なし</b>';
-      } else {
-        var f = UNIT[g] || function (v) { return String(v); };
-        var mine = me && String(rec.insta).toLowerCase() === me;
-        if (mine) el.classList.add('mine');
-        el.innerHTML = '<b>@' + esc(rec.insta) + '</b><i>' + esc(f(Number(rec.score))) + '</i>';
-      }
-      body.appendChild(el);
-    }
+  function fmt(g, v) {
+    var f = UNIT[g];
+    return f ? f(Number(v)) : String(v);
   }
 
   function esc(s) {
@@ -346,7 +441,114 @@
     });
   }
 
-  /* 少し前に取ったものがあれば、それを先に出す */
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  /* 自己ベスト。無ければ null */
+  function myBest(g) {
+    var raw = (g === 'quiz') ? ls('afuwa_quiz_best') : ls('afro.' + g + '.best');
+    if (raw === null || raw === '') return null;
+    var n = Number(raw);
+    return isFinite(n) ? n : null;
+  }
+
+  var me = String(ls('afro.insta') || '').toLowerCase();
+  var cards = document.querySelectorAll('[data-game]');
+
+  /* ---------- 1. 先に、自分の記録だけ出す ---------- */
+
+  var played = 0, total = 0;
+
+  for (var i = 0; i < cards.length; i++) {
+    var card = cards[i];
+    var g = card.getAttribute('data-game');
+    var body = card.querySelector('.game-body, .feat-body');
+    if (!body || card.querySelector('.game-sc')) continue;
+
+    /* きょうの1本は下のカードと同じゲームなので、本数は1回だけ数える */
+    if (card.classList.contains('game-card')) {
+      total++;
+      if (myBest(g) !== null) played++;
+    }
+
+    var mine = myBest(g);
+    var sc = document.createElement('span');
+    sc.className = 'game-sc';
+    sc.innerHTML =
+      '<span class="sc-row sc-you' + (mine === null ? ' yet' : '') + '">' +
+        '<em>YOU</em><i>' + (mine === null ? 'まだ' : esc(fmt(g, mine))) + '</i>' +
+      '</span>' +
+      '<span class="sc-row sc-top wait"><em>1位</em><i>…</i></span>';
+    body.appendChild(sc);
+
+    if (mine === null) card.classList.add('is-yet');
+  }
+
+  /* ---------- 2. 上の成績パネル ---------- */
+
+  var panel = document.getElementById('arcYou');
+
+  function paintPanel(kings) {
+    if (!panel || !total) return;
+    panel.hidden = false;
+    document.getElementById('ayPlayed').textContent = played;
+    document.getElementById('ayKing').textContent = kings;
+    document.getElementById('ayLeft').textContent = total - played;
+    document.getElementById('ayFill').style.width =
+      Math.round(played / total * 100) + '%';
+
+    var note = document.getElementById('ayNote');
+    if (played === 0) {
+      note.textContent = 'まだ1本もあそんでいません。上の「きょうの1本」からどうぞ';
+    } else if (played < total) {
+      note.textContent = 'あと ' + (total - played) + ' 本、まだあそんでいないゲームがあります';
+    } else if (kings === 0) {
+      note.textContent = '全部あそびました。つぎは1位をねらいましょう';
+    } else {
+      note.textContent = '全部あそびました。いま ' + kings + ' 本で1位です';
+    }
+  }
+
+  paintPanel(0);
+
+  /* ---------- 3. 世界の1位。取れたら2段目を埋める ---------- */
+
+  function paintTop(top) {
+    var kings = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var g = card.getAttribute('data-game');
+      var row = card.querySelector('.sc-top');
+      if (!row) continue;
+      var rec = top[g];
+      row.classList.remove('wait');
+
+      if (!rec) {
+        row.classList.add('none');
+        row.innerHTML = '<em>1位</em><i>まだ記録なし</i>';
+        continue;
+      }
+      var isMine = me && String(rec.insta).toLowerCase() === me;
+      if (isMine && card.classList.contains('game-card')) kings++;
+      if (isMine) card.classList.add('is-king');
+      row.innerHTML = '<em>1位</em><b>@' + esc(rec.insta) + '</b>' +
+                      '<i>' + esc(fmt(g, Number(rec.score))) + '</i>';
+    }
+    paintPanel(kings);
+  }
+
+  /* つながらなかったときは、2段目を黙って消す。
+     「…」のまま置き去りにすると、壊れているように見える */
+  function giveUp() {
+    var rows = document.querySelectorAll('.sc-top.wait');
+    for (var i = 0; i < rows.length; i++) { rows[i].parentNode.removeChild(rows[i]); }
+  }
+
+  var URL_ = window.AFRO_RANK_URL || '';
+  if (!URL_) { giveUp(); return; }
+
+  var KEY = 'afro.top.v1';
+  var LIFE = 5 * 60 * 1000;      /* 5分は取り直さない */
+
   var cached = null;
   try {
     var raw = sessionStorage.getItem(KEY);
@@ -355,17 +557,17 @@
       if (o && Date.now() - o.t < LIFE) cached = o.d;
     }
   } catch (e) {}
-  if (cached) { paint(cached); return; }
+  if (cached) { paintTop(cached); return; }
 
   var ctrl = window.AbortController ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : 0;
   fetch(URL_ + '?game=_top', ctrl ? { signal: ctrl.signal } : {})
     .then(function (r) { clearTimeout(timer); return r.json(); })
     .then(function (d) {
-      if (!d || !d.ok || !d.top) return;      /* 古いスクリプトのときはここで終わり */
+      if (!d || !d.ok || !d.top) { giveUp(); return; }
       try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: d.top })); } catch (e) {}
-      paint(d.top);
-    })['catch'](function () { clearTimeout(timer); });
+      paintTop(d.top);
+    })['catch'](function () { clearTimeout(timer); giveUp(); });
 })();
 </script>
 </body>
