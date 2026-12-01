@@ -1,264 +1,275 @@
-/* ============================================================
-   アフロホース ミニゲーム共通ランキング（Google Apps Script）
+/* =========================================================================
+   AFRO Horse ミニゲーム ランキング用 Apps Script
 
-   ■ なぜ置きかえたか
-   前のものは「ゲームごとの表」を持っていた。だから新しいゲームを出すたびに
-   ここへキーを足して、デプロイしなおす手作業が要った。
+   ■ 前のものとの違い（2026-12-01）
+   前は先頭に GAMES という表があって、新しいゲームを出すたびにここへ1行足して
+   デプロイしなおす手作業が要った。毎日ゲームを出すうえで一番面倒だった。
 
-   並べる向き（小さいほうが上か）は、ゲーム側がすでに知っている
-   （js/afro-score.js の CFG.lower）。それをリクエストで一緒に送ってもらえば、
-   こちら側はゲームのことを何も知らなくてよくなる。
+   表が必要だったのは、**並べる向き**（ゲート発走は小さいほうが上、
+   あわせは大きいほうが上）をサーバーが知らないと並べられなかったから。
 
-   **このファイルは、もうゲームが増えても触らなくてよい。**
+   向きはゲーム側がすでに持っている（afro-score.js の `CFG.lower`）。
+   - 読むとき（GET）… `?lower=0|1` で一緒に送ってもらう
+   - 書くとき（POST）… 同じものを送ってもらい、**こちらで覚えておく**
+     （ScriptProperties に `dir.<game>` として残す）
 
-   ■ 置きかえかた
-   server/README.md を見ること。
+   覚えておくので `?game=_top`（一覧の👑スタンプ）も自分で向きが分かる。
+   **これで表が1つも要らなくなった。もうこのファイルを触らなくてよい。**
 
-   ■ やっていること
-   - 書く（POST）… 1行ふやすだけ。記録は消さない
-   - 読む（GET）  … そのゲームの行を集めて、言われた向きに並べて、
-                    同じIDは一番いい記録だけ残して、上から30件返す
-   ============================================================ */
+   ■ しくみ（ここは前と同じ。シートはそのまま使える）
+     ・ゲームごとにシートが自動で作られる（jump / catch / whack / quiz / …）
+     ・列は date / insta / score の3つ
+     ・GET  … ?game=jump&lower=0  でそのゲームの上位20件
+     ・GET  … ?game=_top          で全ゲームの1位をまとめて
+     ・GET  … ?debug=1            いまの状態を見る（確かめ用）
+     ・POST … {game, insta, score, lower} を1行追加する
+     ・登録は Instagram のIDだけ。同じIDは一番いい記録だけ残る
+     ・記録は消えない。ずっと残る
 
-/* ---------- 設定 ---------- */
+   ■ 新しいゲームを足すとき
+     **何もしない。** ゲーム側に setup({ game:'<key>', lower:… }) を書くだけ。
 
-/* 記録を入れるシートの名前。空にすると「いちばん左のシート」を使う。
-   いまのシートの名前を変えたくないので、ふつうは空のままでよい */
-var SHEET_NAME = '';
+   ■ 入れかえかた
+     server/README.md
+   ========================================================================= */
 
-/* 返す件数。画面で使うのは10件だけだが、少し多めに渡しておく */
-var TOP = 30;
+var TOP_N = 20;
 
-/* 同じ返事を何秒つかいまわすか。Apps Script は毎回シートを読むと遅いので、
-   短くキャッシュする。記録を出した直後は下の bust_() で捨てるので、
-   自分の記録はすぐ出る */
-var CACHE_SEC = 45;
+/* ありえない点をはじく、ゆるい関所。
+   前はゲームごとに min / max を書いていたが、それが手作業の正体だったので
+   共通の範囲だけにした。そもそも URL を直に叩けば誰でも何でも送れるので、
+   これは「不正ふせぎ」ではなく「バグやいたずらで変な行が入らないように」。 */
+var SCORE_MIN = 0;
+var SCORE_MAX = 100000000;
 
-/* ブラウザが古い afro-score.js をキャッシュしていて lower を送ってこない
-   ときだけの保険。**新しいゲームのためにここへ足す必要はない**
-   （新しいページは必ず lower を送ってくる） */
-var LOWER_FALLBACK = { gate: true, pair: true, race: true };
+/* どうしても範囲をしぼりたいゲームだけ、ここに書ける。
+   **空のままでよい。新しいゲームのために足す必要はない。**
+   例: gate: { min: 100, max: 100000 }   ← 100ms未満は人には無理 */
+var LIMITS = {
+  gate: { min: 100,  max: 100000 },   /* ms */
+  pair: { min: 200,  max: 60000 },    /* 0.1秒きざみ */
+  race: { min: 100,  max: 100000 }    /* 0.01秒きざみ */
+};
 
 
-/* ---------- シートと列 ---------- */
+/* ---------- 向きの覚えがき ----------
+   ゲームごとの「小さいほうが上か」を、記録が送られてきたときに覚える。
+   _top（一覧の1位スタンプ）のときに使う。読むときは送られてくるので要らない */
 
-function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
-  if (!sh) throw new Error('シートが見つからない: ' + SHEET_NAME);
-  return sh;
+function dirKey_(game) { return 'dir.' + game; }
+
+function remember_(game, lower) {
+  try {
+    var pr = PropertiesService.getScriptProperties();
+    var want = lower ? '1' : '0';
+    if (pr.getProperty(dirKey_(game)) !== want) pr.setProperty(dirKey_(game), want);
+  } catch (err) {}
 }
 
-/* 1行目を見出しとして、どの列が何かを名前で探す。
-   列の並びがどうなっていても、見出しが日本語でも英語でも拾えるようにしてある。
-   見出しが無いシート（1行目からもう記録）のときは、
-   POST で送っている順番 game, insta, score, date だとみなす */
-function cols_(head) {
-  var want = {
-    game:  ['game', 'ゲーム', 'キー', 'key'],
-    insta: ['insta', 'instagram', 'id', 'name', 'なまえ', '名前', 'ユーザー'],
-    score: ['score', 'スコア', '点', '記録', 'きろく'],
-    date:  ['date', '日', 'とき', '時', 'time', 'timestamp']
-  };
-  var got = { game: -1, insta: -1, score: -1, date: -1 };
-  var k, i, cell;
-
-  for (i = 0; i < head.length; i++) {
-    cell = String(head[i] === null || head[i] === undefined ? '' : head[i])
-             .toLowerCase().replace(/\s/g, '');
-    if (!cell) continue;
-    for (k in want) {
-      if (got[k] >= 0) continue;
-      for (var j = 0; j < want[k].length; j++) {
-        if (cell.indexOf(want[k][j]) >= 0) { got[k] = i; break; }
-      }
-      if (got[k] >= 0) break;     /* 1つの列を2つの役に使わない */
-    }
-  }
-
-  /* game と insta と score の3つがそろって初めて「見出しがあった」とみなす */
-  if (got.game >= 0 && got.insta >= 0 && got.score >= 0) {
-    got.header = true;
-    return got;
-  }
-  return { game: 0, insta: 1, score: 2, date: 3, header: false };
-}
-
-function read_() {
-  var sh = sheet_();
-  var n = sh.getLastRow();
-  var w = sh.getLastColumn();
-  if (n < 1 || w < 1) return { c: cols_([]), rows: [] };
-
-  var all = sh.getRange(1, 1, n, w).getValues();
-  var c = cols_(all[0]);
-  return { c: c, rows: c.header ? all.slice(1) : all };
+function recall_(game) {
+  try {
+    return PropertiesService.getScriptProperties().getProperty(dirKey_(game)) === '1';
+  } catch (err) { return false; }
 }
 
 
-/* ---------- 読む ---------- */
+/* ---------- 取得 ---------- */
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
 
-  if (p.debug) return json_(debug_());
+  if (p.debug) return json(debugInfo_());
 
-  var game = slug_(p.game);
-  if (!game) return json_({ ok: false, error: 'game がない' });
+  var game = String(p.game || '');
+  if (game === '_top') return json({ ok: true, top: topAll() });
 
-  /* lower=1 なら小さいほうが上。送られてこないときだけ保険の表を見る */
+  game = slug_(game);
+  if (!game) return json({ ok: false, error: 'bad game' });
+
+  /* 向きはゲーム側が送ってくる。
+     送られてこないとき（古い afro-score.js がキャッシュされている等）は
+     覚えておいたものを使う */
   var lower = (p.lower === undefined || p.lower === '')
-                ? !!LOWER_FALLBACK[game]
+                ? recall_(game)
                 : (p.lower === '1' || p.lower === 'true');
 
-  var ck = 'rank:' + game + ':' + (lower ? 'lo' : 'hi');
-  var cache = CacheService.getScriptCache();
-  var hit = cache.get(ck);
-  if (hit) return ContentService.createTextOutput(hit)
-                  .setMimeType(ContentService.MimeType.JSON);
-
-  var out = JSON.stringify({ ok: true, game: game, ranking: rank_(game, lower) });
-  try { cache.put(ck, out, CACHE_SEC); } catch (err) {}
-  return ContentService.createTextOutput(out)
-           .setMimeType(ContentService.MimeType.JSON);
+  return json({ ok: true, game: game, ranking: rank_(readRows_(game), lower) });
 }
 
-/* そのゲームの記録を、並べて、同じIDをまとめて返す */
-function rank_(game, lower) {
-  var d = read_(), c = d.c, rows = d.rows;
-  var best = {};                     /* IDの小文字 -> いちばん良い記録 */
-  var i, r, ig, sc, k, cur;
-
-  for (i = 0; i < rows.length; i++) {
-    r = rows[i];
-    if (slug_(r[c.game]) !== game) continue;
-
-    ig = String(r[c.insta] === null || r[c.insta] === undefined ? '' : r[c.insta])
-           .trim().replace(/^@+/, '');
-    if (!/^[A-Za-z0-9._]{1,30}$/.test(ig)) continue;
-
-    sc = Number(r[c.score]);
-    if (!isFinite(sc)) continue;
-
-    k = ig.toLowerCase();
-    cur = best[k];
-    if (!cur || (lower ? sc < cur.score : sc > cur.score)) {
-      best[k] = { insta: ig, score: sc, date: num_(c.date >= 0 ? r[c.date] : 0) };
-    }
+/* 全ゲームの1位だけをまとめて返す。ゲーム一覧に出すスタンプ用。
+   GAMES の表を回すのをやめて、**実際にあるシートを回す**ようにした。
+   だから新しいゲームは、だれかが1回記録を出した時点でひとりでに出てくる。
+   1回の読みで済むよう、60秒だけ結果を覚えておく */
+function topAll() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('top');
+  if (hit) {
+    try { return JSON.parse(hit); } catch (err) {}
   }
 
-  var list = [];
-  for (k in best) { list.push(best[k]); }
+  var out = {};
+  var sheets = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    var g = slug_(sheets[i].getName());
+    if (!g) continue;                        /* ゲームのシートではない */
+    var r = rank_(rowsOf_(sheets[i]), recall_(g));
+    if (r.length) out[g] = { insta: r[0].insta, score: r[0].score };
+  }
 
-  list.sort(function (a, b) {
-    if (a.score !== b.score) return lower ? a.score - b.score : b.score - a.score;
-    return a.date - b.date;          /* 同じ点なら、先に出した人が上 */
-  });
-
-  return list.slice(0, TOP);
+  try { cache.put('top', JSON.stringify(out), 60); } catch (err) {}
+  return out;
 }
 
 
-/* ---------- 書く ---------- */
+/* ---------- 送信 ---------- */
 
 function doPost(e) {
-  var body;
+  var d;
   try {
-    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
   } catch (err) {
-    return json_({ ok: false, error: '中身が読めない' });
+    return json({ ok: false, error: 'bad json' });
   }
 
-  var game = slug_(body.game);
-  var insta = String(body.insta || '').trim().replace(/^@+/, '');
-  var score = Number(body.score);
+  var game = slug_(d.game);
+  if (!game) return json({ ok: false, error: 'bad game' });
 
-  if (!game) return json_({ ok: false, error: 'game がない' });
-  if (!/^[A-Za-z0-9._]{1,30}$/.test(insta) ||
-      insta.charAt(0) === '.' || insta.slice(-1) === '.') {
-    return json_({ ok: false, error: 'ID がおかしい' });
+  var score = Number(d.score);
+  var lim = LIMITS[game] || { min: SCORE_MIN, max: SCORE_MAX };
+  if (!isFinite(score) || score < lim.min || score > lim.max) {
+    return json({ ok: false, error: 'bad score' });
   }
-  if (!isFinite(score)) return json_({ ok: false, error: 'score がおかしい' });
 
-  var date = num_(body.date) || Date.now();
+  var insta = cleanInsta(d.insta);
+  if (!insta) return json({ ok: false, error: 'bad insta' });
 
-  /* 同時に2人が出しても行が壊れないように、順番待ちする */
+  /* 向きを覚える。_top のときに使う */
+  if (d.lower !== undefined && d.lower !== null && d.lower !== '') {
+    remember_(game, d.lower === true || d.lower === 1 ||
+                    d.lower === '1' || d.lower === 'true');
+  }
+
+  /* 同時に送られても行がずれないように、書くあいだだけ鍵をかける */
   var lock = LockService.getScriptLock();
-  try { lock.waitLock(20000); } catch (err) {
-    return json_({ ok: false, error: 'こんでいる' });
-  }
-
   try {
-    var sh = sheet_();
-    var c = read_().c;
-
-    /* 列の場所どおりに並べて、1行ふやす。記録は消さない */
-    var w = Math.max(sh.getLastColumn(), c.game + 1, c.insta + 1,
-                     c.score + 1, (c.date >= 0 ? c.date + 1 : 1));
-    var row = [];
-    for (var i = 0; i < w; i++) { row.push(''); }
-    row[c.game] = game;
-    row[c.insta] = insta;
-    row[c.score] = score;
-    if (c.date >= 0) row[c.date] = date;
-
-    sh.appendRow(row);
+    lock.waitLock(8000);
+    sheet_(game).appendRow([new Date(), insta, Math.round(score)]);
+  } catch (err) {
+    return json({ ok: false, error: 'busy' });
   } finally {
-    lock.releaseLock();
+    try { lock.releaseLock(); } catch (err2) {}
   }
 
-  bust_(game);
-  return json_({ ok: true });
-}
-
-/* 出したばかりの記録がすぐ見えるように、そのゲームのキャッシュを捨てる */
-function bust_(game) {
-  try {
-    CacheService.getScriptCache().removeAll(
-      ['rank:' + game + ':lo', 'rank:' + game + ':hi']);
-  } catch (err) {}
+  try { CacheService.getScriptCache().remove('top'); } catch (err3) {}
+  return json({ ok: true });
 }
 
 
-/* ---------- 道具 ---------- */
+/* ---------- ここから中身 ---------- */
 
-/* ゲームのキーとして使える形だけ通す（英数字と _ の、短い文字列） */
+/* ゲームのキーとして使える形だけ通す。
+   前は GAMES の表が関所だったが、表をなくしたのでここが関所になる。
+   シートの名前にそのまま使うので、変な名前のシートが増えないようにする */
 function slug_(v) {
-  var s = String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+  var s = String(v == null ? '' : v).trim().toLowerCase();
   return /^[a-z0-9_]{1,24}$/.test(s) ? s : '';
 }
 
-function num_(v) {
-  if (v instanceof Date) return v.getTime();
-  var n = Number(v);
-  return isFinite(n) ? n : 0;
+/* @ を外して、Instagram で使える文字だけにする（英数字と . と _） */
+function cleanInsta(v) {
+  var s = String(v == null ? '' : v).trim().replace(/^@+/, '').slice(0, 30);
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(s)) return '';
+  if (s.charAt(0) === '.' || s.slice(-1) === '.') return '';
+  return s;
 }
 
-function json_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o))
-           .setMimeType(ContentService.MimeType.JSON);
+/* 書くとき用。無ければ作る */
+function sheet_(game) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(game);
+  if (!sh) {
+    sh = ss.insertSheet(game);
+    sh.appendRow(['date', 'insta', 'score']);
+  }
+  return sh;
+}
+
+/* 読むとき用。無ければ空っぽを返すだけで、シートは作らない
+   （前は読むだけで空のシートができてしまっていた） */
+function readRows_(game) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(game);
+  return sh ? rowsOf_(sh) : [];
+}
+
+function rowsOf_(sh) {
+  var n = sh.getLastRow();
+  if (n < 2) return [];
+  var vals = sh.getRange(2, 1, n - 1, 3).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var insta = cleanInsta(vals[i][1]);
+    if (!insta) continue;
+    var date = vals[i][0];
+    out.push({
+      date:  date instanceof Date ? date.getTime() : Number(date) || 0,
+      insta: insta,
+      score: Number(vals[i][2])
+    });
+  }
+  return out;
+}
+
+/* 良い順に並べる → 同じIDは1件だけ → 上位を返す */
+function rank_(rows, lower) {
+  var live = rows.filter(function (r) { return isFinite(r.score); });
+
+  live.sort(function (a, b) {
+    if (a.score !== b.score) return lower ? a.score - b.score : b.score - a.score;
+    return a.date - b.date;                /* 同点なら先に出した方が上 */
+  });
+
+  var seen = {}, out = [];
+  for (var i = 0; i < live.length; i++) {
+    var r = live[i];
+    var who = r.insta.toLowerCase();
+    if (seen[who]) continue;
+    seen[who] = true;
+    out.push({ insta: r.insta, score: r.score, date: r.date });
+    if (out.length >= TOP_N) break;
+  }
+  return out;
+}
+
+function json(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 
 /* ---------- 確かめ用 ----------
    デプロイURLのうしろに ?debug=1 を付けて開くと、
-   「列をどう読んだか」と「ゲームごとの件数」が見える。
-   列が -1 になっていたら、シートの1行目の見出しを直すこと */
-function debug_() {
-  var d = read_(), c = d.c, rows = d.rows;
-  var count = {}, i, g;
-
-  for (i = 0; i < rows.length; i++) {
-    g = slug_(rows[i][c.game]);
-    if (g) count[g] = (count[g] || 0) + 1;
+   シートごとの件数と、覚えている向きが見える */
+function debugInfo_() {
+  var sheets = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  var out = {};
+  for (var i = 0; i < sheets.length; i++) {
+    var sh = sheets[i];
+    var g = slug_(sh.getName());
+    out[sh.getName()] = {
+      ゲームとして読めるか: !!g,
+      記録の数: Math.max(0, sh.getLastRow() - 1),
+      小さいほうが上: g ? recall_(g) : null
+    };
   }
+  return { ok: true, シート: out };
+}
 
-  return {
-    ok: true,
-    sheet: sheet_().getName(),
-    見出しの行があるか: c.header,
-    列のばんごう: { game: c.game, insta: c.insta, score: c.score, date: c.date },
-    記録の行数: rows.length,
-    ゲームごとの件数: count
-  };
+/* 向きを手で入れておきたいとき用（ふだんは使わない）。
+   エディタでこの関数を選んで▷を押すと、いまあるゲームの向きを一気に入れる。
+   ※ ふつうは誰かが1回記録を出せば自動で覚えるので、やらなくてよい */
+function seedDirections_() {
+  var LOWER = ['gate', 'pair', 'race'];     /* 小さいほうが上のゲーム */
+  for (var i = 0; i < LOWER.length; i++) { remember_(LOWER[i], true); }
+  Logger.log('入れた: ' + LOWER.join(', '));
 }

@@ -109,8 +109,11 @@
     /* CORS回避のため Content-Type を付けずテキストとして送る（クイズと同じ作り） */
     return fetch(URL_, {
       method: 'POST',
+      /* lower も送る。サーバーはこれを覚えておいて、ゲーム一覧の
+         1位スタンプ（?game=_top）のときに向きとして使う（server/rank.gs） */
       body: JSON.stringify({
-        game: CFG.game, insta: insta, score: score, date: Date.now()
+        game: CFG.game, insta: insta, score: score,
+        date: Date.now(), lower: !!CFG.lower
       })
     }).then(function (r) {
       if (!r.ok) return false;

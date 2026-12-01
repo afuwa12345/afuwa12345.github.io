@@ -1605,6 +1605,7 @@ async function submitScore(){
     insta,
     score: state.correct,
     date: Date.now(),
+    lower: false,   // 正解数なので大きいほうが上（server/rank.gs が覚える）
   });
 
   if(!ok){
