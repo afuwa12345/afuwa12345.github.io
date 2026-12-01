@@ -66,10 +66,17 @@ function remember_(game, lower) {
   } catch (err) {}
 }
 
+/* 最初から分かっているぶん。覚えがきがまだ無いときだけ見る。
+   **新しいゲームのためにここへ足す必要はない**（記録が1回出れば自動で覚える）。
+   これがあるので、入れかえたその場から一覧の👑スタンプが正しく出る */
+var LOWER_SEED = { gate: true, pair: true, race: true };
+
 function recall_(game) {
   try {
-    return PropertiesService.getScriptProperties().getProperty(dirKey_(game)) === '1';
-  } catch (err) { return false; }
+    var v = PropertiesService.getScriptProperties().getProperty(dirKey_(game));
+    if (v !== null) return v === '1';
+  } catch (err) {}
+  return !!LOWER_SEED[game];
 }
 
 
@@ -263,13 +270,4 @@ function debugInfo_() {
     };
   }
   return { ok: true, シート: out };
-}
-
-/* 向きを手で入れておきたいとき用（ふだんは使わない）。
-   エディタでこの関数を選んで▷を押すと、いまあるゲームの向きを一気に入れる。
-   ※ ふつうは誰かが1回記録を出せば自動で覚えるので、やらなくてよい */
-function seedDirections_() {
-  var LOWER = ['gate', 'pair', 'race'];     /* 小さいほうが上のゲーム */
-  for (var i = 0; i < LOWER.length; i++) { remember_(LOWER[i], true); }
-  Logger.log('入れた: ' + LOWER.join(', '));
 }
