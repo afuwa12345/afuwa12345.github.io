@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロのぼり｜AFRO Horse</title>
+<meta name="description" content="足場をつぎつぎ跳ねて、どこまでも高くのぼる無料ゲーム。左右に動かすだけ、跳ねるのは勝手。バネ・プロペラ帽・こわれる足場に、じゃまするクロフワ。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/nobori.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/nobori.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロのぼり｜AFRO Horse">
+<meta property="og:description" content="足場をつぎつぎ跳ねて、どこまでも高くのぼる無料ゲーム。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/nobori.webp); --veil: .58; }
+
+  #scPlay { padding-bottom: 6px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- のぼる筒 ---------- */
+  #stage {
+    /* 横に広いと足場が遠すぎて跳べない。縦長の筒にする */
+    max-width: min(520px, 100%); margin: 0 auto; width: 100%;
+    /* 絵の上のほう（深い青）に合わせた夜空。下地を登りきったあとはここが続く */
+    background-color: #141a6e;
+    overflow: hidden; touch-action: none; cursor: pointer;
+    /* .astage は黒を .3 かぶせてくる。昼の空がにごるので打ち消す
+       （行列・あわせで同じことをしている） */
+    --sveil: 0;
+  }
+
+  /* 下地。のぼるとゆっくり下へ流れる（カメラの 0.3 倍）。
+     これが無いと、足場だけが流れて「自分が上がっている」感じが出ない */
+  .n-sky {
+    /* 左右に 9% ずつはみ出させてある。横に動いたとき、そのぶん地面を振るため。
+       はみ出しが無いと、振ったとたんに端にすき間ができる */
+    position: absolute; left: -9%; right: -9%; top: 0;
+    z-index: 0; pointer-events: none;
+    background: url(../images/bg/nobori.webp) center top / 100% 100% no-repeat;
+    will-change: transform;
+  }
+  /* 絵の上辺を夜空にとかして、切れ目を見せない */
+  .n-sky::after {
+    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 14%;
+    background: linear-gradient(180deg, #141a6e 0%, rgba(20,26,110,0) 100%);
+  }
+
+  /* 下地を登りきったあとの星。こちらはカメラの 0.12 倍でゆっくり流れる */
+  .n-stars {
+    position: absolute; left: 0; right: 0; top: -20%; bottom: -20%;
+    z-index: 0; pointer-events: none; opacity: .75;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.95) 0 1px, transparent 1.6px),
+      radial-gradient(circle, rgba(200,220,255,.6) 0 1.3px, transparent 2px);
+    background-size: 97px 151px, 163px 211px;
+    will-change: background-position;
+  }
+
+  /* ---------- 足場と小物 ---------- */
+  #world { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+  .n-plate {
+    position: absolute; left: 0; top: 0;
+    width: 92px; height: 37px;
+    background-size: 100% 100%; background-repeat: no-repeat;
+    will-change: transform;
+  }
+  .n-plate.p-normal  { background-image: url(../images/nobori/plate_normal.webp); }
+  .n-plate.p-moving  { background-image: url(../images/nobori/plate_moving.webp); }
+  .n-plate.p-crumbly { background-image: url(../images/nobori/plate_crumbly.webp); }
+  .n-plate.p-spring  { background-image: url(../images/nobori/plate_spring.webp); }
+
+  /* 踏んだ瞬間、板がちょっとへこむ */
+  .n-plate.hit { animation: nPlate .18s; }
+  @keyframes nPlate {
+    0% { filter: brightness(1); }
+    35% { filter: brightness(1.7); }
+    100% { filter: brightness(1); }
+  }
+  /* こわれる足場。踏んだら割れて落ちる */
+  .n-plate.gone { animation: nGone .5s forwards; }
+  @keyframes nGone {
+    0% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--tx), calc(var(--ty) + 70px)) rotate(14deg); }
+  }
+
+  .n-item {
+    position: absolute; left: 0; top: 0; width: 42px; height: 42px;
+    background-size: 100% 100%; background-repeat: no-repeat;
+    will-change: transform;
+  }
+  .n-item.i-carrot   { background-image: url(../images/nobori/item_carrot.webp); }
+  .n-item.i-hat      { background-image: url(../images/nobori/item_hat.webp); }
+  .n-item.i-cloud    { background-image: url(../images/nobori/item_cloud.webp); width: 54px; height: 54px; }
+  .n-item.i-kurofuwa { background-image: url(../images/nobori/item_kurofuwa.webp); width: 56px; height: 56px; }
+  .n-item.got { animation: nGot .32s forwards; }
+  @keyframes nGot {
+    0%   { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--tx), calc(var(--ty) - 26px)) scale(1.7); }
+  }
+
+  /* ---------- アフワ ---------- */
+  .n-me {
+    position: absolute; left: 0; top: 0; width: 76px; height: 76px;
+    z-index: 4; pointer-events: none;
+    image-rendering: auto;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,.35));
+    will-change: transform;
+  }
+  /* プロペラ帽をかぶっているあいだ */
+  .n-me.fly { filter: drop-shadow(0 0 12px rgba(255,214,10,.9)) drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+  .n-hat {
+    position: absolute; left: 0; top: 0; width: 34px; height: 34px;
+    z-index: 5; pointer-events: none; display: none;
+    background: url(../images/nobori/item_hat.webp) center / 100% 100% no-repeat;
+  }
+  .n-hat.on { display: block; animation: nSpin .22s linear infinite; }
+  @keyframes nSpin { from { transform: var(--t) scaleX(1); } 50% { transform: var(--t) scaleX(.2); } to { transform: var(--t) scaleX(1); } }
+
+  /* ---------- 跳ねた土ぼこり ---------- */
+  .n-puff {
+    position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,.85); z-index: 3; pointer-events: none;
+  }
+
+  /* ---------- 飛ぶ点 ---------- */
+  .n-pop {
+    position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none;
+    font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: .04em;
+    color: var(--gold); text-shadow: 0 0 10px rgba(255,214,10,.8), 0 2px 4px rgba(0,0,0,.9);
+    animation: nPop .7s forwards;
+  }
+  @keyframes nPop {
+    0%   { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(.6); }
+    18%  { opacity: 1; transform: translate(var(--tx), calc(var(--ty) - 10px)) scale(1.15); }
+    100% { opacity: 0; transform: translate(var(--tx), calc(var(--ty) - 46px)) scale(1); }
+  }
+
+  /* ---------- いちばん高かったところの線 ---------- */
+  .n-mark {
+    position: absolute; left: 0; right: 0; height: 0; z-index: 1; pointer-events: none;
+    border-top: 2px dashed rgba(255,214,10,.55);
+    will-change: transform;
+  }
+  .n-mark b {
+    position: absolute; right: 6px; top: -17px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: .08em;
+    color: rgba(255,214,10,.85); text-shadow: 0 1px 4px rgba(0,0,0,.9);
+  }
+
+  /* ---------- 光らせ ---------- */
+  .n-flash {
+    position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 60%, rgba(255,255,255,.75), transparent 62%);
+    transition: opacity .2s;
+  }
+  .n-flash.on { opacity: 1; transition: none; }
+
+  /* 画面の下。ここから落ちたら終わり、が見て分かるように影を置く */
+  .n-pit {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 46px; z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(10,4,20,0), rgba(10,4,20,.72));
+  }
+
+  .ahud-val.m { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+  .ahud-val.ca { color: #ff9f3a; text-shadow: 0 0 10px rgba(255,159,58,.8); }
+</style>
+</head>
+<body class="nav-game">
+
+<div class="abg"></div>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">JUMP</div>
+  <h1 class="at-logo" data-name="アフロのぼり"><img src="../images/icon/nobori.webp" alt="アフロのぼり"></h1>
+  <p class="at-sub">足場を跳ねて、どこまでも高くのぼる</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li>左右に動かすだけ。<b>跳ねるのは勝手</b>にやる</li>
+    <li>画面をなぞる／パソコンは &larr; &rarr;</li>
+    <li>はしまで行くと反対がわから出てくる</li>
+    <li>青い足場は横に動く。砂の足場は一度のると割れる</li>
+    <li>オレンジのバネはうんと高く跳ぶ</li>
+    <li>ニンジンは 25点。プロペラ帽をかぶると、しばらく飛ぶ</li>
+    <li>雲とクロフワはじゃま。<b>上から踏めば</b>やっつけて 50点、
+        横や下から当たると終わり</li>
+    <li>下まで落ちたら終わり</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">HEIGHT</span><span class="ahud-val m" id="hHigh">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">CARROT</span><span class="ahud-val ca" id="hCar">0</span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="n-stars" id="stars"></div>
+      <div class="n-sky" id="sky"></div>
+      <div class="n-mark" id="mark"><b>BEST</b></div>
+      <div id="world"></div>
+      <img class="n-me" id="me" src="../images/nobori/afuwa_rise.webp" alt="">
+      <div class="n-hat" id="hat"></div>
+      <div class="n-pit"></div>
+      <div class="n-flash" id="flash"></div>
+      <div class="acue" id="cue"></div>
+    </div>
+    <p class="astage-note">なぞる／&larr; &rarr; キー</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script>
+(function () {
+
+  /* =========================================================================
+     アフロのぼり（Doodle Jump）
+
+     ■ 決まりごと
+     ・アフワは勝手に跳ねる。人がやるのは左右だけ
+     ・下まで落ちたら終わり
+     ・足場4種 … ふつう／横に動く／一度のると割れる／バネ
+     ・小物4種 … ニンジン（点）／プロペラ帽（しばらく飛ぶ）／雲・クロフワ（じゃま）
+     ・じゃまは**上から踏めばやっつけられる**。横や下から当たると終わり
+       （Doodle Jump の元の決まり。これがあると、ただ避けるだけでなく
+        「踏みにいく」選択ができて、急ぐ人ほど得をする）
+
+     ■ 数字の決めかた
+     重力と跳ねる速さは「ひと跳ねの高さ」から逆算している。
+     ひと跳ねで筒の高さの 4割ぶん上がるようにした（H=560 なら 224px）。
+       v0 = sqrt(2 * G * 高さ)
+     足場のあいだは、この 224px を超えないようにする。超えると詰む。
+
+     ■ むずかしさ
+     `node _art/nobori/measure.js` で実測した。下の grades はその数字から決めた。
+     ========================================================================= */
+
+  var G       = 1900;    /* 重力 px/秒^2 */
+  var HOP     = 0.40;    /* ひと跳ねで、筒の高さの何割あがるか */
+  var SPRING  = 1.95;    /* バネは跳ねる速さが何倍になるか */
+  var CARROT_UP = 1.18;  /* ニンジンを取ると、ちょっとだけ押し上げる */
+  var STOMP   = 0.78;    /* じゃまを踏んだときの跳ね返り（ふつうより弱い） */
+  var MOVE    = 430;     /* 左右の最大の速さ px/秒 */
+  var FOLLOW  = 14;      /* 指へ寄っていく強さ */
+  var FLY_SEC = 1.45;    /* プロペラ帽で飛ぶ秒数 */
+  var FLY_V   = -920;    /* 飛んでいるあいだの上向きの速さ */
+
+  var PX_PER_M = 22;     /* 何pxで1メートルとするか */
+  var PT_PER_M = 1;      /* 1メートル＝何点 */
+  var PT_CARROT = 25;
+  var PT_STOMP  = 50;
+
+  var PW = 92, PH = 37;        /* 足場の見た目の大きさ */
+  var PTOP = 13;               /* 絵の上から、板の上の面までのpx（31/89 * 37） */
+  var MW = 76;                 /* アフワの絵の大きさ */
+  var MFOOT = 74;              /* 絵の上から足もとまでのpx（156/160 * 76） */
+  var MHIT = 26;               /* 体の横はばの半分（あたり判定） */
+  var WALL = MW * 0.40;        /* はしの壁。アフロが切れないところで止める */
+
+  var SKY_H = 0.30;            /* 下地が上下に流れる速さ（カメラの何倍か） */
+  var STAR_H = 0.12;
+  /* 横にも振る。のぼるだけだと、左右に動いても世界が何も返してこないので
+     「筒の中で足ぶみしている」ように見える。地面が逆に流れると、
+     自分が横に移動しているのが体で分かる（2026-12-02 本人の指摘で足した） */
+  var SKY_X = 0.085;           /* 下地を、筒の横はばの何倍ぶん振るか */
+  var STAR_X = 0.035;
+
+  /* ---------- 絵 ---------- */
+  var POSE = {
+    squash: '../images/nobori/afuwa_squash.webp',
+    launch: '../images/nobori/afuwa_launch.webp',
+    rise:   '../images/nobori/afuwa_rise.webp',
+    fall:   '../images/nobori/afuwa_fall.webp'
+  };
+  (function () {
+    var all = [POSE.squash, POSE.launch, POSE.rise, POSE.fall,
+               '../images/nobori/plate_normal.webp', '../images/nobori/plate_moving.webp',
+               '../images/nobori/plate_crumbly.webp', '../images/nobori/plate_spring.webp',
+               '../images/nobori/item_carrot.webp', '../images/nobori/item_hat.webp',
+               '../images/nobori/item_cloud.webp', '../images/nobori/item_kurofuwa.webp'];
+    for (var i = 0; i < all.length; i++) { var im = new Image(); im.src = all[i]; }
+  })();
+
+  var stage  = document.getElementById('stage');
+  var skyEl  = document.getElementById('sky');
+  var starEl = document.getElementById('stars');
+  var worldEl = document.getElementById('world');
+  var meEl   = document.getElementById('me');
+  var hatEl  = document.getElementById('hat');
+  var markEl = document.getElementById('mark');
+  var flashEl = document.getElementById('flash');
+  var cueEl  = document.getElementById('cue');
+  var scoreEl = document.getElementById('hScore');
+  var highEl = document.getElementById('hHigh');
+  var carEl  = document.getElementById('hCar');
+
+  var W = 360, H = 560;
+  var V0 = 900;                /* ひと跳ねの速さ。fit() で決まる */
+  var me = { x: 180, y: 0, vx: 0, vy: 0 };
+  var cam = 0;                 /* 筒のいちばん上の、世界での高さ */
+  var plates = [], items = [], bits = [];
+  var topY = 0;                /* いちばん上に作った足場の世界y */
+  var startY = 0;              /* はじめの足もとの世界y */
+  var best = 0, bestY = null;  /* 自己ベストの高さの線 */
+  var score = 0, metres = 0, carrots = 0;
+  var squashT = 0, flyT = 0, shakeT = 0, stopT = 0;
+  var skyX = 0;          /* 横の振れ。ゆっくり追いかける */
+  var playing = false, over = false, raf = 0, last = 0;
+  var wantX = null, keyL = false, keyR = false;
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'nobori',
+    title: 'アフロのぼり',
+    hash: 'アフロのぼり',
+    unit: '点',
+    lower: false,
+    /* 境目は実測から決めた（2026-12-02、`node _art/nobori/measure.js 500`）。
+       点の中央値 ／ 高さの中央値 ／ もった秒 ／ 500回の最高:
+         てきとうに動かす人  187 ／ 111m ／  8秒 ／  817
+         ふつうに遊ぶ人      555 ／ 339m ／ 21秒 ／ 1675
+         上手い人            679 ／ 394m ／ 23秒 ／ 1542
+       てきとうでも1勝クラスには届く。ふつうに遊べばオープン級。
+       G1 は上手い人の上から4分の1くらい。宇宙は 500回で1回も出なかった */
+    grades: [
+      { v: 1500, name: '宇宙までいった' },
+      { v: 850,  name: 'G1級' },
+      { v: 500,  name: 'オープン級' },
+      { v: 280,  name: '3勝クラス' },
+      { v: 120,  name: '1勝クラス' },
+      { v: 0,    name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 筒の大きさ ---------- */
+
+  function fit() {
+    var r = stage.getBoundingClientRect();
+    W = Math.max(240, Math.round(r.width));
+    H = Math.max(360, Math.round(r.height));
+    V0 = Math.sqrt(2 * G * (H * HOP));
+
+    /* 下地は筒の 2.6 倍の高さで置く。のぼるほど上の（濃い青の）ほうが出てくる */
+    skyEl.style.height = Math.round(H * 2.6) + 'px';
+  }
+
+  /* ---------- 足場をつくる ---------- */
+
+  /* 高さ（m）に応じて、だんだん意地わるくする。
+     跳べる高さ（H*HOP）を超える間隔は作らない。詰むので */
+  function gapFor(m) {
+    var base = H * 0.13 + Math.min(H * 0.22, m * 0.13);
+    return clamp(rnd(base * 0.75, base * 1.30), 54, H * HOP * 0.88);
+  }
+
+  function kindFor(m) {
+    var r = Math.random();
+    var spring  = 0.07;
+    var moving  = Math.min(0.34, m / 1400);
+    var crumbly = Math.min(0.26, Math.max(0, (m - 60) / 2000));
+    if (r < spring) return 'spring';
+    if (r < spring + moving) return 'moving';
+    if (r < spring + moving + crumbly) return 'crumbly';
+    return 'normal';
+  }
+
+  function addPlate(y, m) {
+    var kind = kindFor(m);
+    var p = {
+      x: rnd(6, W - PW - 6), y: y, kind: kind, dead: false,
+      vx: kind === 'moving' ? (Math.random() < 0.5 ? -1 : 1) * rnd(55, 45 + m * 0.14) : 0,
+      el: document.createElement('div')
+    };
+    p.el.className = 'n-plate p-' + kind;
+    worldEl.appendChild(p.el);
+    plates.push(p);
+
+    /* 小物。足場の上に乗せる */
+    var r = Math.random();
+    var danger = Math.min(0.16, Math.max(0, (m - 120) / 2600));
+    if (r < 0.030) { addItem('hat', p.x + PW / 2, y - 34); }
+    else if (r < 0.030 + danger) {
+      /* 足場の真上は避ける。真上に置くと通り道をふさぐだけで、
+         うまい人も下手な人も同じように当たってしまい、腕のちがいが出ない */
+      var side = p.x + PW / 2 < W / 2 ? rnd(W * 0.55, W - 36) : rnd(36, W * 0.45);
+      addItem(Math.random() < 0.5 ? 'cloud' : 'kurofuwa', side, y - rnd(40, 100));
+    } else if (r < 0.030 + danger + 0.17) {
+      addItem('carrot', p.x + PW / 2, y - 36);
+    }
+    return p;
+  }
+
+  function addItem(kind, cx, y) {
+    var size = kind === 'cloud' ? 54 : (kind === 'kurofuwa' ? 56 : 42);
+    var it = {
+      kind: kind, x: cx - size / 2, y: y, size: size, dead: false,
+      bob: Math.random() * 6.28,
+      el: document.createElement('div')
+    };
+    it.el.className = 'n-item i-' + kind;
+    worldEl.appendChild(it.el);
+    items.push(it);
+  }
+
+  /* カメラより上に、いつも筒2つぶんの足場があるようにする */
+  function grow() {
+    while (topY > cam - H * 1.6) {
+      var m = Math.max(0, (startY - topY) / PX_PER_M);
+      topY -= gapFor(m);
+      addPlate(topY, m);
+    }
+  }
+
+  function cull() {
+    var limit = cam + H + 160;
+    for (var i = plates.length - 1; i >= 0; i--) {
+      if (plates[i].y > limit) { rm(plates[i].el); plates.splice(i, 1); }
+    }
+    for (var j = items.length - 1; j >= 0; j--) {
+      if (items[j].y > limit) { rm(items[j].el); items.splice(j, 1); }
+    }
+  }
+
+  function rm(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+
+  /* ---------- 見ためのおまけ ---------- */
+
+  function puff(cx, cy) {
+    for (var i = 0; i < 6; i++) {
+      var d = document.createElement('div');
+      d.className = 'n-puff';
+      var a = rnd(Math.PI * 0.15, Math.PI * 0.85);
+      bits.push({
+        el: d, x: cx, y: cy, t: 0, life: rnd(0.28, 0.46),
+        vx: Math.cos(a) * rnd(-170, 170), vy: -Math.abs(Math.sin(a)) * rnd(30, 110),
+        s: rnd(0.5, 1.1)
+      });
+      worldEl.appendChild(d);
+    }
+  }
+
+  function pop(text, cx, cy) {
+    var d = document.createElement('div');
+    d.className = 'n-pop';
+    d.textContent = text;
+    d.style.setProperty('--tx', Math.round(cx - 18) + 'px');
+    d.style.setProperty('--ty', Math.round(cy - cam) + 'px');
+    stage.appendChild(d);
+    setTimeout(function () { rm(d); }, 720);
+  }
+
+  function flash() {
+    flashEl.classList.add('on');
+    setTimeout(function () { flashEl.classList.remove('on'); }, 40);
+  }
+
+  function cue(big, sub, ms) {
+    cueEl.innerHTML = '<div class="acue-big">' + big + '</div>' +
+                      (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 1100);
+  }
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    screen('scPlay');
+    fit();
+
+    worldEl.innerHTML = '';
+    plates = []; items = []; bits = [];
+    score = 0; metres = 0; carrots = 0;
+    squashT = 0; flyT = 0; shakeT = 0; stopT = 0; skyX = 0;
+    over = false; playing = true;
+    wantX = null; keyL = false; keyR = false;
+
+    startY = 0;
+    cam = -H * 0.5;              /* 足もとが筒の下のほうに来るように */
+    topY = startY + 10;
+
+    /* 1枚目はまん中の、かならず乗れるところ */
+    var first = { x: W / 2 - PW / 2, y: startY, kind: 'normal', dead: false, vx: 0,
+                  el: document.createElement('div') };
+    first.el.className = 'n-plate p-normal';
+    worldEl.appendChild(first.el);
+    plates.push(first);
+    topY = startY;
+    grow();
+
+    me.x = W / 2; me.y = startY - 1; me.vx = 0; me.vy = -V0;
+
+    best = (AfroScore.best && AfroScore.best()) || 0;
+    bestY = null;
+    markEl.style.display = 'none';
+
+    scoreEl.textContent = '0';
+    highEl.textContent = '0';
+    carEl.textContent = '0';
+
+    Sfx.bgm('nobori');
+    last = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(step);
+  }
+
+  /* ---------- 1こま ---------- */
+
+  function step(t) {
+    raf = requestAnimationFrame(step);
+    if (!last) { last = t; return; }
+    var dt = Math.min(0.034, (t - last) / 1000);
+    last = t;
+    if (!playing) { draw(0); return; }
+
+    /* 手ごたえの「止め」。当たった瞬間に数十ミリ秒だけ世界を止める */
+    if (stopT > 0) { stopT -= dt; draw(dt); return; }
+
+    move(dt);
+    draw(dt);
+  }
+
+  function move(dt) {
+    /* ---- 左右 ---- */
+    var target = 0;
+    if (wantX !== null) {
+      target = clamp((wantX - me.x) * FOLLOW, -MOVE, MOVE);
+    } else if (keyL !== keyR) {
+      target = keyL ? -MOVE : MOVE;
+    }
+    me.vx += (target - me.vx) * Math.min(1, dt * 16);
+    me.x += me.vx * dt;
+
+    /* はしで止まる。
+       さいしょは反対がわから出るようにしていたが、画面の外へ消えて
+       反対から出てくると、どこにいるのか見失う（本人の指摘で直した）。
+       壁に当たったら横の速さも殺す。残っていると、はなした
+       とたんに壁ぞいを滑って見える */
+    if (me.x < WALL) { me.x = WALL; if (me.vx < 0) me.vx = 0; }
+    if (me.x > W - WALL) { me.x = W - WALL; if (me.vx > 0) me.vx = 0; }
+
+    /* ---- 上下 ---- */
+    var prevFoot = me.y;
+    if (flyT > 0) {
+      flyT -= dt;
+      me.vy = FLY_V;
+      if (flyT <= 0) { me.vy = -V0 * 0.6; hatEl.classList.remove('on'); meEl.classList.remove('fly'); }
+    } else {
+      me.vy += G * dt;
+    }
+    me.y += me.vy * dt;
+
+    /* ---- 足場 ---- */
+    for (var i = 0; i < plates.length; i++) {
+      var p = plates[i];
+      if (p.vx) {
+        p.x += p.vx * dt;
+        if (p.x < 4) { p.x = 4; p.vx = -p.vx; }
+        if (p.x > W - PW - 4) { p.x = W - PW - 4; p.vx = -p.vx; }
+      }
+      if (p.dead || me.vy <= 0 || flyT > 0) continue;
+      if (prevFoot > p.y || me.y < p.y) continue;               /* 面をまたいでいない */
+      if (me.x < p.x - MHIT * 0.5 || me.x > p.x + PW + MHIT * 0.5) continue;
+      land(p);
+      break;
+    }
+
+    /* ---- 小物 ---- */
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      if (it.dead) continue;
+      var icx = it.x + it.size / 2, icy = it.y + it.size / 2;
+      if (Math.abs(me.x - icx) > it.size * 0.46 + MHIT) continue;
+      if (Math.abs((me.y - MW * 0.32) - icy) > it.size * 0.46 + MW * 0.30) continue;
+      touch(it, prevFoot);
+      if (over) return;
+    }
+
+    /* ---- カメラ ---- */
+    var want = me.y - H * 0.56;
+    if (want < cam) {
+      cam = want;
+      grow();
+      cull();
+    }
+
+    /* ---- 高さと点 ---- */
+    var m = Math.max(0, Math.round((startY - me.y) / PX_PER_M));
+    if (m > metres) {
+      metres = m;
+      highEl.textContent = m;
+      setScore(score + PT_PER_M * 1);
+      if (m === 100 || m === 250 || m === 500 || m === 1000 || m === 2000) {
+        cue(m + 'm', 'まだ上がある', 900);
+        Sfx.up();
+      }
+    }
+
+    /* ---- 落ちた ---- */
+    if (me.y > cam + H + MW) { die(); }
+  }
+
+  function setScore(v) {
+    score = v;
+    scoreEl.textContent = score;
+  }
+
+  function land(p) {
+    var boost = 1;
+    if (p.kind === 'spring') boost = SPRING;
+    if (p.kind === 'crumbly') {
+      /* 割れる。踏んだ勢いはもらえるが、足場は落ちていく */
+      p.dead = true;
+      p.el.classList.add('gone');
+      var el = p.el;
+      setTimeout(function () { rm(el); }, 520);
+      plates.splice(plates.indexOf(p), 1);
+      boost = 0.92;
+    } else {
+      p.el.classList.remove('hit');
+      void p.el.offsetWidth;
+      p.el.classList.add('hit');
+    }
+
+    me.y = p.y;
+    me.vy = -V0 * boost;
+    squashT = 0.1;
+    puff(me.x, p.y);
+
+    if (p.kind === 'spring') {
+      shakeT = 0.22;
+      flash();
+      Sfx.note(520);
+      Sfx.up();
+      cue('ビヨーン！', '', 700);
+    } else {
+      Sfx.note(p.kind === 'crumbly' ? 180 : 300);
+    }
+  }
+
+  function touch(it, prevFoot) {
+    var cx = it.x + it.size / 2, cy = it.y + it.size / 2;
+
+    if (it.kind === 'carrot') {
+      take(it);
+      carrots++;
+      carEl.textContent = carrots;
+      setScore(score + PT_CARROT);
+      pop('+' + PT_CARROT, cx, cy);
+      if (me.vy > -V0 * CARROT_UP) me.vy = -V0 * CARROT_UP;
+      Sfx.note(700);
+      return;
+    }
+
+    if (it.kind === 'hat') {
+      take(it);
+      flyT = FLY_SEC;
+      hatEl.classList.add('on');
+      meEl.classList.add('fly');
+      flash();
+      pop('FLY!', cx, cy);
+      Sfx.up();
+      cue('プロペラ帽', 'しばらく飛ぶ', 900);
+      return;
+    }
+
+    /* 雲とクロフワ。上から踏めばやっつけられる */
+    var stomped = me.vy > 0 && prevFoot <= cy + it.size * 0.1;
+    if (stomped || flyT > 0) {
+      take(it);
+      setScore(score + PT_STOMP);
+      pop('+' + PT_STOMP, cx, cy);
+      if (flyT <= 0) { me.vy = -V0 * STOMP; squashT = 0.1; }
+      shakeT = 0.16;
+      stopT = 0.07;                /* ヒットストップ */
+      flash();
+      Sfx.hit();
+      return;
+    }
+    die(it);
+  }
+
+  function take(it) {
+    it.dead = true;
+    it.el.classList.add('got');
+    var el = it.el;
+    setTimeout(function () { rm(el); }, 340);
+    items.splice(items.indexOf(it), 1);
+  }
+
+  /* ---------- おしまい ---------- */
+
+  function die(by) {
+    if (over) return;
+    over = true;
+    playing = false;
+    Sfx.bgmStop();
+    Sfx.over();
+    shakeT = 0.3;
+    stage.classList.add('ashake');
+    setTimeout(function () { stage.classList.remove('ashake'); }, 320);
+
+    cue(by ? 'ぶつかった' : '落ちた', metres + 'm　／　' + score + '点', 1400);
+    hatEl.classList.remove('on');
+    meEl.classList.remove('fly');
+
+    setTimeout(function () {
+      cancelAnimationFrame(raf);
+      AfroScore.finish(score);
+    }, 1050);
+  }
+
+  /* ---------- 描く ---------- */
+
+  function draw(dt) {
+    var sx = 0, sy = 0;
+    if (shakeT > 0) {
+      shakeT -= dt;
+      var k = Math.max(0, shakeT) * 34;
+      sx = (Math.random() - 0.5) * k;
+      sy = (Math.random() - 0.5) * k;
+    }
+
+    /* 下地。上下はカメラの 0.3 倍、横は自分の位置と逆に振る。
+       はしで止まるようになったので的が飛ばない。追いかけを速めにして、
+       動かしたらすぐ地面が返すようにしてある */
+    var wantX2 = -((me.x / W) - 0.5) * 2 * (W * SKY_X);
+    skyX += (wantX2 - skyX) * Math.min(1, dt * 8);
+    skyEl.style.transform = 'translate3d(' + Math.round(skyX) + 'px,' +
+                            Math.round(-cam * SKY_H - H * 1.6) + 'px,0)';
+    starEl.style.backgroundPosition =
+      Math.round(skyX * (STAR_X / SKY_X)) + 'px ' + Math.round(-cam * STAR_H) + 'px, ' +
+      Math.round(40 + skyX * (STAR_X / SKY_X) * 0.6) + 'px ' +
+      Math.round(-cam * STAR_H * 0.6) + 'px';
+
+    /* アフワ */
+    var pose = POSE.rise;
+    if (squashT > 0) { squashT -= dt; pose = POSE.squash; }
+    else if (flyT > 0) pose = POSE.launch;
+    else if (me.vy > 140) pose = POSE.fall;
+    else if (me.vy < -V0 * 0.55) pose = POSE.launch;
+    if (meEl.getAttribute('src') !== pose) meEl.setAttribute('src', pose);
+
+    var mx = Math.round(me.x - MW / 2 + sx);
+    var my = Math.round(me.y - MFOOT - cam + sy);
+    meEl.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+    if (flyT > 0) {
+      var ht = 'translate3d(' + (mx + MW / 2 - 17) + 'px,' + (my - 14) + 'px,0)';
+      hatEl.style.setProperty('--t', ht);
+      hatEl.style.transform = ht;
+    }
+
+    /* 足場 */
+    for (var i = 0; i < plates.length; i++) {
+      var p = plates[i];
+      var tx = Math.round(p.x + sx), ty = Math.round(p.y - PTOP - cam + sy);
+      p.el.style.setProperty('--tx', tx + 'px');
+      p.el.style.setProperty('--ty', ty + 'px');
+      p.el.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
+    }
+
+    /* 小物。ふわふわ上下させる＝止まって見えない */
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      it.bob += dt * 2.4;
+      var ix = Math.round(it.x + sx);
+      var iy = Math.round(it.y - cam + Math.sin(it.bob) * 4 + sy);
+      it.el.style.setProperty('--tx', ix + 'px');
+      it.el.style.setProperty('--ty', iy + 'px');
+      it.el.style.transform = 'translate3d(' + ix + 'px,' + iy + 'px,0)';
+    }
+
+    /* 土ぼこり */
+    for (var k2 = bits.length - 1; k2 >= 0; k2--) {
+      var b = bits[k2];
+      b.t += dt;
+      if (b.t >= b.life) { rm(b.el); bits.splice(k2, 1); continue; }
+      b.vy += 420 * dt;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      var f = 1 - b.t / b.life;
+      b.el.style.opacity = f;
+      b.el.style.transform = 'translate3d(' + Math.round(b.x - 5 + sx) + 'px,' +
+                             Math.round(b.y - 5 - cam + sy) + 'px,0) scale(' + (b.s * f) + ')';
+    }
+
+    /* 自己ベストの線 */
+    if (best > 0) {
+      /* 点は「のぼったメートル」とだいたい同じなので、線もそこに引く */
+      var by = startY - best / PT_PER_M * PX_PER_M;
+      var yy = by - cam;
+      if (yy > -20 && yy < H + 20) {
+        markEl.style.display = 'block';
+        markEl.style.transform = 'translate3d(0,' + Math.round(yy + sy) + 'px,0)';
+      } else {
+        markEl.style.display = 'none';
+      }
+    }
+  }
+
+  /* ---------- そうさ ---------- */
+
+  function at(ev) {
+    var r = stage.getBoundingClientRect();
+    return clamp(ev.clientX - r.left, 0, W);
+  }
+  stage.addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    wantX = at(ev);
+  });
+  stage.addEventListener('pointermove', function (ev) {
+    if (wantX === null) return;
+    wantX = at(ev);
+  });
+  function release() { wantX = null; }
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+  stage.addEventListener('pointerleave', release);
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') { keyL = true; ev.preventDefault(); }
+    if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') { keyR = true; ev.preventDefault(); }
+  });
+  document.addEventListener('keyup', function (ev) {
+    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') keyL = false;
+    if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') keyR = false;
+  });
+
+  window.addEventListener('resize', function () { if (playing) fit(); });
+
+  document.getElementById('startBtn').addEventListener('click', function () {
+    Sfx.unlock();
+    go();
+  });
+  document.getElementById('howBtn').addEventListener('click', function () {
+    document.getElementById('howPop').hidden = false;
+  });
+  document.getElementById('howClose').addEventListener('click', function () {
+    document.getElementById('howPop').hidden = true;
+  });
+
+})();
+</script>
+</body>
+</html>
