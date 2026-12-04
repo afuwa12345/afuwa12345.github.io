@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロめいろ｜AFRO Horse</title>
+<meta name="description" content="迷路のニンジンを食べつくす無料ゲーム。鬼のアフロ馬4頭から逃げて、大きいニンジンを食べたら逆に追いかえせる。パックマンと同じ遊びかた。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/meiro.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/meiro.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロめいろ｜AFRO Horse">
+<meta property="og:description" content="迷路のニンジンを食べつくす無料ゲーム。鬼のアフロ馬4頭から逃げきれ。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/meiro.webp); --veil: .5; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- 上から見た牧場 ---------- */
+
+  /* 絵は .astage ではなく中の層に貼る。
+     .astage の黒 0.3 をかぶせたままだと、芝がにごった灰緑になる */
+  #stage {
+    --sveil: 0;
+    background-color: #2f6b36;
+    overflow: hidden; touch-action: none;
+    container-type: size;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 芝。ゆっくり寄り引きさせる。止めると「絵の上で駒だけ動く」になる */
+  .m-turf {
+    position: absolute; inset: -6%;
+    background: url(../images/bg/meiro.webp) center / cover no-repeat;
+    animation: mTurf 26s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+  @keyframes mTurf {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to   { transform: scale(1.06) translate3d(-1.4%, 1%, 0); }
+  }
+
+  /* 夕方の光が、ななめにゆっくり流れる */
+  #stage::after {
+    content: ''; position: absolute; inset: -40%; z-index: 1; pointer-events: none;
+    background: linear-gradient(118deg, transparent 40%,
+                rgba(255, 238, 190, .20) 49%, rgba(255, 238, 190, .03) 56%, transparent 64%);
+    animation: mSweep 11s linear infinite;
+  }
+  @keyframes mSweep { from { transform: translate3d(-34%, -24%, 0); }
+                      to   { transform: translate3d(34%, 24%, 0); } }
+
+  /* ---------- 迷路 ---------- */
+
+  .m-wrap { position: relative; z-index: 3; }
+  .m-wrap canvas { display: block; position: relative; z-index: 2; }
+
+  /* つかまった・食べた の画面ゆれ */
+  .m-wrap.sh  { animation: mSh .3s; }
+  .m-wrap.sh2 { animation: mSh2 .42s; }
+  @keyframes mSh {
+    0%,100% { transform: translate(0,0); } 30% { transform: translate(-4px, 2px); }
+    65% { transform: translate(3px, -2px); }
+  }
+  @keyframes mSh2 {
+    0%,100% { transform: translate(0,0); }
+    15% { transform: translate(-8px, 4px); } 38% { transform: translate(7px, -4px); }
+    62% { transform: translate(-5px, 2px); } 84% { transform: translate(3px, -1px); }
+  }
+
+  .m-flash {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%),
+                var(--fc, #fff) 0%, transparent 46%);
+  }
+  .m-flash.on { animation: mFlash .32s ease-out; }
+  @keyframes mFlash { from { opacity: .85; } to { opacity: 0; } }
+
+  .m-sp {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    z-index: 6; pointer-events: none;
+    animation: mSp .58s ease-out forwards;
+  }
+  @keyframes mSp { to { transform: translate3d(var(--dx), var(--dy), 0) scale(.2); opacity: 0; } }
+
+  .m-fl {
+    position: absolute; z-index: 8; pointer-events: none; white-space: nowrap;
+    font: 800 clamp(15px, 5cqw, 26px)/1 'Bebas Neue', 'Noto Sans JP', sans-serif;
+    color: var(--cyan); text-shadow: 0 0 10px rgba(0,240,255,.9), 0 2px 3px rgba(0,0,0,.8);
+    animation: mFl .78s ease-out forwards;
+  }
+  @keyframes mFl {
+    0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+    22% { transform: translate(-50%, -82%) scale(1.16); opacity: 1; }
+    100% { transform: translate(-50%, -175%) scale(1); opacity: 0; }
+  }
+
+  /* ---------- 掛け声 ---------- */
+  /* 共通CSS（afro-arcade.css）の .acue には消す決まりが入っていない。
+     ここを書かないと、いちど出た字が迷路の上に残りつづける */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 9; }
+  .acue.on { opacity: 1; }
+  .acue .acue-big, .acue .acue-sub {
+    background: rgba(6, 20, 8, .74); border-radius: 9px; padding: 2px 13px;
+  }
+  .acue.low { justify-content: flex-end; padding: 0 8px 8px; gap: 4px; }
+  .acue.low .acue-big { font-size: 20px; }
+  .acue.low .acue-sub { font-size: 12.5px; }
+
+  /* ---------- 残り ---------- */
+  .m-life { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .m-life img { width: 19px; height: 19px; display: block; }
+  .m-life i {
+    width: 13px; height: 13px; border-radius: 50%; display: block;
+    background: var(--gold); box-shadow: 0 0 7px var(--gold);
+  }
+  .ahud-val.lv { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); }
+
+  /* ---------- 十字ボタン ---------- */
+  .m-pad {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 5px; width: min(182px, 54vw); margin: 7px auto 0;
+  }
+  .m-pad button {
+    aspect-ratio: 1/1; border: 0; border-radius: 11px;
+    background: rgba(255, 255, 255, .11);
+    border: 2px solid rgba(255, 255, 255, .2);
+    color: #fff; font-size: 17px; line-height: 1;
+    cursor: pointer; transition: background .1s, transform .1s;
+  }
+  .m-pad button:active, .m-pad button.lit {
+    background: var(--gold); color: #1a0e06; transform: scale(.9);
+  }
+  .m-pad .sp { visibility: hidden; }
+
+  @media (max-height: 620px) {
+    .m-pad { width: min(150px, 46vw); }
+    .astage-note { padding: 5px 0 7px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body class="nav-game">
+
+<div class="abg"></div>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">ACTION</div>
+  <h1 class="at-logo" data-name="アフロめいろ"><img src="../images/icon/meiro.webp" alt="アフロめいろ"></h1>
+  <p class="at-sub">迷路のニンジンを食べつくせ。鬼が4頭、追ってくる</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li>迷路をなぞった向きにアフワが走る。十字ボタンでもいい</li>
+    <li>パソコンは矢印か WASD</li>
+    <li>迷路のニンジンをぜんぶ食べると、つぎの面へ</li>
+    <li>鬼のアフロ馬4頭にさわられたら1機へる。3機で終わり</li>
+    <li>四すみの<b>大きいニンジン</b>を食べたあいだだけ、鬼が青くなって逃げる。
+        そのあいだに追いつけば食べられる（200→400→800→1600点）</li>
+    <li>左右のはしはつながっている。追われたら逃げこむ</li>
+    <li>鬼は4頭それぞれ追いかたがちがう。1頭はまっすぐ、1頭は先回りしてくる</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">STAGE</span><span class="ahud-val lv" id="hStage">1</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">LIFE</span><span class="ahud-val"><span class="m-life" id="hLife"></span></span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="m-turf"></div>
+      <div class="m-wrap" id="wrap">
+        <canvas id="cv"></canvas>
+        <div class="m-flash" id="flash"></div>
+        <div class="acue" id="cue"></div>
+      </div>
+    </div>
+    <div class="m-pad" id="pad">
+      <span class="sp"></span><button type="button" data-d="3">▲</button><span class="sp"></span>
+      <button type="button" data-d="2">◀</button><span class="sp"></span><button type="button" data-d="0">▶</button>
+      <span class="sp"></span><button type="button" data-d="1">▼</button><span class="sp"></span>
+    </div>
+    <p class="astage-note">迷路をなぞる／十字ボタン／矢印キー</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/meiro-core.js"></script>
+<script>
+(function () {
+
+  var M = MeiroCore;                 /* 迷路のきまり。measure.js と同じものを読む */
+  var MAZE = M.MAZE, W = M.W, H = M.H;
+  var DX = M.DX, DY = M.DY;          /* 0=右 1=下 2=左 3=上 */
+
+  var stage = document.getElementById('stage');
+  var wrap  = document.getElementById('wrap');
+  var cv = document.getElementById('cv'), cx = cv.getContext('2d');
+  var flashEl = document.getElementById('flash');
+  var cueEl = document.getElementById('cue');
+  var padEl = document.getElementById('pad');
+  var scoreEl = document.getElementById('hScore');
+  var stageEl = document.getElementById('hStage');
+  var lifeEl = document.getElementById('hLife');
+
+  var cell = 22, dpr = 1, wallCv = null;
+  var G = null;                      /* いまの局面（MeiroCore が持つ） */
+  var playing = false, over = false, hold = 0, lastT = 0;
+  var anim = 0;                      /* 口の開け閉め用 */
+
+  /* ---------- 絵 ---------- */
+  /* 絵がまだ来ていないときは、塗りで出す。絵待ちでゲームを止めない */
+  var IMG = {}, TINT = {};
+  function load(key, src) {
+    var im = new Image();
+    im.src = src;
+    im.onerror = function () { im._bad = true; };
+    IMG[key] = im;
+    return im;
+  }
+  var AF = ['r1', 'r2', 'u1', 'u2', 'd1', 'd2'];
+  var ONI = ['kuro', 'buruma', 'yancha', 'ginma'];
+  (function () {
+    for (var i = 0; i < AF.length; i++) load('af_' + AF[i], '../images/meiro/afuwa_' + AF[i] + '.webp');
+    for (var j = 0; j < ONI.length; j++) load('oni_' + ONI[j], '../images/meiro/oni_' + ONI[j] + '.webp');
+    load('carrot', '../images/gyoretsu/i_carrot.webp');
+  })();
+  function ready(k) {
+    var im = IMG[k];
+    return im && !im._bad && im.complete && im.naturalWidth > 0;
+  }
+
+  /* 逃げている鬼は青くする。
+     canvas の上で色を変えられないので、読めたときに1回だけ青い絵を作っておく */
+  function tinted(k, col) {
+    var id = k + col;
+    if (TINT[id]) return TINT[id];
+    if (!ready(k)) return null;
+    var im = IMG[k];
+    var c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    var t = c.getContext('2d');
+    t.drawImage(im, 0, 0);
+    t.globalCompositeOperation = 'source-atop';
+    t.fillStyle = col;
+    t.fillRect(0, 0, c.width, c.height);
+    TINT[id] = c;
+    return c;
+  }
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'meiro',
+    title: 'アフロめいろ',
+    hash: 'アフロめいろ',
+    unit: '点',
+    lower: false,
+    /* 境目は実測（node _art/meiro/measure.js 40）から。中央値は
+       てきとう 1760 / ふつう 17310 / 逃げ道を読む人 24170、
+       読む人の上位1割が 37480。1局は40〜109秒 */
+    grades: [
+      { v: 40000, name: 'めいろの主' },
+      { v: 24000, name: 'G1級' },
+      { v: 14000, name: 'オープン級' },
+      { v: 7000,  name: '3勝クラス' },
+      { v: 2000,  name: '1勝クラス' },
+      { v: 0,     name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms, col, low) {
+    cueEl.innerHTML = '<div class="acue-big"' + (col ? ' style="color:' + col + '"' : '') + '>' +
+                      big + '</div>' + (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.toggle('low', low !== false);
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 900);
+  }
+
+  function shake(big) {
+    wrap.classList.remove('sh', 'sh2');
+    void wrap.offsetWidth;
+    wrap.classList.add(big ? 'sh2' : 'sh');
+  }
+
+  function flash(x, y, col) {
+    flashEl.style.setProperty('--fx', (x * 100).toFixed(1) + '%');
+    flashEl.style.setProperty('--fy', (y * 100).toFixed(1) + '%');
+    flashEl.style.setProperty('--fc', col || '#fff');
+    flashEl.classList.remove('on');
+    void flashEl.offsetWidth;
+    flashEl.classList.add('on');
+  }
+
+  function rm(e) { return function () { if (e.parentNode) e.parentNode.removeChild(e); }; }
+
+  function spark(px, py, col, n) {
+    for (var i = 0; i < (n || 9); i++) {
+      var e = document.createElement('i');
+      e.className = 'm-sp';
+      var a = Math.random() * Math.PI * 2, d = 16 + Math.random() * 34;
+      e.style.cssText = 'left:' + px + 'px;top:' + py + 'px;background:' + col +
+        ';--dx:' + (Math.cos(a) * d).toFixed(0) + 'px;--dy:' + (Math.sin(a) * d).toFixed(0) + 'px';
+      wrap.appendChild(e);
+      setTimeout(rm(e), 600);
+    }
+  }
+
+  function float(px, py, txt) {
+    var e = document.createElement('div');
+    e.className = 'm-fl';
+    e.textContent = txt;
+    e.style.cssText = 'left:' + px + 'px;top:' + py + 'px';
+    wrap.appendChild(e);
+    setTimeout(rm(e), 800);
+  }
+
+  function lives(n) {
+    var h = '';
+    for (var i = 0; i < n; i++) {
+      h += ready('af_r1')
+        ? '<img src="../images/meiro/afuwa_r1.webp" alt="">'
+        : '<i></i>';
+    }
+    lifeEl.innerHTML = h || '<i style="background:#3a2f33;box-shadow:none"></i>';
+  }
+
+  /* ---------- 大きさを合わせる ---------- */
+  function fit() {
+    var aw = stage.clientWidth, ah = stage.clientHeight;
+    if (!aw || !ah) return;
+    cell = Math.max(8, Math.floor(Math.min((aw - 8) / W, (ah - 8) / H)));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.width = (cell * W) + 'px';
+    cv.style.height = (cell * H) + 'px';
+    cv.width = Math.round(cell * W * dpr);
+    cv.height = Math.round(cell * H * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildWalls();
+    draw();
+  }
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', function () { setTimeout(fit, 220); });
+
+  /* かべ。マスを1つずつ四角で塗ると、積み木をならべたように見える。
+     となりのかべへ太い丸い線を引くと、つながった1本のかべになる */
+  /* 角の丸い四角。1マスだけの柱に使う */
+  function blob(t, px, py, w) {
+    var h = w / 2, r = w * 0.3;
+    t.beginPath();
+    t.moveTo(px - h + r, py - h);
+    t.lineTo(px + h - r, py - h); t.quadraticCurveTo(px + h, py - h, px + h, py - h + r);
+    t.lineTo(px + h, py + h - r); t.quadraticCurveTo(px + h, py + h, px + h - r, py + h);
+    t.lineTo(px - h + r, py + h); t.quadraticCurveTo(px - h, py + h, px - h, py + h - r);
+    t.lineTo(px - h, py - h + r); t.quadraticCurveTo(px - h, py - h, px - h + r, py - h);
+    t.closePath();
+    t.fill();
+  }
+
+  function buildWalls() {
+    var c = document.createElement('canvas');
+    c.width = cv.width; c.height = cv.height;
+    var t = c.getContext('2d');
+    t.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var s = cell;
+
+    function pass(w, col, shadow) {
+      t.strokeStyle = col; t.fillStyle = col;
+      t.lineWidth = w; t.lineCap = 'round'; t.lineJoin = 'round';
+      t.shadowBlur = shadow || 0; t.shadowColor = col;
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          if (MAZE[y][x] !== '#') continue;
+          var cxp = (x + .5) * s, cyp = (y + .5) * s, drew = false;
+          var dirs = [[1, 0], [0, 1]];
+          for (var i = 0; i < 2; i++) {
+            var nx = x + dirs[i][0], ny = y + dirs[i][1];
+            if (nx < W && ny < H && MAZE[ny][nx] === '#') {
+              t.beginPath();
+              t.moveTo(cxp, cyp);
+              t.lineTo((nx + .5) * s, (ny + .5) * s);
+              t.stroke();
+              drew = true;
+            }
+          }
+          /* まわりにかべが無い1マスだけの柱。
+             丸く置いたら床のニンジンと見わけがつかず、
+             たてよこの線にしたら「＋」の記号に見えた。
+             線とおなじ太さの、角の丸い四角で置く */
+          if (!drew) blob(t, cxp, cyp, w);
+        }
+      }
+      t.shadowBlur = 0;
+    }
+
+    pass(s * 0.78, '#13266e');            /* 外がわの濃い紺 */
+    pass(s * 0.52, '#2f5cf0', s * 0.3);   /* 中の明るい青（ほのかに光る） */
+    pass(s * 0.18, '#9ec4ff');            /* 芯の白っぽい線 */
+
+    wallCv = c;
+  }
+
+  /* ---------- 描く ---------- */
+
+  function entXY(e) {
+    /* はしのトンネルでは、tx が盤の外に出る。そのまま混ぜると画面の外へ
+       すーっと消えて、反対から出てくる。見失わないので、ここは本家どおり */
+    return { x: (e.fx + (e.tx - e.fx) * e.p + .5) * cell,
+             y: (e.fy + (e.ty - e.fy) * e.p + .5) * cell };
+  }
+
+  function drawCarrot(px, py, size, bob) {
+    if (ready('carrot')) {
+      cx.drawImage(IMG['carrot'], px - size / 2, py - size / 2 + bob, size, size);
+      return;
+    }
+    cx.fillStyle = '#ff8a1e';
+    cx.beginPath(); cx.arc(px, py + bob, size * 0.34, 0, 6.3); cx.fill();
+  }
+
+  function drawAfuwa(e) {
+    var p = entXY(e), s = cell * 1.42;
+    var mouth = (G.pacStop ? 0 : (anim % 2));
+    var key = e.dir === 3 ? 'af_u' : (e.dir === 1 ? 'af_d' : 'af_r');
+    key += (mouth ? '2' : '1');
+    var flip = (e.dir === 2);
+    cx.save();
+    cx.translate(p.x, p.y);
+    if (flip) cx.scale(-1, 1);
+    if (ready(key)) cx.drawImage(IMG[key], -s / 2, -s / 2, s, s);
+    else {
+      cx.fillStyle = '#efe2c4';
+      cx.beginPath(); cx.arc(0, 0, cell * 0.42, 0, 6.3); cx.fill();
+      cx.fillStyle = '#4a3222';
+      cx.beginPath(); cx.arc(0, -cell * 0.12, cell * 0.38, 0, 6.3); cx.fill();
+    }
+    cx.restore();
+  }
+
+  function drawOni(o) {
+    var p = entXY(o), s = cell * 1.42;
+    if (o.state === 'eye') {
+      /* 目だけになって、家へ帰る */
+      cx.fillStyle = '#fff';
+      cx.beginPath(); cx.arc(p.x - cell * .17, p.y, cell * .17, 0, 6.3); cx.fill();
+      cx.beginPath(); cx.arc(p.x + cell * .17, p.y, cell * .17, 0, 6.3); cx.fill();
+      cx.fillStyle = '#1b2a6b';
+      cx.beginPath(); cx.arc(p.x - cell * .17 + DX[o.dir] * cell * .06,
+                             p.y + DY[o.dir] * cell * .06, cell * .08, 0, 6.3); cx.fill();
+      cx.beginPath(); cx.arc(p.x + cell * .17 + DX[o.dir] * cell * .06,
+                             p.y + DY[o.dir] * cell * .06, cell * .08, 0, 6.3); cx.fill();
+      return;
+    }
+    var key = 'oni_' + ONI[o.i];
+    var fright = G.frightT > 0 && o.state === 'out';
+    var im = null;
+    if (fright) {
+      /* 戻る直前は白と青で点滅させる。いきなり戻ると理不尽になる */
+      var blink = G.frightT < 2 && (Math.floor(G.frightT * 6) % 2 === 0);
+      im = tinted(key, blink ? 'rgba(255,255,255,.88)' : 'rgba(42,86,255,.86)');
+    }
+    if (!im && ready(key)) im = IMG[key];
+    if (im) cx.drawImage(im, p.x - s / 2, p.y - s / 2, s, s);
+    else {
+      cx.fillStyle = fright ? '#2a56ff' : ['#2b3a6b', '#7fc3ec', '#e8c34a', '#d6d6d6'][o.i];
+      cx.beginPath(); cx.arc(p.x, p.y, cell * 0.42, 0, 6.3); cx.fill();
+    }
+  }
+
+  function draw() {
+    cx.clearRect(0, 0, W * cell, H * cell);
+    if (wallCv) cx.drawImage(wallCv, 0, 0, W * cell, H * cell);
+    if (!G) return;
+
+    /* ニンジン。軽く上下させて、世界が止まって見えないようにする */
+    var bob = Math.sin(performance.now() / 320) * cell * 0.06;
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) {
+        var d = G.dots[y][x];
+        if (!d) continue;
+        var px = (x + .5) * cell, py = (y + .5) * cell;
+        if (d === 2) {
+          /* 大きいニンジン。脈うつ */
+          var k = 1 + Math.sin(performance.now() / 180) * 0.16;
+          cx.save();
+          cx.shadowBlur = cell * 0.5; cx.shadowColor = '#ffd60a';
+          drawCarrot(px, py, cell * 1.02 * k, bob);
+          cx.restore();
+        } else {
+          drawCarrot(px, py, cell * 0.52, bob);
+        }
+      }
+    }
+
+    for (var i = 0; i < G.oni.length; i++) drawOni(G.oni[i]);
+    drawAfuwa(G.pac);
+  }
+
+  /* ---------- 手ごたえ ---------- */
+  function fx(ev) {
+    var s = cell;
+    if (ev.t === 'dot') {
+      if (window.Sfx) Sfx.tap();
+    } else if (ev.t === 'power') {
+      spark((ev.x + .5) * s, (ev.y + .5) * s, '#ffd60a', 14);
+      flash((ev.x + .5) / W, (ev.y + .5) / H, '#ffd60a');
+      cue('追いかえせ！', '青いうちに食べる', 1000, '#ffd60a');
+      shake(false);
+      if (window.Sfx) Sfx.up();
+    } else if (ev.t === 'eat') {
+      spark((ev.x + .5) * s, (ev.y + .5) * s, '#6ff7ff', 14);
+      float((ev.x + .5) * s, (ev.y + .5) * s, '+' + ev.pts);
+      flash((ev.x + .5) / W, (ev.y + .5) / H, '#6ff7ff');
+      shake(false);
+      hold = 110;                      /* ヒットストップ */
+      if (window.Sfx) Sfx.good();
+    } else if (ev.t === 'die') {
+      spark((ev.x + .5) * s, (ev.y + .5) * s, '#ff0844', 18);
+      flash((ev.x + .5) / W, (ev.y + .5) / H, '#ff0844');
+      shake(true);
+      hold = 900;
+      cue('つかまった！', G.life > 0 ? ('のこり ' + G.life) : 'おしまい', 1200, '#ff0844');
+      lives(G.life);
+      if (window.Sfx) Sfx.bad();
+    } else if (ev.t === 'clear') {
+      shake(true);
+      hold = 1100;
+      cue('ぜんぶ食べた！', 'つぎの迷路へ', 1200, '#35e07a');
+      if (window.Sfx) Sfx.up();
+    } else if (ev.t === 'stage') {
+      stageEl.textContent = G.stage;
+      cue('めいろ ' + G.stage, '鬼がすこし速くなる', 1000, '#ff2bd6');
+    }
+    scoreEl.textContent = G.score;
+  }
+
+  /* ---------- 時計 ---------- */
+  function tick(t) {
+    requestAnimationFrame(tick);
+    if (!playing) { lastT = t; return; }
+    var dt = Math.min(50, t - lastT);
+    lastT = t;
+    anim = Math.floor(t / 110);
+    if (hold > 0) { hold -= dt; draw(); return; }
+    var evs = M.step(G, dt / 1000);
+    for (var i = 0; i < evs.length; i++) fx(evs[i]);
+    draw();
+    if (G.over && !over) {
+      over = true; playing = false;
+      setTimeout(function () { AfroScore.finish(G.score); }, 900);
+    }
+  }
+  requestAnimationFrame(tick);
+
+  /* ---------- 押す・なぞる ---------- */
+  function want(d) { if (G && playing) G.want = d; }
+
+  padEl.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    e.preventDefault();
+    b.classList.add('lit');
+    want(Number(b.getAttribute('data-d')));
+  });
+  addEventListener('pointerup', function () {
+    var b = padEl.querySelectorAll('button');
+    for (var i = 0; i < b.length; i++) b[i].classList.remove('lit');
+  });
+
+  /* 迷路の上をなぞる。向きが決まったぶんだけ曲がる */
+  var tx = 0, ty = 0, tt = 0;
+  wrap.addEventListener('pointerdown', function (e) {
+    if (!playing) return;
+    e.preventDefault();
+    tx = e.clientX; ty = e.clientY; tt = 1;
+  });
+  wrap.addEventListener('pointermove', function (e) {
+    if (!tt) return;
+    var dx = e.clientX - tx, dy = e.clientY - ty;
+    if (Math.abs(dx) < cell * 0.6 && Math.abs(dy) < cell * 0.6) return;
+    want(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3));
+    tx = e.clientX; ty = e.clientY;
+  });
+  addEventListener('pointerup', function () { tt = 0; });
+
+  addEventListener('keydown', function (e) {
+    if (!playing) return;
+    var k = e.key, d = -1;
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') d = 0;
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') d = 1;
+    else if (k === 'ArrowLeft' || k === 'a' || k === 'A') d = 2;
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W') d = 3;
+    if (d >= 0) { want(d); e.preventDefault(); }
+  });
+
+  /* ---------- はじめる ---------- */
+  function go() {
+    G = M.start(1);
+    playing = false; over = false; hold = 0;
+    scoreEl.textContent = '0';
+    stageEl.textContent = '1';
+    lives(G.life);
+    screen('scPlay');
+    fit();
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); }
+    cue('よーい！', 'ニンジンをぜんぶ食べる', 900, '#ffd60a');
+    setTimeout(function () {
+      playing = true;
+      lastT = performance.now();
+      if (window.Sfx) Sfx.bgm('meiro');
+    }, 950);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', go);
+
+  var snd = document.getElementById('sndBtn');
+  if (snd) {
+    snd.classList.toggle('on', !window.Sfx || Sfx.enabled());
+    snd.addEventListener('click', function () {
+      if (!window.Sfx) return;
+      snd.classList.toggle('on', Sfx.toggle());
+    });
+  }
+
+  lives(3);
+  fit();
+})();
+</script>
+</body>
+</html>

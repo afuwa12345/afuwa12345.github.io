@@ -102,6 +102,15 @@
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
       hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1]
     },
+    /* めいろ。追われながら通路を歩く。
+       拍がそのまま足音になるように、裏なしで上り下りさせた */
+    meiro: {
+      bpm: 150, root: 262, scale: SCALE_MAJ, wave: 'square',
+      lead: [0, 4, 7, 4, 0, 4, 7, 4, 1, 5, 8, 5, 1, 5, 8, 7],
+      bass: [0, 0, null, 0, 4, null, 4, null, 1, 1, null, 1, 5, null, 5, null],
+      kick: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1],
+      hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]
+    },
     /* 空から降ってくる。軽くて跳ねる感じ */
     catch: {
       bpm: 116, root: 262, scale: SCALE_MAJ, wave: 'triangle',
@@ -303,7 +312,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();
