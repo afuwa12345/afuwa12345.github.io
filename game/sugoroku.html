@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロすごろく｜AFRO Horse</title>
+<meta name="description" content="アフワと3頭でゴールを目指すすごろく。サイコロを2つから選び、分かれ道でも選ぶ、運だけでは勝てないすごろく。相手の強さは10段、ふたり対戦つきの無料ゲーム。">
+<link rel="canonical" href="https://afro-horse.com/game/sugoroku.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/sugoroku.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロすごろく｜AFRO Horse">
+<meta property="og:description" content="サイコロを選び、分かれ道を選ぶ。運だけでは勝てないすごろく。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/sugoroku.webp); --veil: .58; }
+
+  /* ===== 場 =====
+     盤は画面に入りきらない高さがある。カメラが先頭を追って上下に流れ、
+     その奥で芝の下地がゆっくり逆に流れる。
+     盤だけ置くと、一枚絵の上で駒が動いているだけに見える。 */
+  #scPlay { padding-bottom: 6px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  #stage {
+    position: relative;
+    display: block; padding: 0;
+    overflow: hidden;
+    background: #2b4a1d;
+  }
+  .s-bg {
+    position: absolute; left: -6%; right: -6%; top: 0; height: 240%;
+    background: url(../images/bg/sugoroku.webp) center top / 100% auto repeat-y;
+    will-change: transform;
+  }
+  .s-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(6, 10, 4, .34), rgba(6, 10, 4, .52));
+  }
+
+  /* 盤。カメラでまるごと上下に動かす */
+  .s-cam {
+    position: absolute; left: 0; right: 0; top: 0;
+    will-change: transform;
+  }
+  .s-board { position: relative; margin: 0 auto; }
+
+  .s-cell {
+    position: absolute; width: 54px; height: 54px;
+    background-size: 100% 100%; background-repeat: no-repeat;
+  }
+  .s-cell.k-n, .s-cell.k-S, .s-cell.k-G { background-image: url(../images/sugoroku/masu_normal.webp); }
+  .s-cell.k-g { background-image: url(../images/sugoroku/masu_good.webp); }
+  .s-cell.k-b { background-image: url(../images/sugoroku/masu_bad.webp); }
+  .s-cell.k-y { background-image: url(../images/sugoroku/masu_branch.webp); }
+  .s-cell.k-S, .s-cell.k-G { display: flex; align-items: center; justify-content: center; }
+  .s-cell i {
+    font-style: normal;
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif;
+    font-size: 16px; letter-spacing: .04em; color: #4a2d10;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  .s-cell.k-G i { color: #a11818; }
+
+  /* 止まった瞬間に光る。マスの種類が分かる手ごたえ */
+  .s-cell.pop { animation: sPop .42s ease-out; }
+  @keyframes sPop {
+    0%   { transform: scale(1); filter: brightness(1); }
+    28%  { transform: scale(1.19); filter: brightness(2.1); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  /* 道すじ。マスとマスのあいだをつないで一本道に見せる */
+  .s-link {
+    position: absolute; background: rgba(255, 248, 224, .40);
+    border-radius: 3px;
+  }
+
+  /* コマ */
+  .s-koma {
+    position: absolute; width: 46px; height: 46px;
+    background-size: 100% 100%; background-repeat: no-repeat;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45));
+  }
+  .s-koma.me { z-index: 4; }
+  .s-shadow {
+    position: absolute; width: 30px; height: 9px; border-radius: 50%;
+    background: rgba(0, 0, 0, .34);
+  }
+
+  /* サイコロ。6枚を入れかえて転がす */
+  .s-dice {
+    position: absolute; left: 50%; top: 42%;
+    width: 86px; height: 86px; margin: -43px 0 0 -43px;
+    background-size: 100% 100%; background-repeat: no-repeat;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6));
+    pointer-events: none; opacity: 0; z-index: 6;
+    will-change: transform, opacity;
+  }
+  .s-dice.on { opacity: 1; }
+
+  /* 粒 */
+  .s-bit {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .s-flash {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: #fff; z-index: 5;
+  }
+
+  /* ===== 下のそうさ ===== */
+  .s-ctl { padding: 7px 10px 2px; }
+  .s-ask {
+    font-size: 12.5px; font-weight: 700; color: #f3ecf0; text-align: center;
+    margin: 0 0 7px; min-height: 18px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  }
+  .s-ask b { color: var(--gold); }
+  .s-pick { display: flex; gap: 9px; justify-content: center; }
+  .s-pb {
+    flex: 1 1 0; max-width: 168px; min-width: 0;
+    border: 1px solid rgba(255, 255, 255, .3); border-radius: 12px;
+    background: rgba(10, 8, 12, .66); color: #efe6ec;
+    padding: 9px 6px; cursor: pointer;
+    transition: transform .1s, background .15s, border-color .15s, box-shadow .15s;
+  }
+  .s-pb:active { transform: translateY(2px); }
+  .s-pb:disabled { opacity: .32; cursor: default; }
+  .s-pb .t { display: block; font-weight: 900; font-size: 14.5px; line-height: 1.25; }
+  .s-pb .d {
+    display: block; font-size: 10.5px; font-weight: 700; color: #bcb0b8;
+    margin-top: 2px; line-height: 1.3;
+  }
+  .s-pb.hot { border-color: #ffd60a; box-shadow: 0 0 14px rgba(255, 214, 10, .4); }
+  .s-pb.hot .t { color: #ffd98a; }
+  .s-pb.cool { border-color: #4fd1e8; box-shadow: 0 0 14px rgba(79, 209, 232, .34); }
+  .s-pb.cool .t { color: #a9ecf7; }
+
+  .s-turn {
+    text-align: center; font-size: 13px; font-weight: 800; color: #e9dfe6;
+    margin: 6px 0 0; min-height: 19px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  }
+  .s-turn b { color: var(--cyan); }
+
+  /* 順位の列 */
+  .s-rank { display: flex; gap: 5px; justify-content: center; margin: 7px 0 0; }
+  .s-rk {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 800; color: #d8ccd4;
+    background: rgba(10, 8, 12, .5); border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px; padding: 3px 8px 3px 4px;
+  }
+  .s-rk img { width: 18px; height: 18px; }
+  .s-rk.me { border-color: var(--gold); color: #ffe9a8; }
+  .s-rk.fin { opacity: .55; }
+
+  /* ===== タイトルの強さえらび（アフロオセロと同じ形） ===== */
+  .o-lv { margin: 13px 0 0; width: 100%; max-width: 330px; }
+  .o-lv-h {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 12.5px; font-weight: 700; color: #f3ecf0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  }
+  .o-lv-h b {
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-weight: 800;
+    font-size: 21px; line-height: 1; color: var(--gold);
+    text-shadow: 0 0 10px var(--gold);
+  }
+  .o-lv-h i { font-style: normal; color: var(--cyan); font-weight: 700; }
+  .o-lv-row { display: flex; gap: 4px; justify-content: center; margin: 8px 0 0; }
+  .o-lv-b {
+    flex: 1 1 0; min-width: 0; aspect-ratio: 1 / 1;
+    border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px;
+    background: rgba(8, 6, 10, .58); color: #e8dfe4; cursor: pointer; padding: 0;
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-weight: 800; font-size: 15px;
+    transition: transform .1s, background .15s, border-color .15s, color .15s;
+  }
+  .o-lv-b:active { transform: translateY(2px); }
+  .o-lv-b.on {
+    background: linear-gradient(180deg, #ffe88a, #f0b800);
+    border-color: #fff0a8; color: #2b1a04;
+    box-shadow: 0 0 14px rgba(255, 214, 10, .55);
+  }
+  .o-lv-note {
+    font-size: 11.5px; font-weight: 700; color: #cfc4ca; margin: 7px 0 0;
+    min-height: 17px; text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  }
+  .o-btns { display: flex; gap: 9px; justify-content: center; }
+  .o-btns .abtn.ghost { padding: 11px 20px; font-size: 14.5px; }
+
+  @media (max-height: 620px) {
+    #scTitle .at-logo img { width: 128px; }
+    #scTitle .at-logo { margin: 2px 0 6px; }
+    #scTitle .at-sub { font-size: 14px; }
+  }
+</style>
+</head>
+
+<body class="nav-game">
+
+<div class="abg"></div>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">BOARD RACE</div>
+  <h1 class="at-logo"><img src="../images/icon/sugoroku.webp" alt="アフロすごろく"></h1>
+  <p class="at-sub">サイコロを選べ。分かれ道を選べ</p>
+
+  <div class="o-lv">
+    <div class="o-lv-h">あいての強さ <b id="lvNo">5</b> <i id="lvNm"></i></div>
+    <div class="o-lv-row" id="lvRow"></div>
+    <p class="o-lv-note" id="lvNote"></p>
+  </div>
+
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">ひとりで</button>
+  <div class="o-btns">
+    <button class="abtn ghost" type="button" id="twoBtn">ふたりで</button>
+    <button class="abtn ghost" type="button" id="howBtn">説明</button>
+  </div>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+      <li>39マスのすごろく。<b>先にゴールへ着いた者が勝ち</b>。あなたはアフワ</li>
+      <li>番がきたら<b>サイコロを2つから選ぶ</b>。「ふつう」は1〜6、
+        「いちかばちか」は<b>1か6しか出ない</b>。
+        どちらも平均は同じ3.5で、<b>選ぶ理由はそのときの場所</b></li>
+      <li><b>みどりのマス</b>は2つすすむ。<b>赤のマス</b>は2つもどる</li>
+      <li><b>むらさきのマス</b>は分かれ道。「近道」は4つすすんで、つぎの番は1〜3しか出ない。
+        「回り道」は1つだけど、つぎの番は4〜6。<b>こちらも2手ぶんの平均は同じ</b></li>
+      <li><b>相手とおなじマスに止まると、相手を3つおしもどす</b>。
+        これが唯一の妨害。ねらって当てにいける</li>
+      <li>記録は<b>ゴールまでに振った回数</b>。<b>少ないほどよい</b>。
+        おしもどされると、そのぶん増える</li>
+      <li><b>あいての強さは1〜10</b>から選べる。強いほど、あなたを当てにくる</li>
+      <li>記録とランキングは<b>レベル5以上</b>のときだけつく。1〜4は練習用</li>
+      <li><b>「ふたりで」</b>は1台を交代でまわす対戦。P1がアフワ、P2がクロフワで、のこり2頭はそのままコンピューターが走る（記録はつかない）</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl" id="lMe">YOU</span><span class="ahud-val gold" id="hPos">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">ROLLS</span><span class="ahud-val" id="hRoll">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">BEST</span><span class="ahud-val" id="hBest">—</span></div>
+    </div>
+    <div class="s-rank" id="rankRow"></div>
+  </div>
+
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="s-bg" id="sbg"></div>
+      <div class="s-cam" id="cam">
+        <div class="s-board" id="board"></div>
+      </div>
+      <div class="s-dice" id="dice"></div>
+      <div class="s-flash" id="flash"></div>
+      <div class="acue" id="cue" hidden>
+        <div class="acue-big" id="cueBig"></div>
+        <div class="acue-sub" id="cueSub"></div>
+      </div>
+    </div>
+    <div class="s-ctl">
+      <p class="s-ask" id="ask"></p>
+      <div class="s-pick">
+        <button class="s-pb hot" type="button" id="pbA" disabled><span class="t"></span><span class="d"></span></button>
+        <button class="s-pb cool" type="button" id="pbB" disabled><span class="t"></span><span class="d"></span></button>
+      </div>
+      <p class="s-turn" id="turn"></p>
+    </div>
+  </div>
+</section>
+
+<div class="gresult" id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     アフロすごろく
+
+     すごろくは放っておくと「サイコロ運だけ」になる。それを避けるために、
+     **平均が同じで、ばらつきだけがちがう選択肢**を2か所に置いた。
+
+       サイコロ … ふつう(1..6、平均3.5) ／ いちかばちか(1か6、平均3.5)
+       分かれ道 … 近道(いま+4、つぎ1..3 → 2手で平均6) ／
+                  回り道(いま+1、つぎ4..6 → 2手で平均6)
+
+     どちらにも「いつでも得なほう」は無い。得かどうかは**そのときの場所**で決まる:
+       ・ちょうど6つ先に相手がいる → いちかばちか（6を引けば押しもどせる）
+       ・1つ先が赤のマス → ふつう（赤を踏まない目のほうが多い）
+       ・ゴールまで4つ → 近道でいますぐ着く
+       ・ゴールまで5つ以上で、つぎに大きいのが欲しい → 回り道
+     運のせいにできない形にしてあるので、強さの差がちゃんと出る。
+     ===================================================================== */
+
+  /* ---------- 盤 ---------- */
+  /* S=スタート n=ふつう g=すすむ b=もどる y=分かれ道 G=ゴール
+     毎回おなじ盤。覚えられる盤のほうが、選ぶ遊びが育つ */
+  var MAP = 'SnbgybnbgybnbgnbygbnbgybnbgnbygbnbgybnbgG';
+  var COLS = 5, CELL = 54, GAP = 6;
+
+  var GOOD = 3, BAD = -4;       /* みどり・赤で動く数 */
+  var BUMP = 4;                 /* おなじマスに止まられた側がもどる数 */
+  var CUT_NOW = 4, CUT_MIN = 1, CUT_MAX = 3;      /* 近道 */
+  var LONG_NOW = 1, LONG_MIN = 4, LONG_MAX = 6;   /* 回り道 */
+
+  var N = MAP.length;
+  var LAST = N - 1;
+
+  var WHO = [
+    { key: 'afuwa',    nm: 'アフワ' },
+    { key: 'kurofuwa', nm: 'クロフワ' },
+    { key: 'akafuwa',  nm: 'アカフワ' },
+    { key: 'aofuwa',   nm: 'アオフワ' }
+  ];
+
+  /* ===== あいての強さ10段 =====
+       slip … 何割を気まぐれに選ぶか
+       see  … 盤の見かた
+              0 … 進む数だけ見る（マスの色も相手も見ない）
+              1 … ＋止まるマスの色を見る
+              2 … ＋相手を押しもどせるかを見る
+              3 … ＋自分が押しもどされにくいかまで見る
+       goal … ゴールが見えているとき、きっちり届く目が多いほうを選ぶか
+
+     1段ずつ実測してある（2026-12-04、各1250局）。
+     4頭のレースなので、何も考えなくても一番乗りは25%になる。そこを基準に読むこと。
+     「てきとうに選ぶ人 ／ うまく選ぶ人」の一番乗り率:
+       Lv1 28/68   Lv2 29/72   Lv3 19/56   Lv4 14/48   Lv5 11/42
+       Lv6 10/36   Lv7  8/37   Lv8  7/38   Lv9  8/35   Lv10 8/33
+     レベル5が、ふつうに遊んで勝ったり負けたりする線＝はじめの設定。
+     レベル6から上は差が小さい（36/37/38/35/33）。ここは読みの差ではなく、
+     気まぐれが消えきったあとの運のゆらぎで、サイコロのゲームである以上これ以上は離れない。
+     そのぶん、レベルの効きは「勝てるか」より「どれだけ押しもどされるか」に出る。 */
+  var LV = [
+    { nm: 'ねぼけ',   slip: 1.00, see: 0, goal: false, tx: 'でたらめに選ぶ' },
+    { nm: 'ひよっこ', slip: 0.85, see: 0, goal: false, tx: 'ほとんど気まぐれ' },
+    { nm: 'みならい', slip: 0.65, see: 1, goal: false, tx: 'たまにマスの色を見る' },
+    { nm: 'かけだし', slip: 0.45, see: 1, goal: false, tx: '赤のマスはよけようとする' },
+    { nm: 'ふつう',   slip: 0.28, see: 2, goal: true,  tx: '色を見て、たまに当てにくる' },
+    { nm: 'なかなか', slip: 0.18, see: 2, goal: true,  tx: 'ゴール前の詰めがうまい' },
+    { nm: 'つよい',   slip: 0.10, see: 3, goal: true,  tx: '当てにくるし、当てられにくい' },
+    { nm: 'くろおび', slip: 0.05, see: 3, goal: true,  tx: 'ほとんど隙が無い' },
+    { nm: 'おに',     slip: 0.02, see: 3, goal: true,  tx: 'ねらって押しもどしてくる' },
+    { nm: 'むそう',   slip: 0.00, see: 3, goal: true,  tx: '手加減なし。勝てたら自慢していい' }
+  ];
+  var RANK_FROM = 5;
+
+  var lv = 5;
+  var mode = 1;                 /* 1=ひとりで 2=ふたりで */
+
+  /* ---------- 置き場 ---------- */
+  var stage = document.getElementById('stage');
+  var sbgEl = document.getElementById('sbg');
+  var camEl = document.getElementById('cam');
+  var boardEl = document.getElementById('board');
+  var diceEl = document.getElementById('dice');
+  var flashEl = document.getElementById('flash');
+  var cueEl = document.getElementById('cue');
+  var cueBig = document.getElementById('cueBig');
+  var cueSub = document.getElementById('cueSub');
+  var askEl = document.getElementById('ask');
+  var pbA = document.getElementById('pbA');
+  var pbB = document.getElementById('pbB');
+  var turnEl = document.getElementById('turn');
+  var rankRow = document.getElementById('rankRow');
+  var hPos = document.getElementById('hPos');
+  var hRoll = document.getElementById('hRoll');
+  var hBest = document.getElementById('hBest');
+  var lMe = document.getElementById('lMe');
+
+  var cells = [], pos = [], sdw = [], P = [];
+  var cur = 0, rolls = 0, finished = [];
+  var playing = false;
+  var camY = 0;
+  var BW = COLS * CELL + (COLS - 1) * GAP;
+  var ROWS = Math.ceil(N / COLS);
+  var BH = ROWS * CELL + (ROWS - 1) * GAP;
+
+  /* 相手の番は速くまわす。
+     人と同じ間で3頭ぶん待たせたら、自分の番と番のあいだが12秒になって、
+     1局5分かかった。見ていて分かる速さは残したまま、半分の間にする */
+  var SP = 1;
+  function ms(v) { return Math.round(v * SP); }
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function die(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* ---------- マスの場所 ---------- */
+  /* いちばん下の段がスタート。へびのように折り返して上へ向かう */
+  function xy(i) {
+    var row = Math.floor(i / COLS);
+    var col = i % COLS;
+    if (row % 2 === 1) { col = COLS - 1 - col; }
+    return { x: col * (CELL + GAP), y: (ROWS - 1 - row) * (CELL + GAP) };
+  }
+
+  function buildBoard() {
+    boardEl.style.width = BW + 'px';
+    boardEl.style.height = BH + 'px';
+    boardEl.innerHTML = '';
+    cells = [];
+
+    for (var i = 0; i < N - 1; i++) {
+      var a = xy(i), b = xy(i + 1);
+      var l = document.createElement('div');
+      l.className = 's-link';
+      var ax = a.x + CELL / 2, ay = a.y + CELL / 2;
+      var bx = b.x + CELL / 2, by = b.y + CELL / 2;
+      l.style.left = (Math.min(ax, bx) - 3) + 'px';
+      l.style.top = (Math.min(ay, by) - 3) + 'px';
+      l.style.width = (Math.abs(bx - ax) + 6) + 'px';
+      l.style.height = (Math.abs(by - ay) + 6) + 'px';
+      boardEl.appendChild(l);
+    }
+
+    for (var j = 0; j < N; j++) {
+      var p = xy(j);
+      var c = document.createElement('div');
+      c.className = 's-cell k-' + MAP[j];
+      c.style.left = p.x + 'px';
+      c.style.top = p.y + 'px';
+      if (MAP[j] === 'S') { c.innerHTML = '<i>START</i>'; }
+      if (MAP[j] === 'G') { c.innerHTML = '<i>GOAL</i>'; }
+      boardEl.appendChild(c);
+      cells.push(c);
+    }
+
+    sdw = []; pos = [];
+    for (var k = 0; k < WHO.length; k++) {
+      var s = document.createElement('div');
+      s.className = 's-shadow';
+      boardEl.appendChild(s);
+      sdw.push(s);
+    }
+    for (var m = 0; m < WHO.length; m++) {
+      var e = document.createElement('div');
+      e.className = 's-koma' + (m === 0 ? ' me' : '');
+      e.style.backgroundImage = 'url(../images/sugoroku/koma_' + WHO[m].key + '.webp)';
+      boardEl.appendChild(e);
+      pos.push(e);
+    }
+  }
+
+  /* おなじマスに何頭かいるとき、重ならないようにずらして、小さくする。
+     4頭がスタートに並ぶところで、ただ横へずらすだけだと
+     46pxのコマが54pxのマスに4つ入らず、ほとんど隠れてしまった */
+  function slot(i, who) {
+    var same = [];
+    for (var k = 0; k < P.length; k++) { if (P[k].at === i) { same.push(k); } }
+    var idx = same.indexOf(who);
+    if (idx < 0) { idx = 0; }
+    var n = Math.max(1, same.length);
+    var p = xy(i);
+    var sx = 0, sy = 0, sc = 1;
+    if (n === 2) { sx = (idx - 0.5) * 20; sc = .84; }
+    else if (n >= 3) {
+      /* 2x2 にならべる。3頭のときは上の段を1つにする */
+      var cols = 2;
+      var col = idx % cols, row = Math.floor(idx / cols);
+      sx = (col - 0.5) * 19;
+      sy = (row - 0.5) * 17;
+      sc = .66;
+    }
+    return { x: p.x + CELL / 2 + sx, y: p.y + CELL - 6 + sy, sc: sc };
+  }
+
+  function place(k, lift) {
+    var s = slot(P[k].at, k);
+    lift = lift || 0;
+    pos[k].style.left = (s.x - 23) + 'px';
+    pos[k].style.top = (s.y - 46 - lift) + 'px';
+    pos[k].style.transform = s.sc === 1 ? '' : 'scale(' + s.sc + ')';
+    sdw[k].style.left = (s.x - 15 * s.sc) + 'px';
+    sdw[k].style.top = (s.y - 5) + 'px';
+    sdw[k].style.transform = 'scale(' + (s.sc * (1 - clamp(lift / 70, 0, .45))) + ')';
+  }
+  function placeAll() { for (var k = 0; k < P.length; k++) { place(k, 0); } }
+
+  /* ---------- カメラ ---------- */
+  /* 先頭と自分の、上にいるほうを画面の中ほどに置く。
+     奥の芝はその 0.35 倍だけ逆に流す（盤だけ動くと世界が止まって見える） */
+  function camTo(immediate) {
+    var top = P[0].at;
+    for (var k = 0; k < P.length; k++) { top = Math.max(top, P[k].at); }
+    var y = xy(clamp(top + 1, 0, LAST)).y;
+    var want = clamp(y - stage.clientHeight * 0.46, -20, Math.max(0, BH - stage.clientHeight + 24));
+    if (immediate) { camY = want; } else { camY += (want - camY) * 0.22; }
+    camEl.style.transform = 'translate3d(0,' + (-Math.round(camY)) + 'px,0)';
+    sbgEl.style.transform = 'translate3d(0,' + Math.round(-camY * 0.35) + 'px,0)';
+  }
+  function camEase() {
+    var n = 0;
+    var id = setInterval(function () { camTo(false); if (++n > 34) { clearInterval(id); } }, 16);
+  }
+
+  /* ---------- 手ごたえ ---------- */
+  function shake(px) {
+    var t = 0;
+    var id = setInterval(function () {
+      t += 16;
+      var a = px * Math.max(0, 1 - t / 260);
+      stage.style.transform = 'translate(' + rnd(-a, a).toFixed(1) + 'px,' + rnd(-a, a).toFixed(1) + 'px)';
+      if (t > 260) { clearInterval(id); stage.style.transform = ''; }
+    }, 16);
+  }
+
+  function flash(a) {
+    flashEl.style.transition = 'none';
+    flashEl.style.opacity = String(a);
+    setTimeout(function () {
+      flashEl.style.transition = 'opacity .22s ease-out';
+      flashEl.style.opacity = '0';
+    }, 20);
+  }
+
+  function bits(i, color, n) {
+    var p = xy(i);
+    var bx = p.x + CELL / 2, by = p.y + CELL / 2;
+    for (var k = 0; k < n; k++) {
+      (function () {
+        var b = document.createElement('div');
+        b.className = 's-bit';
+        b.style.background = color;
+        b.style.left = bx + 'px';
+        b.style.top = by + 'px';
+        boardEl.appendChild(b);
+        var ang = rnd(0, Math.PI * 2), sp = rnd(26, 64);
+        var vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp - 34;
+        var t = 0;
+        var id = setInterval(function () {
+          t += 16;
+          vy += 3.4;
+          b.style.transform = 'translate(' + (vx * t / 190) + 'px,' + (vy * t / 190) + 'px)';
+          b.style.opacity = String(Math.max(0, 1 - t / 520));
+          if (t > 520) { clearInterval(id); if (b.parentNode) { b.parentNode.removeChild(b); } }
+        }, 16);
+      })();
+    }
+  }
+
+  function showCue(big, sub, ms) {
+    cueBig.textContent = big;
+    cueSub.textContent = sub || '';
+    cueEl.hidden = false;
+    setTimeout(function () { cueEl.hidden = true; }, ms || 900);
+  }
+
+  /* ---------- サイコロを転がす ---------- */
+  /* 6面ぜんぶ絵があるので、ほんとうに絵を入れかえて転がす。
+     1枚を回すだけだと目が変わらないので、転がって見えない */
+  function rollDice(faces) {
+    return new Promise(function (done) {
+      var out = faces[Math.floor(Math.random() * faces.length)];
+      diceEl.classList.add('on');
+      var t = 0, step = ms(55), span = ms(620);
+      var id = setInterval(function () {
+        t += step;
+        var f = 1 + Math.floor(Math.random() * 6);
+        diceEl.style.backgroundImage = 'url(../images/sugoroku/dice_' + f + '.webp)';
+        diceEl.style.transform = 'rotate(' + rnd(-28, 28).toFixed(0) + 'deg) scale(' + rnd(.88, 1.14).toFixed(2) + ')';
+        Sfx.note(420 + Math.random() * 280);
+        if (t >= span) {
+          clearInterval(id);
+          diceEl.style.backgroundImage = 'url(../images/sugoroku/dice_' + out + '.webp)';
+          diceEl.style.transform = 'rotate(0deg) scale(1.24)';
+          Sfx.hit();
+          flash(out === 6 ? .3 : .14);
+          if (out === 6) { shake(6); }
+          setTimeout(function () {
+            diceEl.style.transform = 'rotate(0deg) scale(1)';
+            setTimeout(function () { diceEl.classList.remove('on'); done(out); }, ms(380));
+          }, ms(90));
+        }
+      }, step);
+    });
+  }
+
+  /* ---------- コマをはねさせる ---------- */
+  function hop(k, to) {
+    return new Promise(function (done) {
+      var t = 0, dur = ms(210);
+      var from = P[k].at;
+      var a = slot(from, k), b = slot(to, k);
+      var id = setInterval(function () {
+        t += 16;
+        var u = clamp(t / dur, 0, 1);
+        /* 山なりに跳ぶ。踏み切りでのび、着地で縮む */
+        var lift = Math.sin(u * Math.PI) * 30;
+        var sq = u < .14 ? (1 + u * 1.3) : (u > .86 ? (1 - (u - .86) * 1.5) : 1);
+        var base = a.sc + (b.sc - a.sc) * u;
+        var x = a.x + (b.x - a.x) * u, y = a.y + (b.y - a.y) * u;
+        pos[k].style.left = (x - 23) + 'px';
+        pos[k].style.top = (y - 46 - lift) + 'px';
+        pos[k].style.transform = 'scaleY(' + (sq * base).toFixed(3) +
+                                 ') scaleX(' + ((2 - sq) * base).toFixed(3) + ')';
+        sdw[k].style.left = (x - 15 * base) + 'px';
+        sdw[k].style.top = (y - 5) + 'px';
+        sdw[k].style.transform = 'scale(' + (base * (1 - lift / 70)) + ')';
+        if (u >= 1) {
+          clearInterval(id);
+          P[k].at = to;
+          pos[k].style.transform = '';
+          place(k, 0);
+          done();
+        }
+      }, 16);
+    });
+  }
+
+  /* 1マスずつ、順に進む・もどる */
+  function walk(k, to) {
+    to = clamp(to, 0, LAST);
+    return (function step() {
+      if (P[k].at === to) { camEase(); return Promise.resolve(); }
+      var d = to > P[k].at ? 1 : -1;
+      return hop(k, P[k].at + d).then(function () {
+        Sfx.note(d > 0 ? 520 + P[k].at * 5 : 320);
+        camTo(false);
+        return wait(ms(24)).then(step);
+      });
+    })();
+  }
+
+  /* ---------- マスのはたらき ---------- */
+  function land(k) {
+    var i = P[k].at;
+    var kind = MAP[i];
+    cells[i].classList.remove('pop');
+    void cells[i].offsetWidth;
+    cells[i].classList.add('pop');
+
+    var p = Promise.resolve();
+    if (kind === 'g') {
+      bits(i, '#8ef0a0', 10); flash(.14); Sfx.up();
+      showCue('すすむ！', '＋' + GOOD, ms(740));
+      p = wait(ms(300)).then(function () { return walk(k, i + GOOD); });
+    } else if (kind === 'b') {
+      bits(i, '#ff8a8a', 10); flash(.14); shake(5); Sfx.over();
+      showCue('もどる…', String(BAD), ms(740));
+      p = wait(ms(300)).then(function () { return walk(k, i + BAD); });
+    }
+
+    /* 押しもどし。おなじマスに先にいた相手だけ */
+    return p.then(function () {
+      var hit = [];
+      for (var m = 0; m < P.length; m++) {
+        if (m !== k && !P[m].done && P[m].at === P[k].at && P[k].at > 0 && P[k].at < LAST) { hit.push(m); }
+      }
+      if (!hit.length) { return null; }
+      shake(9); flash(.3); Sfx.hit();
+      bits(P[k].at, '#ffd60a', 16);
+      showCue('どーん！',
+        WHO[k].nm + ' が ' + hit.map(function (x) { return WHO[x].nm; }).join('と') + ' を押しもどした', ms(1050));
+      return wait(ms(480)).then(function () {
+        return hit.reduce(function (q, h) {
+          return q.then(function () { return walk(h, P[h].at - BUMP); });
+        }, Promise.resolve());
+      });
+    });
+  }
+
+  /* ---------- 選ばせる ---------- */
+  function setPick(ask, a, b, cb) {
+    askEl.innerHTML = ask;
+    pbA.querySelector('.t').textContent = a[0];
+    pbA.querySelector('.d').textContent = a[1];
+    pbB.querySelector('.t').textContent = b[0];
+    pbB.querySelector('.d').textContent = b[1];
+    pbA.disabled = false; pbB.disabled = false;
+    function pick(w) {
+      pbA.disabled = true; pbB.disabled = true;
+      askEl.innerHTML = '';
+      Sfx.tap();
+      cb(w);
+    }
+    pbA.onclick = function () { pick(0); };
+    pbB.onclick = function () { pick(1); };
+  }
+  function clearPick() {
+    pbA.disabled = true; pbB.disabled = true;
+    pbA.onclick = null; pbB.onclick = null;
+    askEl.innerHTML = '';
+  }
+
+  /* ---------- 相手の選びかた ---------- */
+  /* 進む数の平均はどちらも同じなので、そこでは差がつかない。
+     「その目が出たとき、どこに着くか」を目ごとに数えて点をつける */
+  function evalLand(k, at, L) {
+    var i = clamp(at, 0, LAST);
+    if (i >= LAST) { return 1000; }
+    var v = i * 1.0;
+    if (L.see >= 1) {
+      if (MAP[i] === 'g') { v += GOOD * 1.6; }
+      if (MAP[i] === 'b') { v += BAD * 1.6; }
+    }
+    if (L.see >= 2) {
+      for (var m = 0; m < P.length; m++) {
+        if (m === k || P[m].done) { continue; }
+        if (P[m].at === i && i > 0) { v += 7.5; }
+      }
+    }
+    if (L.see >= 3) {
+      for (var n2 = 0; n2 < P.length; n2++) {
+        if (n2 === k || P[n2].done) { continue; }
+        var d = i - P[n2].at;
+        if (d >= 1 && d <= 6) { v -= 1.2; }
+        if (d === 6 || d === 1) { v -= 0.8; }
+      }
+    }
+    return v;
+  }
+
+  function faceScore(k, faces, L) {
+    var s = 0;
+    for (var f = 0; f < faces.length; f++) { s += evalLand(k, P[k].at + faces[f], L); }
+    return s / faces.length;
+  }
+
+  var NORMAL = [1, 2, 3, 4, 5, 6], RISKY = [1, 6];
+
+  function cpuDice(k) {
+    var L = LV[lv - 1];
+    if (Math.random() < L.slip) { return Math.random() < .5 ? 0 : 1; }
+    if (L.goal) {
+      var need = LAST - P[k].at;
+      if (need <= 6) {
+        var cn = NORMAL.filter(function (f) { return f >= need; }).length / 6;
+        var cr = RISKY.filter(function (f) { return f >= need; }).length / 2;
+        if (cn !== cr) { return cn > cr ? 0 : 1; }
+      }
+    }
+    return faceScore(k, NORMAL, L) >= faceScore(k, RISKY, L) ? 0 : 1;
+  }
+
+  function cpuBranch(k) {
+    var L = LV[lv - 1];
+    if (Math.random() < L.slip) { return Math.random() < .5 ? 0 : 1; }
+    var need = LAST - P[k].at;
+    if (L.goal && need <= CUT_NOW) { return 0; }
+    var cut = evalLand(k, P[k].at + CUT_NOW, L) + (CUT_MIN + CUT_MAX) / 2 * 0.55;
+    var lng = evalLand(k, P[k].at + LONG_NOW, L) + (LONG_MIN + LONG_MAX) / 2 * 0.55;
+    return cut >= lng ? 0 : 1;
+  }
+
+  /* ---------- 番 ---------- */
+  function label(k) {
+    if (mode === 2) { return k === 0 ? 'P1（アフワ）' : (k === 1 ? 'P2（クロフワ）' : WHO[k].nm); }
+    return WHO[k].nm;
+  }
+  function isHuman(k) { return mode === 2 ? (k === 0 || k === 1) : k === 0; }
+
+  function pickDice(k) {
+    if (P[k].force) {
+      var f = P[k].force;
+      P[k].force = null;
+      var out = [];
+      for (var v = f[0]; v <= f[1]; v++) { out.push(v); }
+      return Promise.resolve(out);
+    }
+    if (isHuman(k)) {
+      return new Promise(function (done) {
+        setPick(label(k) + 'のばん。<b>サイコロを選ぶ</b>',
+          ['ふつう', '1〜6が出る'],
+          ['いちかばちか', '1か6しか出ない'],
+          function (w) { done(w === 0 ? NORMAL : RISKY); });
+      });
+    }
+    return wait(ms(200)).then(function () {
+      var w = cpuDice(k);
+      /* 掛け声を出すと1回ちかく1秒かかる。3頭ぶんで3秒、1局で1分ちがう。
+         番の行に書くだけにして、画面は止めない */
+      turnEl.innerHTML = '<b>' + WHO[k].nm + '</b> ' +
+        (w === 0 ? 'ふつうのサイコロ' : '<em style="color:#ffd60a;font-style:normal">いちかばちか！</em>');
+      return wait(ms(260)).then(function () { return w === 0 ? NORMAL : RISKY; });
+    });
+  }
+
+  function pickBranch(k) {
+    if (isHuman(k)) {
+      return new Promise(function (done) {
+        setPick('分かれ道。<b>どっちへ行く？</b>',
+          ['近道', 'いま＋' + CUT_NOW + '　つぎは' + CUT_MIN + '〜' + CUT_MAX],
+          ['回り道', 'いま＋' + LONG_NOW + '　つぎは' + LONG_MIN + '〜' + LONG_MAX],
+          done);
+      });
+    }
+    var b = cpuBranch(k);
+    turnEl.innerHTML = '<b>' + WHO[k].nm + '</b> ' + (b === 0 ? '近道をえらんだ' : '回り道をえらんだ');
+    return wait(ms(420)).then(function () { return b; });
+  }
+
+  function turnOf(k) {
+    SP = isHuman(k) ? 1 : 0.38;
+    turnEl.innerHTML = '<b>' + label(k) + '</b> のばん';
+    camEase();
+
+    return pickDice(k)
+      .then(function (faces) { return rollDice(faces); })
+      .then(function (n) {
+        if (mode === 1 && k === 0) { rolls++; hRoll.textContent = rolls; }
+        if (mode === 2 && k < 2) { P[k].rolls++; }
+        return walk(k, P[k].at + n);
+      })
+      .then(function () {
+        if (P[k].at >= LAST) { return finishOne(k); }
+        return land(k).then(function () {
+          if (P[k].at >= LAST) { return finishOne(k); }
+          if (MAP[P[k].at] !== 'y') { return null; }
+          return pickBranch(k).then(function (b) {
+            P[k].force = b === 0 ? [CUT_MIN, CUT_MAX] : [LONG_MIN, LONG_MAX];
+            bits(P[k].at, '#d8b4ff', 10); Sfx.up();
+            return walk(k, P[k].at + (b === 0 ? CUT_NOW : LONG_NOW)).then(function () {
+              if (P[k].at >= LAST) { return finishOne(k); }
+              return land(k).then(function () {
+                if (P[k].at >= LAST) { return finishOne(k); }
+                return null;
+              });
+            });
+          });
+        });
+      })
+      .then(function () { paintRank(); });
+  }
+
+  function finishOne(k) {
+    if (P[k].done) { return null; }
+    P[k].done = true;
+    P[k].at = LAST;
+    place(k, 0);
+    finished.push(k);
+    bits(LAST, '#ffd60a', 22); flash(.34); shake(8); Sfx.record();
+    showCue(label(k) + ' ゴール！', finished.length + '着', 1200);
+    paintRank();
+    return wait(700);
+  }
+
+  function paintRank() {
+    rankRow.innerHTML = '';
+    var order = P.map(function (p, i) { return i; }).sort(function (a, b) {
+      if (P[a].done !== P[b].done) { return P[a].done ? -1 : 1; }
+      if (P[a].done && P[b].done) { return finished.indexOf(a) - finished.indexOf(b); }
+      return P[b].at - P[a].at;
+    });
+    for (var n = 0; n < order.length; n++) {
+      var k = order[n];
+      var d = document.createElement('div');
+      d.className = 's-rk' + (k === 0 ? ' me' : '') + (P[k].done ? ' fin' : '');
+      d.innerHTML = '<img src="../images/sugoroku/koma_' + WHO[k].key + '.webp" alt="">' +
+                    (P[k].done ? (finished.indexOf(k) + 1) + '着' : String(P[k].at));
+      rankRow.appendChild(d);
+    }
+    hPos.textContent = P[0].at;
+  }
+
+  /* ---------- 流れ ---------- */
+  function loop() {
+    if (!playing) { return; }
+    if (P[cur].done) { cur = (cur + 1) % P.length; loop(); return; }
+    turnOf(cur).then(function () {
+      if (!playing) { return; }
+      if (mode === 1 && P[0].done) { over(); return; }
+      if (mode === 2 && (P[0].done || P[1].done)) { over(); return; }
+      cur = (cur + 1) % P.length;
+      setTimeout(loop, 90);
+    });
+  }
+
+  function go(m) {
+    mode = m;
+    playing = true;
+    finished = [];
+    rolls = 0; cur = 0;
+    P = WHO.map(function () { return { at: 0, done: false, force: null, rolls: 0 }; });
+    lMe.textContent = mode === 2 ? 'P1' : 'YOU';
+    hRoll.textContent = '0';
+    var b = AfroScore.best();
+    hBest.textContent = b == null ? '—' : b + '回';
+    clearPick();
+    screen('scPlay');
+    buildBoard();
+    placeAll();
+    paintRank();
+    camTo(true);
+    Sfx.bgm('sugoroku');
+    setTimeout(function () {
+      showCue('よーい、どん！',
+        mode === 2 ? 'P1（アフワ）から' : 'あいて：レベル' + lv + '　' + LV[lv - 1].nm, 1200);
+      setTimeout(loop, 900);
+    }, 220);
+  }
+
+  function over() {
+    playing = false;
+    clearPick();
+    Sfx.bgmStop();
+    turnEl.innerHTML = '';
+
+    if (mode === 2) {
+      var w = P[0].done ? 0 : 1;
+      showCue(label(w) + 'の勝ち！', P[w].rolls + '回でゴール', 1300);
+      setTimeout(function () {
+        card('2 PLAYERS', label(w) + 'の勝ち', P[w].rolls + ' 回でゴール',
+             'ふたりで遊んだぶんは記録にのこらへん');
+      }, 1350);
+      return;
+    }
+
+    var ba = finished.indexOf(0) + 1;
+    showCue(ba + '着！', rolls + '回ふってゴール', 1300);
+
+    /* 弱いレベルで出した回数を記録にすると、ランキングが意味を失う */
+    if (lv < RANK_FROM) {
+      setTimeout(function () {
+        card('PRACTICE', rolls + '回', ba + '着',
+             'レベル' + lv + '（' + LV[lv - 1].nm + '）は練習。記録はレベル' + RANK_FROM + '以上から');
+      }, 1350);
+      return;
+    }
+    setTimeout(function () { AfroScore.finish(rolls); }, 1350);
+  }
+
+  function card(eye, big, grade, note) {
+    var box = document.getElementById('gResult');
+    box.innerHTML = '';
+    var c = document.createElement('div');
+    c.className = 'gr-card';
+    c.innerHTML =
+      '<div class="gr-eyebrow">' + eye + '</div>' +
+      '<div class="gr-score">' + big + '</div>' +
+      '<div class="gr-grade">' + grade + '</div>' +
+      '<p class="gr-best">' + note + '</p>' +
+      '<div class="gr-acts">' +
+        '<button class="gr-btn primary" type="button" data-a="go">もう一回</button>' +
+        '<button class="gr-btn" type="button" data-a="tt">えらびなおす</button>' +
+      '</div>' +
+      '<a class="gr-back" href="../game.html">&larr; ゲーム一覧にもどる</a>';
+    box.appendChild(c);
+    box.classList.add('on');
+    c.querySelector('[data-a="go"]').onclick = function () { box.classList.remove('on'); go(mode); };
+    c.querySelector('[data-a="tt"]').onclick = function () { box.classList.remove('on'); toTitle(); };
+  }
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) { all[i].classList.toggle('active', all[i].id === id); }
+  }
+  function toTitle() {
+    playing = false;
+    Sfx.bgmStop();
+    screen('scTitle');
+    paintBest();
+  }
+
+  AfroScore.setup({
+    game: 'sugoroku',
+    title: 'アフロすごろく',
+    hash: 'アフロすごろく',
+    unit: '回',
+    lower: true,
+    /* 境目は実測から決めた（2026-12-04、`node _art/sugoroku/measure.js 2500`）。
+       レベル5のあいてに対して、ゴールまでに振った回数の中央値 ／ 一番乗り率:
+         てきとうに選ぶ人 16回 ／  9%
+         ふつうに選ぶ人   12回 ／ 30%
+         うまく選ぶ人     10回 ／ 42%
+       2500回まわして、いちばん少なかったのは 4回。
+       てきとうに選ぶと1勝クラス止まり。選びかたを覚えるとオープン級に乗る。 */
+    grades: [
+      { v: 6,  name: '宇宙までいった' },
+      { v: 9,  name: 'G1級' },
+      { v: 11, name: 'オープン級' },
+      { v: 13, name: '3勝クラス' },
+      { v: 17, name: '1勝クラス' },
+      { v: 9999, name: '新馬' }
+    ],
+    onRetry: function () { go(mode); }
+  });
+
+  function paintBest() {
+    var b = AfroScore.best();
+    document.getElementById('gBest').textContent = b == null ? '—' : b + '回';
+  }
+
+  /* ---------- レベル選び ---------- */
+  var lvNo = document.getElementById('lvNo');
+  var lvNm = document.getElementById('lvNm');
+  var lvNote = document.getElementById('lvNote');
+  var lvRow = document.getElementById('lvRow');
+
+  function paintLv() {
+    var L = LV[lv - 1];
+    lvNo.textContent = lv;
+    lvNm.textContent = L.nm;
+    lvNote.textContent = L.tx + (lv < RANK_FROM ? '　※練習（記録なし）' : '');
+    var bs = lvRow.children;
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].classList.toggle('on', +bs[i].getAttribute('data-l') === lv);
+    }
+  }
+
+  (function buildLv() {
+    for (var i = 1; i <= LV.length; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'o-lv-b';
+      b.textContent = i;
+      b.setAttribute('data-l', i);
+      b.setAttribute('aria-label', 'レベル' + i + ' ' + LV[i - 1].nm);
+      lvRow.appendChild(b);
+    }
+    lvRow.addEventListener('click', function (e) {
+      var b = e.target.closest('.o-lv-b');
+      if (!b) { return; }
+      lv = +b.getAttribute('data-l');
+      try { localStorage.setItem('afro.sugoroku.lv', String(lv)); } catch (err) {}
+      Sfx.tap();
+      paintLv();
+    });
+    var sv = null;
+    try { sv = localStorage.getItem('afro.sugoroku.lv'); } catch (err) {}
+    var v = parseInt(sv, 10);
+    if (v >= 1 && v <= LV.length) { lv = v; }
+    paintLv();
+  })();
+
+  window.addEventListener('resize', function () { if (playing) { camTo(true); } });
+
+  document.getElementById('startBtn').addEventListener('click', function () { Sfx.unlock(); go(1); });
+  document.getElementById('twoBtn').addEventListener('click', function () { Sfx.unlock(); go(2); });
+  document.getElementById('howBtn').addEventListener('click', function () {
+    document.getElementById('howPop').hidden = false;
+  });
+  document.getElementById('howClose').addEventListener('click', function () {
+    document.getElementById('howPop').hidden = true;
+  });
+
+  var snd = document.getElementById('sndBtn');
+  function paintSnd() {
+    snd.classList.toggle('on', Sfx.enabled());
+    snd.textContent = Sfx.enabled() ? 'SOUND' : 'MUTED';
+  }
+  snd.addEventListener('click', function () { Sfx.toggle(); paintSnd(); });
+  paintSnd();
+  paintBest();
+})();
+</script>
+</body>
+</html>

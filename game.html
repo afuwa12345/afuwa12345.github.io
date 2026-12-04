@@ -72,7 +72,7 @@
       <b>ゲームセンター</b>
       <span class="arc-en">PLAY NOW</span>
       <span class="arc-line"></span>
-      <span class="arc-n">18<i>本</i></span>
+      <span class="arc-n">19<i>本</i></span>
     </div>
 
     <!-- あなたの成績。中身は下のスクリプトが localStorage から入れる。
@@ -89,13 +89,13 @@
 
     <!-- きょうの1本。いちばん新しいゲーム（data-date がいちばん後ろのカード）。
          書きかえ忘れても下のスクリプトが直すが、文字が先に出るようにここにも書く -->
-    <a class="feat" href="game/nobori.html" data-game="nobori">
+    <a class="feat" href="game/sugoroku.html" data-game="sugoroku">
       <span class="feat-sweep" aria-hidden="true"></span>
       <span class="feat-tag">きょうの1本</span>
-      <span class="feat-ico"><img src="images/icon/nobori.webp" alt=""></span>
+      <span class="feat-ico"><img src="images/icon/sugoroku.webp" alt=""></span>
       <span class="feat-body">
-        <span class="feat-name">アフロのぼり</span>
-        <span class="feat-desc">足場を跳ねて、どこまでも高くのぼる</span>
+        <span class="feat-name">アフロすごろく</span>
+        <span class="feat-desc">サイコロを選べ。分かれ道を選べ</span>
         <span class="feat-go">PLAY</span>
       </span>
     </a>
@@ -221,7 +221,15 @@
     <div class="shelf">
       <div class="shelf-head sh-vs"><b>たいせん</b><span class="sh-en">VERSUS</span><span class="sh-line"></span></div>
       <div class="games">
-      <a class="game-card wide" href="game/gomoku.html" data-game="gomoku" data-date="2026-11-29">
+      <a class="game-card wide" href="game/sugoroku.html" data-game="sugoroku" data-date="2026-12-04">
+        <span class="game-badge">回数</span>
+        <span class="game-shot icon"><img src="images/icon/sugoroku.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロすごろく</span>
+          <p class="game-desc">サイコロを選べ。分かれ道を選べ</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/gomoku.html" data-game="gomoku" data-date="2026-11-29">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/gomoku.webp" alt="" loading="lazy"></span>
         <span class="game-body">
@@ -432,6 +440,7 @@
     awase:  function (v) { return v + '点'; },
     gyoretsu: function (v) { return v + '点'; },
     nobori: function (v) { return v + '点'; },
+    sugoroku: function (v) { return v + '回'; },
     gomoku: function (v) { return v + '点'; },
     tower:  function (v) { return v + '段'; },
     find:   function (v) { return v + '問'; },

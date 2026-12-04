@@ -78,6 +78,14 @@
       hat:  [0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
     },
     /* どんどん上へ。跳ねながら音がのぼっていく */
+    /* すごろく。行進のような、のんびりはずむ曲 */
+    sugoroku: {
+      bpm: 112, root: 233, scale: SCALE_MAJ, wave: 'triangle',
+      lead: [0, 0, 2, 4, 4, 2, 0, null, 5, 5, 4, 2, 2, 1, 0, null],
+      bass: [0, null, 4, null, 0, null, 4, null, 3, null, 5, null, 4, null, 4, null],
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+      hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1]
+    },
     nobori: {
       bpm: 138, root: 262, scale: SCALE_MAJ, wave: 'square',
       lead: [0, 2, 4, 2, 5, 4, 2, 4, 6, 4, 7, 6, 4, 5, 4, 2],
