@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 u"""重賞の傾向ページ（keiko.html）が読むデータを作る。
 
-    python _art/tools/keiko.py
+    python _art/tools/keiko.py                 … 今月ぶんから年末まで
+    python _art/tools/keiko.py 2027-01-01 2027-12-31   … 期間を指定
 
 もとは `carousel_web/` の台本データ。Instagram のカルーセルを作るための
 ものだったが、中身は**過去10年の集計**なので、そのままページに出せる。
@@ -18,10 +19,12 @@ u"""重賞の傾向ページ（keiko.html）が読むデータを作る。
 ある（天皇賞(春) ↔ 天皇賞・春 など）。下の ALIAS で寄せている。
 障害レースは台本に無いので、そもそも出ない。
 """
+import datetime
 import io
 import json
 import os
 import re
+import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'carousel_web')
@@ -70,7 +73,22 @@ def r1(v):
     return round(float(v), 1)
 
 
+def kikan():
+    u"""作る期間。既定は「今月の1日から、その年の12月31日まで」。
+
+    1年ぶん全部作ると126レース402KBになる。年の終わりがけに
+    来年ぶんまで作っても、走らないレースのファイルが残るだけ。
+    **年が変わったら、新しい race-data.js を入れてから走らせなおすこと。**
+    """
+    if len(sys.argv) >= 3:
+        return sys.argv[1], sys.argv[2]
+    t = datetime.date.today()
+    return '%04d-%02d-01' % (t.year, t.month), '%04d-12-31' % t.year
+
+
 def main():
+    FROM, TO = kikan()
+    print(u'期間 %s 〜 %s' % (FROM, TO))
     eight = by_race('eight.json')
     sl2 = by_race('slide2_show.json')
     s3 = by_race('s3_show.json')
@@ -90,8 +108,11 @@ def main():
     for f in os.listdir(OUT):
         os.remove(os.path.join(OUT, f))
 
-    index, made, miss = {}, 0, []
+    index, made, miss, soto = {}, 0, [], 0
     for i, (date, name, grade, course, dist) in enumerate(cal):
+        if not (FROM <= date <= TO):
+            soto += 1
+            continue
         key = ALIAS.get(name, name)
         if key not in eight:
             miss.append(name)
