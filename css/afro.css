@@ -1314,3 +1314,51 @@ a.race:active { transform: translateY(0); }
   .tkband-when { font-size: 11px; }
   .tkband-go { font-size: 12px; padding: 3px 11px; }
 }
+
+/* ===== 今週の重賞分析（keiko.html）への導線 =====
+   作りは上のチケットの帯と同じ。絵は原寸 1400x467 の webp。
+   帯のレース名は js/keiko-band.js が KEIKO_RACES から入れる。
+   読みこんでいないページでは HTML に書いてある既定の文字のまま出る */
+.kkband {
+  display: block; position: relative;
+  max-width: 640px; margin: 26px auto 0;
+  text-decoration: none; color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.kkband-pic {
+  display: block; width: 100%; height: auto;
+  border: 3px solid var(--ink); border-radius: 14px 14px 0 0;
+  box-shadow: var(--sh-md);
+  background: #0B1C33;          /* 読み込み中に白く抜けないように */
+}
+.kkband-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 7px 14px;
+  background: var(--ink); color: var(--paper);
+  border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 14px 14px;
+  box-shadow: var(--sh-md);
+}
+.kkband-race {
+  font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+  font-size: 15px; line-height: 1.3; color: #FFC928;
+}
+.kkband-when {
+  font-style: normal; font-size: 12px; font-weight: 700; color: #D8D2C0;
+}
+.kkband-go {
+  margin-left: auto; white-space: nowrap;
+  font-size: 13px; font-weight: 900; color: var(--ink);
+  background: #37C2FF; border-radius: 999px; padding: 4px 13px;
+}
+.kkband:hover .kkband-pic, .kkband:hover .kkband-bar { border-color: #1B7FD6; }
+.kkband:hover .kkband-go { background: #fff; }
+.kkband:active { transform: translateY(1px); }
+
+@media (max-width: 560px) {
+  .kkband { margin-top: 20px; }
+  .kkband-pic { border-width: 2px; border-radius: 11px 11px 0 0; }
+  .kkband-bar { border-width: 2px; border-radius: 0 0 11px 11px; padding: 6px 11px; gap: 7px; }
+  .kkband-race { font-size: 13px; }
+  .kkband-when { font-size: 11px; }
+  .kkband-go { font-size: 12px; padding: 3px 11px; }
+}

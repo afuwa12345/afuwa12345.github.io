@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今週の重賞分析｜過去10年を並べただけ - AFRO Horse</title>
+<meta name="description" content="今週の重賞について、過去10年ぶんの結果を集計しました。人気・脚質・枠順・ローテ・血統。予想ではなく、起きたことだけを並べています。">
+<link rel="canonical" href="https://afro-horse.com/keiko.html">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico">
+<meta name="theme-color" content="#15120F">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://afro-horse.com/keiko.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="今週の重賞分析｜AFRO Horse">
+<meta property="og:description" content="今週の重賞の、過去10年ぶんの結果を7枚にまとめました。予想ではなく、起きたことだけを並べています。">
+<meta property="og:image" content="https://afro-horse.com/images/keiko/banner.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8477162282751949"
+   crossorigin="anonymous"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
+<link rel="stylesheet" href="css/afro.css">
+
+<style>
+  /* ============================================================
+     重賞の傾向。**絵はここでは作っていない。**
+     Instagram に出しているカルーセル7枚のひな形
+     （carousel_web/index.html の PAGES）をそのまま出している。
+     このページがやるのは、7枚を横にめくれるように並べることだけ。
+     ============================================================ */
+  .kk-wrap { background: #15120F; padding: 0 0 4px; }
+  .kk { max-width: 600px; margin: 0 auto; }
+
+  /* ===== 上：同じ週に重賞が2つ以上あるときのきりかえ ===== */
+  .kk-top { padding: 14px 14px 0; }
+  .kk-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .kk-tabs::-webkit-scrollbar { display: none; }
+  .kk-tab {
+    flex: 0 0 auto; border: 1px solid rgba(244,239,230,.14); background: transparent;
+    color: #9D8D7C; border-radius: 99px; padding: 7px 14px; font: inherit;
+    font-size: 12.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  .kk-tab.is-on { background: #E0562F; border-color: #E0562F; color: #fff; }
+
+  /* ===== めくる場所 ===== */
+  .kk-deck {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .kk-deck::-webkit-scrollbar { display: none; }
+  .kk-cell {
+    /* min-width を 0 にしないと、中の 540px に押しひろげられて
+       1枚ずつ止まらなくなる */
+    flex: 0 0 100%; min-width: 0; scroll-snap-align: center;
+    display: flex; justify-content: center; padding: 0 14px;
+  }
+  /* スライドは 540x675 で作られている。枠の幅に合わせて縮める */
+  .kk-fr {
+    width: 100%; max-width: 540px; border-radius: 12px; overflow: hidden;
+    background: #15120F; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+  .kk-fr iframe {
+    width: 540px; height: 675px; border: 0; display: block;
+    transform-origin: top left; background: #15120F;
+  }
+
+  /* ===== 下の操作 ===== */
+  .kk-bar { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 14px 18px; }
+  .kk-arw {
+    width: 36px; height: 36px; flex: 0 0 auto; border: 1px solid rgba(244,239,230,.16);
+    background: transparent; color: #F4EFE6; border-radius: 50%;
+    font-size: 15px; line-height: 1; cursor: pointer;
+  }
+  .kk-arw:disabled { opacity: .3; cursor: default; }
+  .kk-dots { display: flex; gap: 7px; }
+  .kk-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(244,239,230,.22); transition: all .18s; }
+  .kk-dot.is-on { background: #E0562F; width: 20px; border-radius: 99px; }
+
+  .kk-foot {
+    max-width: 600px; margin: 0 auto; padding: 0 14px 20px;
+    color: #9D8D7C; font-size: 11px; line-height: 1.9; text-align: center;
+  }
+  .kk-empty { text-align: center; padding: 70px 20px; color: #9D8D7C; font-size: 13.5px; line-height: 2.1; }
+</style>
+</head>
+<body class="theme-keiba">
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="index.html" class="nav-logo">AFRO<em>Horse</em></a>
+    <div class="nav-links">
+      <a href="keiba.html">KEIBA</a>
+      <a href="comic.html">COMIC</a>
+      <a href="game.html">GAME</a>
+      <a href="world.html">WORLD</a>
+      <a href="sns.html">SNS</a>
+    </div>
+  </div>
+</nav>
+
+<div class="kk-wrap">
+  <div class="kk">
+    <div class="kk-top"><div id="kkTabs" class="kk-tabs" hidden></div></div>
+    <div id="kkDeck" class="kk-deck">
+      <div class="kk-empty">読み込んでいます…</div>
+    </div>
+    <div class="kk-bar" id="kkBar" hidden>
+      <button type="button" class="kk-arw" id="kkPrev" aria-label="前へ">&lsaquo;</button>
+      <div class="kk-dots" id="kkDots"></div>
+      <button type="button" class="kk-arw" id="kkNext" aria-label="次へ">&rsaquo;</button>
+    </div>
+  </div>
+  <div class="kk-foot">
+    過去10年ぶんの結果を数えただけのものです。予想ではありません。<br>
+    馬券の購入は自己責任でお願いします。
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <a class="backlink" href="keiba.html">&larr; 競馬にもどる</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-logo">AFRO<em>Horse</em></div>
+    <div class="f-tag">WIN WITH STYLE</div>
+    <div class="f-links">
+      <a href="keiba.html">競馬</a>
+      <a href="comic.html">マンガ</a>
+      <a href="game.html">あそぶ</a>
+      <a href="world.html">アフロワールド</a>
+      <a href="sns.html">スタンプ・グッズ</a>
+      <a href="about.html">運営者情報</a>
+      <a href="contact.html">お問い合わせ</a>
+      <a href="privacy.html">プライバシー</a>
+      <a href="terms.html">利用規約</a>
+      <a href="disclaimer.html">免責事項</a>
+    </div>
+    <div class="f-copy">© 2026 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
+  </div>
+</footer>
+
+<script src="js/keiko-index.js"></script>
+<script src="js/keiko-slides.js"></script>
+<script src="js/afro-ui.js"></script>
+<script src="js/keiko.js"></script>
+</body>
+</html>

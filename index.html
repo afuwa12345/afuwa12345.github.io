@@ -174,6 +174,17 @@
         <span class="tkband-go">印刷する →</span>
       </span>
     </a>
+    <!-- 今週の重賞分析（過去10年の集計）への導線。
+         帯のレース名は js/keiko-band.js が入れる -->
+    <a class="kkband" href="keiko.html">
+      <img class="kkband-pic" src="images/keiko/banner.webp" alt="今週の重賞分析を見る" loading="lazy" decoding="async" width="1400" height="467">
+      <span class="kkband-bar">
+        <b class="kkband-race" id="kkBandRace">今週の重賞</b>
+        <i class="kkband-when">過去10年のデータ</i>
+        <span class="kkband-go">見る →</span>
+      </span>
+    </a>
+
 </div>
 </section>
 
@@ -197,6 +208,8 @@
   </div>
 </footer>
 
+<script src="js/keiko-index.js"></script>
+<script src="js/keiko-band.js"></script>
 <script src="js/afro-gate.js"></script>
 <script src="js/afro-ticket.js"></script>
 <script>
