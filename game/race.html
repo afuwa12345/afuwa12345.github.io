@@ -39,11 +39,30 @@
 
   #stage { cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
 
-  /* 遠景。コースの絵をそのまま使う */
+  /* 遠景。**流す**。
+     元の絵は右はしと左はしがつながっていないので、そのまま流すと
+     1周したところで丘の形がガクッと食いちがう。
+     `race_far.webp`（元の絵＋左右反転をならべたもの。
+     `python _art/race/bg_loop.py` で作る）なら、つなぎ目が鏡うつしになって
+     段差が出ない。 */
   .r-far {
     position: absolute; inset: 0; z-index: 0;
-    background: url(../images/bg/race.webp) center/cover no-repeat;
+    background: url(../images/bg/race_far.webp) repeat-x;
+    background-size: auto 100%;
+    background-position: var(--farx, 0px) center;
     filter: brightness(.88);
+  }
+  /* いちばん手前の草。馬より前を、いちばん速く流れていく。
+     手前に速いものが1枚あるだけで、速さの見えかたがまるで変わる */
+  .r-fore {
+    position: absolute; left: 0; right: 0; bottom: -6px; height: 34px; z-index: 28;
+    pointer-events: none; opacity: .85; filter: blur(1.5px);
+    background-image: radial-gradient(ellipse 16px 13px at 10px 30px, #1d4428 60%, transparent 62%),
+                      radial-gradient(ellipse 22px 17px at 46px 32px, #16331e 60%, transparent 62%),
+                      radial-gradient(ellipse 13px 11px at 78px 29px, #255033 60%, transparent 62%);
+    background-size: 104px 34px;
+    background-repeat: repeat-x;
+    background-position: var(--forex, 0px) bottom;
   }
   /* 芝の刈り跡。これが流れて速さを見せる */
   .r-turf {
@@ -80,11 +99,46 @@
   .r-h {
     position: absolute; height: 96px; width: auto;
     filter: drop-shadow(0 4px 8px rgba(0,0,0,.6));
+    transform-origin: 50% 100%;      /* 足もとを軸に。真ん中だと縮んだとき足が浮く */
     will-change: transform;
   }
   .r-h.me { height: 110px; }
-  .r-h.run { animation: rBob .24s steps(2, end) infinite; }
-  @keyframes rBob { 0% { margin-bottom: 0; } 100% { margin-bottom: 7px; } }
+  /* 跳ねかたは CSS の `@keyframes` ではなく JS で出している。
+     前は 0.24秒の決め打ちだったが、ほんとうの着地の間かくは
+     0.50秒→0.40秒と変わるので、**見えている跳ねかたと、
+     タップすべき拍がずれていた。** ずれたまま「脚が地についた瞬間に」と
+     言っていたので、絵を見てタップした人は必ず外していた。
+     いまは本物の拍（beat/T）から、浮き・縮み・前傾をぜんぶ出している。
+     ※これは絵が1コマしか無いための埋め合わせ。2コマ目が来たら差しかえる
+       （指示書 `_art/race/Codex生成指示_race2.md`） */
+
+  /* 砂ぼこり。着地のたびに1つ、ムチが決まったらまとめて出す */
+  .r-dust {
+    position: absolute; z-index: 9; pointer-events: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: rgba(226, 214, 190, .72);
+    animation: rDust .5s ease-out forwards;
+  }
+  @keyframes rDust {
+    0%   { transform: translate(-50%, 0) scale(.4); opacity: .8; }
+    100% { transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1.9); opacity: 0; }
+  }
+
+  /* ピッタリ決まった瞬間の白フラッシュ */
+  .r-flash {
+    position: absolute; inset: 0; z-index: 26; pointer-events: none;
+    background: #fff; opacity: 0;
+  }
+  .r-flash.on { animation: rFlash .16s ease-out; }
+  @keyframes rFlash { 0% { opacity: .5; } 100% { opacity: 0; } }
+
+  /* 小さい画面ゆれ（ピッタリ用）。バテたときの .ashake より弱い */
+  .ashake-s { animation: rShakeS .16s; }
+  @keyframes rShakeS {
+    0%, 100% { transform: translateX(0); }
+    40% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
 
   /* ムチの輪。縮んできて、点線に重なった瞬間が「脚が地につく」とき */
   .r-ring, .r-mark {
@@ -186,9 +240,11 @@
   </div>
   <div class="ain grow">
     <div class="astage" id="stage">
-      <div class="r-far"></div>
+      <div class="r-far" id="far"></div>
       <div class="r-turf" id="turf"></div>
       <div class="r-speed" id="speed"></div>
+      <div class="r-fore" id="fore"></div>
+      <div class="r-flash" id="flash"></div>
       <div class="r-call" id="call"></div>
       <div class="acue" id="cue" hidden>
         <div class="acue-big" id="cueBig"></div>
@@ -236,19 +292,30 @@
   var PPM   = 11.5;      /* 1m を何pxで描くか */
   var LANE  = ['3%', '15%', '27%', '39%'];
 
-  /* ライバル3頭。u は進んだ割合。横並びから始まる */
+  /* ライバル3頭。u は進んだ割合。横並びから始まる。
+
+     **この脚は実測して決めてある**（node _art/race/measure.js 6000）。
+     前の脚（ブルマ 19.8 など）だと、どの腕前でも**1着率が0%**だった。
+     上手い人でも12.05秒、ライバルは11秒前後でゴールしていたので、
+     何回やっても勝てないゲームになっていた。
+     手順書の目安（てきとうな人で2〜3割、考える人で8割）に合わせて
+     測りなおした結果が下の数字。
+     いまは てきとうに押す人 22% ／ ふつうに遊ぶ人 85% ／ 上手い人 96%。 */
   var RIVALS = [
     { nm: 'ブルマ',   img: 'buruma', lane: 0, x0:  3.0,
-      v: function (u) { return 19.8 - 4.6 * u * u; } },        /* 先に抜け出して、最後バテる */
+      v: function (u) { return 16.95 - 5.20 * u * u; } },      /* 先に抜け出して、最後バテる */
     { nm: 'チャフワ', img: 'chafuwa', lane: 1, x0:  1.2,
-      v: function (u) { return 17.9 - 0.5 * u; } },            /* ずっと同じ脚 */
+      v: function (u) { return 15.05 - 0.40 * u; } },          /* ずっと同じ脚 */
     { nm: 'ギンマ',   img: 'ginma', lane: 3, x0: -1.5,
-      v: function (u) { return 16.3 + 4.4 * u * u; } }         /* 最後だけ伸びる */
+      v: function (u) { return 13.25 + 4.60 * u * u; } }       /* 最後だけ伸びる */
   ];
 
   var stage  = document.getElementById('stage');
+  var far    = document.getElementById('far');
   var turf   = document.getElementById('turf');
   var speed  = document.getElementById('speed');
+  var fore   = document.getElementById('fore');
+  var flash  = document.getElementById('flash');
   var call   = document.getElementById('call');
   var cue    = document.getElementById('cue');
   var cueBig = document.getElementById('cueBig');
@@ -268,8 +335,12 @@
   })();
 
   var me, foes, els, poles, goalEl, ringEl, markEl, draftEl;
-  var state = 'idle', t0 = 0, last = 0, raf = null, cd = 0;
+  var state = 'idle', last = 0, raf = null, cd = 0;
   var beat = 0, hits = 0, chain = 0, callT = 0, said = {};
+  var cam = 0;              /* いま画面の左はしが何mのところか */
+  var el = 0;               /* 走りはじめてからの秒数。記録はこれ */
+  var whipK = 0;            /* ムチの手ごたえ。1でいちばん強く、時間で0に戻る */
+  var freeze = 0;           /* ヒットストップ。この間は時計ごと止める */
 
   function screen(id) {
     var all = document.querySelectorAll('.ascreen');
@@ -282,12 +353,15 @@
     hash: 'アフロ追い比べ',
     lower: true,
     format: function (v) { return (v / 100).toFixed(2) + '秒'; },
+    /* 実測（node _art/race/measure.js 6000）から決めた境目。
+       上手い人 中央12.05秒・最速10.83秒／ふつう 中央12.58／てきとう 中央13.35。
+       前の境目（1060でレコード）は、いちばん上手く打っても届かない数字だった */
     grades: [
-      { v: 1060, name: 'レコード勝ち' },
-      { v: 1100, name: 'GI級の決め手' },
-      { v: 1150, name: 'オープン級' },
-      { v: 1210, name: '3勝クラス' },
-      { v: 1290, name: '1勝クラス' },
+      { v: 1090, name: 'レコード勝ち' },
+      { v: 1140, name: 'GI級の決め手' },
+      { v: 1205, name: 'オープン級' },
+      { v: 1260, name: '3勝クラス' },
+      { v: 1340, name: '1勝クラス' },
       { v: Infinity, name: '新馬' }
     ],
     onRetry: go
@@ -322,7 +396,8 @@
 
     me = { x: 0, v: V0, sta: 100, dead: false, fin: 0, lane: 2 };
     foes = RIVALS.map(function (r) {
-      return { r: r, x: r.x0, v: r.v(0), fin: 0, k: 0.99 + Math.random() * 0.02, passed: false };
+      return { r: r, x: r.x0, v: r.v(0), fin: 0, k: 0.95 + Math.random() * 0.10,
+               passed: false, ph: Math.random() };
     });
 
     foes.forEach(function (f) {
@@ -373,29 +448,83 @@
     beat = 0; hits = 0; chain = 0; said = {};
   }
 
+  /* その馬の、いまの脚の位相。0 が着地、0.5 が宙に浮いたてっぺん */
+  function phaseOf(e) {
+    if (e.mine) { return me.fin ? 0 : (beat / period(me.v)); }
+    return e.o.ph - Math.floor(e.o.ph);
+  }
+
   function draw() {
     var w = stage.clientWidth;
     var camX = w * 0.34;
-    var cam = me.x - camX / PPM;
+    cam = me.x - camX / PPM;
 
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
       var px = (e.o.x - cam) * PPM;
       var hw = (e.el.offsetWidth || 80) / 2;
-      e.el.style.transform = 'translate(' + (px - hw) + 'px, 0)';
-      e.el.classList.toggle('run', state === 'run');
+      var run = state === 'run' && !e.o.fin;
+
+      /* 跳ねは、ほんとうの拍から作る。
+         k=0 が着地、k=1 が宙のてっぺん。
+         着地で縮み（sy小）、宙でのびる（sy大）＝スカッシュ＆ストレッチ */
+      var ph = phaseOf(e);
+      var k = run ? Math.abs(Math.sin(ph * Math.PI)) : 0;
+      var bob = -k * 10;
+      var sx = 1.05 - k * 0.07;
+      var sy = 0.95 + k * 0.07;
+      var tilt = run ? Math.sin(ph * Math.PI * 2) * 2.6 : 0;
+      if (e.mine && whipK > 0) {        /* ムチが決まった手ごたえ */
+        sx *= 1 + whipK * 0.10;
+        sy *= 1 - whipK * 0.05;
+        tilt -= whipK * 7;
+      }
+      e.el.style.transform =
+        'translate(' + (px - hw).toFixed(1) + 'px,' + bob.toFixed(1) + 'px)' +
+        ' rotate(' + tilt.toFixed(2) + 'deg)' +
+        ' scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
     }
     for (var j = 0; j < poles.length; j++) {
       poles[j].el.style.left = ((poles[j].m - cam) * PPM) + 'px';
     }
     goalEl.style.left = ((DIST - cam) * PPM) + 'px';
+
+    /* 流れるものを4枚、ぜんぶちがう速さで。これが速さの見えかたを作る。
+       遠景 0.35倍 → 芝 1倍 → 走る線 2.1倍 → 手前の草 1.4倍（馬より前） */
+    far.style.setProperty('--farx', (-(me.x * PPM * 0.35)).toFixed(0) + 'px');
     turf.style.backgroundPosition = (-(me.x * PPM) % 80) + 'px 0';
     speed.style.backgroundPosition = (-(me.x * PPM * 2.1) % 184) + 'px 0';
     speed.style.opacity = Math.max(0, Math.min(0.5, (me.v - 16) / 14));
+    fore.style.setProperty('--forex', (-(me.x * PPM * 1.4) % 104).toFixed(0) + 'px');
 
     markEl.style.left = camX + 'px';
     ringEl.style.left = camX + 'px';
     draftEl.style.left = camX + 'px';
+  }
+
+  /* 砂ぼこり。着地のたびに1つ、ムチが決まったらまとめて */
+  function dust(px, lane, cnt, big) {
+    for (var i = 0; i < cnt; i++) {
+      var d = document.createElement('div');
+      d.className = 'r-dust';
+      d.style.left = px.toFixed(0) + 'px';
+      d.style.bottom = 'calc(' + lane + ' + 2px)';
+      d.style.setProperty('--dx', (-16 - Math.random() * (big ? 50 : 22)).toFixed(0) + 'px');
+      d.style.setProperty('--dy', (-4 - Math.random() * (big ? 28 : 12)).toFixed(0) + 'px');
+      if (big) { d.style.width = d.style.height = (15 + Math.random() * 11).toFixed(0) + 'px'; }
+      stage.appendChild(d);
+      (function (el) { setTimeout(function () { el.remove(); }, 560); })(d);
+    }
+  }
+
+  function bang() {
+    flash.className = 'r-flash';
+    void flash.offsetWidth;
+    flash.className = 'r-flash on';
+  }
+  function shakeS() {
+    stage.classList.remove('ashake-s'); void stage.offsetWidth;
+    stage.classList.add('ashake-s');
   }
 
   function paintHud() {
@@ -425,17 +554,26 @@
     var T = period(me.v);
     var d = Math.min(beat, T - beat);          /* いちばん近い着地までの秒数 */
 
+    var camX = stage.clientWidth * 0.34;
     if (d <= W_HIT) {
       me.v = Math.min(VMAX, me.v + HIT);
       me.sta -= COST * (drafting() ? DRAFT : 1);
       hits++; chain++;
       pop(chain >= 3 ? 'ピッタリ ' + chain : 'ピッタリ', 'plus');
+      /* 手ごたえ5つ: フラッシュ・ヒットストップ・画面ゆれ・砂ぼこり・前のめり */
+      bang();
+      freeze = 0.045;
+      shakeS();
+      dust(camX, LANE[me.lane], 5, true);
+      whipK = 1;
       Sfx.good();
     } else if (d <= W_OK) {
       me.v = Math.min(VMAX, me.v + OK);
       me.sta -= COST * (drafting() ? DRAFT : 1);
       hits++; chain = 0;
       pop('セーフ', 'plus');
+      dust(camX, LANE[me.lane], 3, false);
+      whipK = 0.5;
       Sfx.tap();
     } else {
       me.v = Math.max(VMIN, me.v - MISS);
@@ -458,6 +596,13 @@
     last = now;
     if (dt <= 0) return;
 
+    /* ヒットストップ。**時計も一緒に止める。**
+       止めないと、ムチ1発ごとに0.045秒ずつ記録に上乗せされて、
+       上手い人ほどタイムが悪くなる（14発で0.6秒ちがう）。
+       記録は el を足していくので、ここで return すれば時計も止まる */
+    if (freeze > 0) { freeze -= dt; return; }
+    if (whipK > 0) { whipK = Math.max(0, whipK - dt * 5); }
+
     if (callT > 0) { callT -= dt; if (callT <= 0) call.classList.remove('on'); }
 
     if (state === 'count') {
@@ -468,7 +613,7 @@
       } else {
         cue.hidden = true;
         state = 'run';
-        t0 = now;
+        el = 0;
         Sfx.start();
         shout('さあ、ゴール前の叩き合いだ！');
       }
@@ -477,14 +622,23 @@
     }
     if (state !== 'run') { draw(); return; }
 
-    var el = (now - t0) / 1000;
+    /* 記録は**実時間ではなく、物理を進めたぶんの合計**で取る。
+       dt は 0.05秒で頭打ちにしてあるので、画面が重い端末でコマが落ちると、
+       進んだ距離はそのぶん少ないのに時計だけ実時間で進んでしまい、
+       同じ走りでもタイムが悪く出る。_art/race/measure.js も dt を
+       足し算して測っているので、こちらを合わせる */
+    el += dt;
     timeEl.textContent = el.toFixed(2);
 
     /* --- 自分 --- */
     if (!me.fin) {
       var T = period(me.v);
       beat += dt;
-      while (beat >= T) beat -= T;
+      while (beat >= T) {
+        beat -= T;
+        /* 着地した。砂ぼこりを1つ置く（自分の脚のリズムが目でも分かるように） */
+        if (state === 'run') { dust(stage.clientWidth * 0.34, LANE[me.lane], 1, false); }
+      }
 
       /* 輪は、つぎの着地に向かって縮む */
       var sc = 2.3 - 1.3 * (beat / T);
@@ -511,6 +665,13 @@
         var u = Math.min(1, Math.max(0, f.x / DIST));
         f.v = f.r.v(u) * f.k;
         f.x += f.v * dt;
+        /* ライバルにも脚のリズムを持たせる。1枚の絵でも、
+           跳ねかたが馬ごとにずれていれば、ちゃんと4頭が走って見える */
+        var before = Math.floor(f.ph);
+        f.ph += dt / period(f.v);
+        if (Math.floor(f.ph) > before) {
+          dust((f.x - cam) * PPM, LANE[f.r.lane], 1, false);
+        }
         if (f.x >= DIST) { f.x = DIST; f.fin = el; }
       }
       /* 抜いた瞬間に実況 */
@@ -588,6 +749,7 @@
   function go() {
     cancelAnimationFrame(raf);
     build();
+    whipK = 0; freeze = 0; cam = 0;
     state = 'count';
     cd = 2.4;
     cue.hidden = false;
