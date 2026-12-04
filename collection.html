@@ -50,10 +50,14 @@
     letter-spacing: .04em; margin: 0 3px;
   }
 
-  /* ===== 札 ===== */
-  .tk-list { display: grid; gap: 14px; }
+  /* ===== 札 =====
+     ここは「並べて眺める」ところ。枚数は毎週ふえるので、小さく詰めて
+     1画面に何枚も入るようにしてある。小さいと絵の中の字は読めないので、
+     押すと大きく出る（下の .tk-zoom）。 */
+  .tk-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .tk-card {
-    background: var(--white); border: 1px solid var(--rule); border-radius: 14px;
+    position: relative; background: var(--white);
+    border: 1px solid var(--rule); border-radius: 11px;
     overflow: hidden; box-shadow: var(--sh-sm);
   }
   .tk-pic { display: block; position: relative; }
@@ -63,31 +67,60 @@
     -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
     pointer-events: none;
   }
-  .tk-guard { position: absolute; inset: 0; }
-  .tk-card-b { padding: 11px 14px 13px; position: relative; }
+  /* 絵の上の透明のふた。長押しで絵をつかませず、押すと大きく出す */
+  .tk-guard { position: absolute; inset: 0; cursor: zoom-in; }
+
+  .tk-card-b { padding: 7px 9px 9px; }
   .tk-card-b b {
-    display: block; font-family: 'Dela Gothic One', sans-serif; font-size: 16px;
-    line-height: 1.4; padding-right: 76px;
+    font-family: 'Dela Gothic One', sans-serif; font-size: 11.5px; line-height: 1.35;
+    /* レース名が長くても2行で止める */
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .tk-card-b b em {
-    font-style: normal; font-family: 'Anton', sans-serif; font-size: 12px;
+    font-style: normal; font-family: 'Anton', sans-serif; font-size: 10px;
     letter-spacing: .06em; background: var(--turf); color: var(--paper);
-    border-radius: 5px; padding: 3px 7px; margin-right: 7px; vertical-align: 2px;
+    border-radius: 4px; padding: 2px 5px; margin-right: 5px; vertical-align: 1px;
   }
   .tk-card-b i {
-    display: block; font-style: normal; font-size: 11.5px; color: var(--ink-dim);
-    margin-top: 5px;
+    display: block; font-style: normal; font-size: 10.5px;
+    color: var(--ink-dim); margin-top: 3px;
   }
+  /* 「配布中」だけ出す。ほとんどの札は終わっているので、そちらは出さない。
+     絵の上に浮かせると出馬表のいちばん大事なところを隠すので、日付のとなりに置く */
   .tk-badge {
-    position: absolute; top: 12px; right: 13px;
-    font-size: 11px; font-weight: 900; border-radius: 99px; padding: 4px 10px;
-    background: var(--rule-soft); color: var(--ink-dim);
+    display: inline-block; margin-left: 6px; vertical-align: 1px;
+    font-size: 9.5px; font-weight: 900; border-radius: 99px; padding: 2px 7px;
+    background: var(--turf); color: var(--paper);
   }
-  .tk-badge.is-live { background: var(--turf); color: var(--paper); }
 
-  @media (min-width: 600px) {
-    .tk-list { grid-template-columns: 1fr 1fr; }
+  @media (min-width: 560px) { .tk-list { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 820px) { .tk-list { grid-template-columns: repeat(4, 1fr); } }
+
+  /* ===== 押したとき、大きく出す ===== */
+  .tk-zoom {
+    position: fixed; inset: 0; z-index: 90; display: none;
+    align-items: center; justify-content: center; padding: 20px 14px 56px;
+    background: rgba(26, 30, 24, .9); cursor: zoom-out;
   }
+  .tk-zoom.is-on { display: flex; }
+  .tk-zoom img {
+    max-width: 100%; max-height: 80vh; border-radius: 8px;
+    box-shadow: 0 12px 44px rgba(0, 0, 0, .55);
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+    pointer-events: none;
+  }
+  .tk-zoom-n {
+    position: absolute; left: 14px; right: 14px; bottom: 20px;
+    text-align: center; color: #fff; font-size: 12.5px; font-weight: 900;
+  }
+  .tk-zoom-x {
+    position: absolute; top: 12px; right: 14px;
+    width: 38px; height: 38px; border: 0; border-radius: 50%;
+    background: rgba(255, 255, 255, .16); color: #fff;
+    font-size: 20px; line-height: 1; cursor: pointer;
+  }
+
 </style>
 </head>
 <body class="theme-keiba">
@@ -160,7 +193,54 @@
   </div>
 </footer>
 
+<div class="tk-zoom" id="tkZoom" aria-hidden="true">
+  <button type="button" class="tk-zoom-x" id="tkZoomX" aria-label="閉じる">&times;</button>
+  <img id="tkZoomImg" alt="">
+  <div class="tk-zoom-n" id="tkZoomName"></div>
+</div>
+
 <script src="js/afro-ticket.js"></script>
+<script>
+/* 札を押したら、その絵を大きく出す。
+   小さく並べたぶん、ここが無いと絵の中の出馬表が読めなくなる。
+   afro-ticket.js が札を並べたあとで動かすので、読みこむ順はこの下。 */
+(function () {
+  var list = document.getElementById('tkAll');
+  var box  = document.getElementById('tkZoom');
+  var pic  = document.getElementById('tkZoomImg');
+  var name = document.getElementById('tkZoomName');
+  if (!list || !box) return;
+
+  function hiraku(g) {
+    pic.src = g.getAttribute('data-pic');
+    pic.alt = (g.getAttribute('data-race') || '') + ' の記念チケット';
+    name.textContent = g.getAttribute('data-race') || '';
+    box.classList.add('is-on');
+    box.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function tojiru() {
+    box.classList.remove('is-on');
+    box.setAttribute('aria-hidden', 'true');
+    pic.removeAttribute('src');
+    document.body.style.overflow = '';
+  }
+
+  list.addEventListener('click', function (e) {
+    var g = e.target.closest('.tk-guard');
+    if (g) hiraku(g);
+  });
+  /* キーボードだけの人むけ */
+  list.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var g = e.target.closest('.tk-guard');
+    if (g) { e.preventDefault(); hiraku(g); }
+  });
+
+  box.addEventListener('click', tojiru);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') tojiru(); });
+})();
+</script>
 <script src="js/afro-ui.js"></script>
 </body>
 </html>

@@ -184,37 +184,36 @@ var TICKETS = [
     });
   }
 
-  /* 1枚ぶんの札。コレクションのページと、下の「これまでの回」で使う */
+  /* 「2026-12-06」→「12/6(日)」。コレクションは枚数が増えるので、
+     札の中では日付をできるだけ短くする */
+  function mijikai(d) {
+    var p = String(d).split('-');
+    if (p.length < 3) return d;
+    var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    return (+p[1]) + '/' + (+p[2]) + '(' + YOUBI[dt.getDay()] + ')';
+  }
+
+  /* 1枚ぶんの札。コレクションのページ（collection.html）だけで使う。
+
+     ここは「並べて眺める」ところなので、絵を主役にして字はぎりぎりまで削る。
+     競馬場と距離は絵の中に刷ってあるので出さない。
+     「配布おわり」も、ほとんどの札がそうなので出さない（配布中だけ出す）。 */
   function fuda(t) {
     var p = (t.pics || [])[0] || '';
-    var owari = over(t.until) || t.done === true;
+    var ima = !(over(t.until) || t.done === true);
     return '<div class="tk-card">' +
              (p ? '<span class="tk-pic">' +
                     '<img src="' + esc(p) + '" alt="' + esc(t.race) + ' の記念チケット" loading="lazy">' +
-                    '<span class="tk-guard"></span>' +
+                    '<span class="tk-guard" data-pic="' + esc(p) + '" ' +
+                          'data-race="' + esc(t.race) + '" role="button" tabindex="0"></span>' +
                   '</span>' : '') +
              '<div class="tk-card-b">' +
                '<b>' + (t.grade ? '<em>' + esc(t.grade) + '</em>' : '') + esc(t.race) + '</b>' +
-               '<i>' + wareki(t.date) + '　' + esc(t.place) + '　' + esc(t.course || '') + '</i>' +
-               '<span class="tk-badge' + (owari ? '' : ' is-live') + '">' +
-                 (owari ? '配布おわり' : '配布中') +
-               '</span>' +
+               '<i>' + mijikai(t.date) +
+                 (ima ? '<span class="tk-badge">配布中</span>' : '') +
+               '</i>' +
              '</div>' +
            '</div>';
-  }
-
-  /* これまでの回（チケットのページの下。多いときは3つだけ出す） */
-  var past = document.getElementById('tkPast');
-  if (past) {
-    var old = list.slice(1);
-    if (old.length) {
-      past.innerHTML = old.slice(0, 3).map(fuda).join('');
-      var more = document.getElementById('tkMore');
-      if (more) more.hidden = false;
-    } else {
-      var sec = past.closest('section');
-      if (sec) sec.hidden = true;
-    }
   }
 
   /* ぜんぶ出す（コレクションのページ） */

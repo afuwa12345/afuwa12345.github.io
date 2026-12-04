@@ -136,32 +136,6 @@
     border-top: 1px dashed var(--rule); padding-top: 11px;
   }
 
-  /* ===== これまでの回 ===== */
-  .tk-olds { display: grid; gap: 12px; }
-  .tk-card {
-    background: var(--white); border: 1px solid var(--rule); border-radius: 14px;
-    overflow: hidden; box-shadow: var(--sh-sm);
-  }
-  .tk-card .tk-pic { border: 0; border-radius: 0; }
-  .tk-card-b { padding: 10px 13px 12px; position: relative; }
-  .tk-card-b b {
-    display: block; font-family: 'Dela Gothic One', sans-serif; font-size: 15px;
-    line-height: 1.4; padding-right: 76px;
-  }
-  .tk-card-b b em {
-    font-style: normal; font-family: 'Anton', sans-serif; font-size: 11.5px;
-    letter-spacing: .06em; background: var(--turf); color: var(--paper);
-    border-radius: 5px; padding: 3px 7px; margin-right: 7px; vertical-align: 2px;
-  }
-  .tk-card-b i {
-    display: block; font-style: normal; font-size: 11.5px; color: var(--ink-dim); margin-top: 4px;
-  }
-  .tk-badge {
-    position: absolute; top: 11px; right: 12px;
-    font-size: 11px; font-weight: 900; border-radius: 99px; padding: 4px 10px;
-    background: var(--rule-soft); color: var(--ink-dim);
-  }
-  .tk-badge.is-live { background: var(--turf); color: var(--paper); }
   /* コレクションへ行くボタン（絵） */
   .tk-coll { display: block; margin: 14px 0 0; }
   .tk-coll img {
@@ -170,11 +144,6 @@
   }
   .tk-coll:active img { transform: translateY(1px); }
 
-  .tk-all-link {
-    display: block; text-align: center; margin: 14px 0 0; padding: 13px;
-    border: 1px solid var(--rule); border-radius: 12px; background: var(--white);
-    font-size: 13.5px; font-weight: 900; color: var(--ink); text-decoration: none;
-  }
 </style>
 </head>
 <body class="theme-keiba">
@@ -244,19 +213,6 @@
         預けたデータは期限がくると自動で消えるので、それまでに印刷してください。
         このチケットは遊びのもので、入場券や馬券ではありません。
       </p>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="tk">
-      <div class="sec-head">
-        <h2 class="sec-ja">これまでの回</h2>
-        <span class="sec-en">PAST</span>
-      </div>
-      <div class="tk-olds" id="tkPast"></div>
-      <a class="tk-all-link" id="tkMore" href="collection.html" hidden>コレクションを全部見る &rsaquo;</a>
     </div>
   </div>
 </section>
