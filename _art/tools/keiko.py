@@ -1,19 +1,22 @@
 # -*- coding: utf-8 -*-
-u"""重賞の傾向ページ（keiko.html）が読むデータを作る。
+u"""重賞の傾向ページ（keiko.html）が出すスライドと、その材料をそろえる。
 
     python _art/tools/keiko.py                 … 今月ぶんから年末まで
     python _art/tools/keiko.py 2027-01-01 2027-12-31   … 期間を指定
 
-もとは `carousel_web/` の台本データ。Instagram のカルーセルを作るための
-ものだったが、中身は**過去10年の集計**なので、そのままページに出せる。
+**見た目は作らない。** スライドの絵は carousel_web/index.html の中にある
+7枚のひな形（PAGES）そのもので、Instagram に出しているものと同じ。
+この道具がやるのは、そのひな形をサイトから読める形に移しかえて、
+今週のレースぶんのデータだけを置くこと。
+
+    ひな形を作りなおしたくなったら carousel_web/index.html を直してから、
+    もう一度これを走らせる。keiko.html 側をいじっても絵は変わらない。
 
 出るもの:
-    js/keiko-index.js   … レース名 → ファイル名の対応表＋見出しに出す分だけ
-    data/keiko/rNNN.json … 1レース1ファイル
-
-**1レースぶんずつ別ファイルにしている。** 全部まとめると 1.2MB あり、
-1レースしか出さないページで全部読ませるのは重すぎるため。
-ページは「今週のレース名」を決めてから、その1つだけを取りに行く。
+    js/keiko-slides.js   … ひな形7枚（fetch 先を keiko/ に書きかえたもの）
+    js/keiko-index.js    … 今週どのレースを出すかの一覧
+    keiko/*.json         … ひな形が読むデータ（期間内のレースだけに絞る）
+    keiko/画像/<キャラ>/ … そのレースで実際に出る絵だけ
 
 カレンダー（js/race-data.js）と台本では、レース名の書きかたが違うものが
 ある（天皇賞(春) ↔ 天皇賞・春 など）。下の ALIAS で寄せている。
@@ -24,11 +27,12 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'carousel_web')
-OUT = os.path.join(ROOT, 'data', 'keiko')
+OUT = os.path.join(ROOT, 'keiko')
 
 # カレンダーの書きかた → 台本の書きかた
 ALIAS = {
@@ -47,37 +51,18 @@ ALIAS = {
     u'弥生賞ディープインパクト記念': u'弥生賞',
 }
 
+# ひな形がレースごとのデータを読むファイル。中身は [{race: ...}, ...] の形。
+# **並びが大事。** 1枚目から7枚目の順。
+DATA = ['eight.json', 'slide2_show.json', 's3_show.json',
+        'ketto4_show.json', 's4_show.json', 's5_show.json', 's7_show.json']
 
-# 台本の img は「どのキャラが喋るか」を指している。絵のファイル名ではない
-IMG = {
-    'yanchaahuwa1.png': 'yancha', 'kurofuwa1.png': 'kurofuwa',
-    'ginma1.png': 'ginma', 'afuwa1.png': 'afuwa',
-    'chafuwa1.png': 'chafuwa', 'buruma1.png': 'buruma',
-}
-
-
-def who(r):
-    return IMG.get((r or {}).get('img'), '')
-
-
-def load(fn):
-    return json.load(io.open(os.path.join(SRC, fn), encoding='utf-8'))
-
-
-def by_race(fn):
-    return dict((r['race'], r) for r in load(fn))
-
-
-def r1(v):
-    u"""小数は1桁まで。JSON を小さくするため"""
-    return round(float(v), 1)
+# そのまま置くもの（小さいので絞らない）
+SONOMAMA = [u'テーマ.json', u'担当キャラ.json', u'画像一覧.json', u'台詞.json']
 
 
 def kikan():
     u"""作る期間。既定は「今月の1日から、その年の12月31日まで」。
 
-    1年ぶん全部作ると126レース402KBになる。年の終わりがけに
-    来年ぶんまで作っても、走らないレースのファイルが残るだけ。
     **年が変わったら、新しい race-data.js を入れてから走らせなおすこと。**
     """
     if len(sys.argv) >= 3:
@@ -86,16 +71,49 @@ def kikan():
     return '%04d-%02d-01' % (t.year, t.month), '%04d-12-31' % t.year
 
 
+def load(fn):
+    return json.load(io.open(os.path.join(SRC, fn), encoding='utf-8'))
+
+
+def hinagata():
+    u"""carousel_web/index.html から、7枚のひな形を取り出す。
+
+    PAGES は JSON の配列そのままの形で書かれているので、そこだけ切って読む。
+    ひな形の中の './' は carousel_web/ のことなので、サイト側の置き場に直す。
+    """
+    s = io.open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
+    a = s.index('const PAGES = ') + len('const PAGES = ')
+    seg = s[a:s.index('const RACES')].rstrip()
+    if not seg.endswith(';'):
+        raise SystemExit(u'PAGES の切り出しに失敗。index.html の作りが変わった？')
+    pages = json.loads(seg[:-1])
+    if len(pages) != 7:
+        raise SystemExit(u'ひな形が7枚ではない（%d枚）。' % len(pages))
+    return [p.replace("'./", "'keiko/") for p in pages]
+
+
+def iru_e(race, chara, imgs):
+    u"""そのレースで実際に出る絵を返す。ひな形と同じ選びかたをする。
+
+    ひな形（charaImg）は「レース名から出した数 ＋ 何枚目か」で
+    一覧の中から1枚選ぶ。同じ計算をここでしておけば、
+    使う絵だけをコピーできる（6キャラ全部で3.4MBある）。
+    """
+    lst = imgs.get(chara) or []
+    if not lst:
+        return []
+    h = 0
+    for ch in race:
+        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    return [(chara, lst[(h + no) % len(lst)]) for no in range(1, 8)]
+
+
 def main():
     FROM, TO = kikan()
     print(u'期間 %s 〜 %s' % (FROM, TO))
-    eight = by_race('eight.json')
-    sl2 = by_race('slide2_show.json')
-    s3 = by_race('s3_show.json')
-    s4 = by_race('s4_show.json')
-    s5 = by_race('s5_show.json')
-    k4 = by_race('ketto4_show.json')
+
     chara = load(u'担当キャラ.json')
+    imgs = load(u'画像一覧.json')
 
     # カレンダー
     js = io.open(os.path.join(ROOT, 'js', 'race-data.js'), encoding='utf-8').read()
@@ -103,105 +121,89 @@ def main():
         r'\{\s*date:\s*"([^"]+)",\s*name:\s*"([^"]+)",\s*grade:\s*"([^"]+)",'
         r'\s*course:\s*"([^"]+)",\s*dist:\s*"([^"]+)"', js)
 
-    if not os.path.isdir(OUT):
-        os.makedirs(OUT)
-    for f in os.listdir(OUT):
-        os.remove(os.path.join(OUT, f))
+    # どの枚のデータが、どのレースにあるか。
+    # **ひな形は自分のレースが無いと、先頭のレースを代わりに描いてしまう。**
+    # 出す枚を親の側で選ぶために、ここで持っているものを数えておく。
+    aru = [set(r['race'] for r in load(fn)) for fn in DATA]
+    daihon = aru[0]
 
-    index, made, miss, soto = {}, 0, [], 0
-    for i, (date, name, grade, course, dist) in enumerate(cal):
+    races, keys, e_iru, miss = [], set(), set(), []
+    for date, name, grade, course, dist in cal:
         if not (FROM <= date <= TO):
-            soto += 1
             continue
         key = ALIAS.get(name, name)
-        if key not in eight:
+        if key not in daihon:
             miss.append(name)
             continue
-        rid = 'r%03d' % i
+        keys.add(key)
+        c = (chara.get(key) or {}).get('chara') or 'ginma'
+        e_iru.update(iru_e(key, c, imgs))
+        maku = [i + 1 for i in range(len(DATA)) if key in aru[i]]
+        # カレンダーは「GⅠ」（全角ローマ数字）。色の決めかたは「G1」で見るので直す
+        g = grade.replace(u'Ⅰ', '1').replace(u'Ⅱ', '2').replace(u'Ⅲ', '3')
+        races.append({'d': date, 'n': name, 'k': key, 'g': g,
+                      'm': int(date[5:7]),
+                      'w': u'%s・%s' % (course, dist),
+                      's': maku})
 
-        e, s, a, b, c, kk = (eight[key], sl2.get(key), s3.get(key),
-                             s4.get(key), s5.get(key), k4.get(key))
-        d = {
-            'race': name, 'grade': grade, 'course': course, 'dist': dist,
-            'date': date,
-            'eds': e.get('eds'), 'runs': e.get('runs'),
-            'chara': chara.get(key, {}),
-            'haran': {'y0': e.get('y0'), 'pop': e.get('pop'),
-                      'num': e.get('num'), 'unit': e.get('unit'),
-                      'line': e.get('line')},
-        }
-        if s:
-            d['base'] = r1(s.get('base', 0))
-            d['t_jiku'] = s.get('title')
-            d['s_jiku'] = s.get('say')
-            d['w_jiku'] = who(s)
-            d['jiku'] = [{'axis': it['axis'], 'pv': it['pv'],
-                          'a': {'l': it['a']['l'], 's': it['a']['s'],
-                                'v': it['a']['v'], 'n': it['a']['n']},
-                          'b': {'l': it['b']['l'], 's': it['b']['s'],
-                                'v': it['b']['v'], 'n': it['b']['n']}}
-                         for it in s.get('items', [])]
-        if a:
-            d['t_kyaku'] = a.get('title')
-            d['s_kyaku'] = a.get('say')
-            d['w_kyaku'] = who(a)
-            ky = a.get('kyaku') or {}
-            if ky:
-                d['kyaku'] = {'pv': ky.get('pv'),
-                              'a': {'l': ky['a']['l'], 'v': ky['a']['v'], 'n': ky['a']['n']},
-                              'b': {'l': ky['b']['l'], 'v': ky['b']['v'], 'n': ky['b']['n']}}
-            d['steps'] = [{'l': t['l'], 'v': t['v'], 'n': t['n'], 'k': t['k']}
-                          for t in a.get('steps', [])]
-        if b:
-            d['t_ana'] = b.get('title')
-            d['s_ana'] = b.get('say')
-            d['w_ana'] = who(b)
-            d['ana'] = {'n': b.get('n'), 'n20': b.get('n20'), 'rate': b.get('rate'),
-                        'top': [{'y': t['y'], 'od': t['od'], 'p': t['p'],
-                                 'chaku': t['chaku'], 'nm': t['nm'],
-                                 'waku': t.get('waku')} for t in b.get('top', [])[:5]]}
-        if c and d.get('ana') is not None:
-            d['t_kyo'] = c.get('title')
-            d['s_kyo'] = c.get('say')
-            d['w_kyo'] = who(c)
-            d['ana']['kyotsu'] = [{'cat': t['cat'], 'lab': t['lab'], 'ka': t['ka'],
-                                   'na': t['na'], 'pa': t['pa'], 'pb': t['pb'],
-                                   'sig': t['sig']} for t in c.get('top', [])]
-        if kk:
-            rows = (kk.get('up') or []) + [x for x in (kk.get('flat') or [])
-                                           if x not in (kk.get('up') or [])]
-            seen, lst = set(), []
-            for x in rows[:6]:
-                if x['line'] in seen:
-                    continue
-                seen.add(x['line'])
-                lst.append({'line': x['line'], 'n': x['n'], 'v': r1(x['v']),
-                            'lo': x.get('lo'), 'hi': x.get('hi'),
-                            'sig': 1 if (x.get('pv_adj', 1) < 0.05) else 0})
-            if lst:
-                d['ketto'] = {'course': kk.get('course'),
-                              'base': r1(kk.get('scope_base', 0)),
-                              'n': kk.get('scope_n'), 'list': lst}
+    # ===== 置き場をきれいにする =====
+    # フォルダごと消すと OneDrive が同期中に握っていて失敗する。
+    # ファイルだけ消して、空のフォルダは残しておく。
+    for base, _, fs in os.walk(OUT):
+        for f in fs:
+            try:
+                os.remove(os.path.join(base, f))
+            except OSError:
+                pass
+    if not os.path.isdir(os.path.join(OUT, u'画像')):
+        os.makedirs(os.path.join(OUT, u'画像'))
 
-        p = os.path.join(OUT, rid + '.json')
-        io.open(p, 'w', encoding='utf-8', newline='').write(
-            json.dumps(d, ensure_ascii=False, separators=(',', ':')))
-        index[date + '|' + name] = rid
-        made += 1
+    def kaku(path, text):
+        tmp = path + '.tmp'
+        io.open(tmp, 'w', encoding='utf-8', newline='').write(text)
+        os.replace(tmp, path)
 
-    idx = (u'/* _art/tools/keiko.py が作っています。手で直さないこと。\n'
-           u'   レース「日付|名前」→ data/keiko/<id>.json */\n'
-           u'var KEIKO_INDEX = %s;\n'
-           % json.dumps(index, ensure_ascii=False, indent=0, sort_keys=True))
-    io.open(os.path.join(ROOT, 'js', 'keiko-index.js'), 'w',
-            encoding='utf-8', newline='').write(idx)
+    # データは期間内のレースだけに絞る（全部で1.2MBある）
+    for fn in DATA:
+        d = [r for r in load(fn) if r.get('race') in keys]
+        kaku(os.path.join(OUT, fn),
+             json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+    for fn in SONOMAMA:
+        shutil.copy2(os.path.join(SRC, fn), os.path.join(OUT, fn))
 
-    tot = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
-    print(u'作った %d レース / 合わせて %.0fKB（1つ平均 %.1fKB）'
-          % (made, tot / 1024., tot / 1024. / max(1, made)))
-    print(u'index %.1fKB' % (os.path.getsize(os.path.join(ROOT, 'js', 'keiko-index.js')) / 1024.))
-    print(u'\n台本に無くて作れなかった %d件:' % len(miss))
-    print(u'  ' + u'、'.join(miss))
+    for c, f in sorted(e_iru):
+        dst = os.path.join(OUT, u'画像', c)
+        if not os.path.isdir(dst):
+            os.makedirs(dst)
+        shutil.copy2(os.path.join(SRC, u'画像', c, f), os.path.join(dst, f))
+
+    # ===== ひな形と一覧 =====
+    kaku(os.path.join(ROOT, 'js', 'keiko-slides.js'),
+         u'/* _art/tools/keiko.py が carousel_web/index.html から写しています。\n'
+         u'   手で直さないこと。直すなら carousel_web/index.html の方。 */\n'
+         u'var KEIKO_SLIDES = %s;\n'
+         % json.dumps(hinagata(), ensure_ascii=False))
+
+    kaku(os.path.join(ROOT, 'js', 'keiko-index.js'),
+         u'/* _art/tools/keiko.py が作っています。手で直さないこと。\n'
+         u'   d=日付 n=サイトでの名前 k=台本での名前 g=格 m=月 w=コース\n'
+         u'   s=出せる枚（データがある枚だけ。無い枚は出さない） */\n'
+         u'var KEIKO_RACES = %s;\n'
+         % json.dumps(races, ensure_ascii=False, indent=0))
+
+    # ===== 大きさを見せる =====
+    tot = 0
+    for base, _, fs in os.walk(OUT):
+        tot += sum(os.path.getsize(os.path.join(base, f)) for f in fs)
+    sl = os.path.getsize(os.path.join(ROOT, 'js', 'keiko-slides.js'))
+    print(u'%d レース・絵 %d枚 / keiko\\ 合わせて %.0fKB'
+          % (len(races), len(e_iru), tot / 1024.))
+    print(u'ひな形 %.0fKB・一覧 %.1fKB'
+          % (sl / 1024.,
+             os.path.getsize(os.path.join(ROOT, 'js', 'keiko-index.js')) / 1024.))
+    if miss:
+        print(u'\n台本に無くて出せない %d件:' % len(miss))
+        print(u'  ' + u'、'.join(miss))
 
 
 if __name__ == '__main__':
