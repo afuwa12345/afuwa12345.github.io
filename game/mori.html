@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>アフロ盛り｜AFRO Horse</title>
-<meta name="description" content="押しているあいだアフロがふくらむ。大きいほど高得点、でも限界を超えると爆発して0点。5回の合計点を競うアフロ馬の無料チキンレースゲーム。">
+<meta name="description" content="押しているあいだアフロがふくらむ。大きいほど高得点、でも限界を超えると爆発して0点。4頭それぞれの限界を覚えて、5回の合計点を競うアフロ馬の無料チキンレースゲーム。">
 <link rel="canonical" href="https://afro-horse.com/game/mori.html">
 <link rel="icon" href="../favicon.ico">
 <meta name="theme-color" content="#08060a">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://afro-horse.com/game/mori.html">
 <meta property="og:site_name" content="AFRO Horse">
 <meta property="og:title" content="アフロ盛り｜AFRO Horse">
-<meta property="og:description" content="どこまで盛れる？ 限界を超えたら爆発して0点。5回の合計点で競う無料ゲーム。">
+<meta property="og:description" content="どこまで盛れる？ 限界を超えたら爆発して0点。4頭の限界を覚えて競う無料ゲーム。">
 <meta property="og:image" content="https://afro-horse.com/images/logo.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@AFUWA12345">
@@ -32,40 +32,109 @@
 <link rel="stylesheet" href="../css/afro-arcade.css">
 
 <style>
-  #scTitle { --bgt: url(../images/bgt/pair.webp); --veil: .66; }
+  #scTitle { --bgt: url(../images/bg/gate.webp); --veil: .66; }
 
   #scPlay { padding-bottom: 6px; }
   #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
+  /* 明るい昼の絵を使うので、.astage がかぶせてくる黒を自分で薄くする。
+     （行列のときに打ち消し忘れて、芝も馬の色も灰緑ににごらせた）
+     そのかわり、字のうしろにだけ暗い板をしく */
   #stage {
     cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
-    --sveil: .34; --bgs: url(../images/bgt/pair.webp);
+    background-color: transparent; --sveil: 0;
     display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ---- 世界 ---------------------------------------------------------
+     止まった絵の上でアフロだけがふくらむと、とたんに安く見える。
+     ここは3枚かさねて、ぜんぶ動かしている:
+       遠景 … ゆっくり左右に流れる ＋ ふくらむほど寄っていく
+       芝   … 遠景と逆むきに、すこし速く流れる（視差）
+       風   … 限界が近いほど、まわりの空気が吸いこまれていく
+     -------------------------------------------------------------------- */
+  .m-far {
+    position: absolute; inset: -6% -14%; z-index: 0;
+    background: url(../images/bg/gate.webp) center/cover no-repeat;
+    transform: translateX(var(--drift, 0px)) scale(var(--push, 1));
+    transform-origin: 50% 62%;
+    will-change: transform;
+  }
+  .m-grass {
+    position: absolute; left: -10%; right: -10%; bottom: 0; height: 34%; z-index: 1;
+    background: repeating-linear-gradient(90deg,
+      rgba(255,255,255,.10) 0 46px, rgba(0,0,0,.09) 46px 92px);
+    -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
+    mask-image: linear-gradient(to top, #000 55%, transparent);
+    transform: translateX(var(--gdrift, 0px)) scale(var(--push, 1));
+    transform-origin: 50% 100%;
+  }
+  /* 吸いこまれる空気。限界に近いほど濃く・速くなる */
+  .m-air {
+    position: absolute; inset: -30%; z-index: 2; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg at 50% 50%,
+      rgba(255,255,255,.00) 0deg 5deg, rgba(255,255,255,.26) 5deg 7deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 56%, transparent 78%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 56%, transparent 78%);
+    opacity: 0; transform: rotate(var(--spin, 0deg));
   }
 
   /* アフロ。押しているあいだ、これが大きくなる */
   .m-head {
+    position: relative; z-index: 6;
     width: 186px; height: auto; display: block;
     transform-origin: center center;
-    filter: drop-shadow(0 6px 14px rgba(0,0,0,.55));
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,.45));
     will-change: transform;
   }
 
-  /* 合図はアフロと重なるので、上のほうに出す */
-  #stage .acue { justify-content: flex-start; padding-top: 42px; }
-  #stage .acue-sub {
-    background: rgba(8, 6, 10, .72); border-radius: 999px; padding: 5px 15px;
+  /* 手を離した瞬間の、ぷるんという縮み（スカッシュ＆ストレッチ） */
+  .m-head.pop { animation: mPop .34s cubic-bezier(.22,1.4,.36,1); }
+  @keyframes mPop {
+    0%   { transform: var(--base) scale(1.06, .92); }
+    45%  { transform: var(--base) scale(.94, 1.08); }
+    100% { transform: var(--base) scale(1, 1); }
   }
+
+  /* 画面ぜんたいのフラッシュ。決めたときは白、爆発は赤 */
+  .m-flash {
+    position: absolute; inset: 0; z-index: 25; pointer-events: none;
+    background: #fff; opacity: 0;
+  }
+  .m-flash.on  { animation: mFlash .22s ease-out; }
+  .m-flash.red { background: #ff5a4a; }
+  @keyframes mFlash { 0% { opacity: .78; } 100% { opacity: 0; } }
+
+  /* 合図はアフロと重なるので、上のほうに出す */
+  #stage .acue { justify-content: flex-start; padding-top: 38px; z-index: 30; }
+  #stage .acue-big {
+    background: rgba(8, 6, 10, .78); border-radius: 12px; padding: 4px 16px;
+  }
+  #stage .acue-sub {
+    background: rgba(8, 6, 10, .78); border-radius: 999px; padding: 5px 15px;
+  }
+
+  /* つぎに出るキャラの顔。合図といっしょに出す */
+  .m-who { display: flex; align-items: center; gap: 9px; z-index: 30; }
+  .m-who img { width: 52px; height: auto; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
 
   /* あぶない合図 */
   .m-warn {
-    position: absolute; left: 0; right: 0; top: 0; z-index: 12; padding: 6px 0;
+    position: absolute; left: 0; right: 0; top: 0; z-index: 24; padding: 6px 0;
     text-align: center; font-weight: 900; font-size: 14px; letter-spacing: .06em;
     color: #1a0e16; background: var(--gold);
     opacity: 0; transition: opacity .1s;
   }
   #stage.is-warn .m-warn { opacity: 1; }
-  #stage.is-warn { box-shadow: inset 0 0 0 3px var(--red), 0 0 24px rgba(224,74,74,.4); }
+  /* あぶないときの赤わく。
+     `#stage` に inset の影を付けると、下にしいた遠景（.m-far）が上に来て
+     まるごと隠れた。いちばん上に別の枠を出す */
+  .m-ring {
+    position: absolute; inset: 0; z-index: 23; pointer-events: none;
+    border-radius: 10px; opacity: 0; transition: opacity .1s;
+    box-shadow: inset 0 0 0 3px var(--red), inset 0 0 34px rgba(224,74,74,.5);
+  }
+  #stage.is-warn .m-ring { opacity: 1; }
 
   /* 爆発のかけら */
   .m-bit {
@@ -78,13 +147,26 @@
     0%   { transform: translate(-50%, -50%) scale(.4); opacity: 1; }
     100% { transform: translate(var(--bx), var(--by)) scale(1.15); opacity: 0; }
   }
+  /* 決めたときの紙ふぶき */
+  .m-conf {
+    position: absolute; left: 50%; top: 46%; z-index: 21;
+    width: 9px; height: 13px; border-radius: 2px; pointer-events: none;
+    animation: mConf .9s ease-out forwards;
+  }
+  @keyframes mConf {
+    0%   { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--cx), var(--cy)) rotate(var(--cr)); opacity: 0; }
+  }
 
   /* 盛れた高さの表示 */
   .m-size {
-    position: absolute; left: 0; right: 0; bottom: 8px; z-index: 11; text-align: center;
-    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-size: 52px; line-height: 1;
+    position: absolute; left: 50%; bottom: 8px; z-index: 11;
+    transform: translateX(-50%); min-width: 74px; text-align: center;
+    background: rgba(8, 6, 10, .6); border-radius: 10px; padding: 0 12px;
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-size: 52px; line-height: 1.1;
     color: var(--cyan); text-shadow: 0 0 16px rgba(0,240,255,.6);
   }
+  .m-size:empty { background: none; }
   #stage.is-warn .m-size { color: var(--gold); text-shadow: 0 0 18px var(--gold); }
 
   /* 5回ぶんの記録 */
@@ -97,6 +179,15 @@
   .m-lap.done { color: var(--cyan); border-color: rgba(0,240,255,.45); text-shadow: 0 0 8px var(--cyan); }
   .m-lap.bomb { color: var(--red); border-color: rgba(224,74,74,.5); text-shadow: 0 0 8px var(--red); }
   .m-lap.now  { border-color: var(--gold); box-shadow: 0 0 12px rgba(240,190,70,.4); }
+
+  /* 4頭のくせの早見表（タイトル画面） */
+  .m-chart { width: 100%; max-width: 330px; margin: 2px auto 10px; }
+  .m-chart-row {
+    display: flex; align-items: center; gap: 8px; padding: 4px 0;
+    font-size: 12.5px; color: #e6dde2; text-align: left;
+  }
+  .m-chart-row img { width: 36px; height: auto; flex: none; }
+  .m-chart-row b { font-size: 13px; color: var(--gold); flex: none; width: 4.4em; }
 </style>
 </head>
 <body class="nav-game">
@@ -115,7 +206,8 @@
 <section class="ascreen active" id="scTitle">
   <div class="at-eye">CHICKEN RACE</div>
   <h1 class="at-logo"><img src="../images/icon/mori.webp" alt="アフロ盛り"></h1>
-  <p class="at-sub">どこまで盛れる？</p>
+  <p class="at-sub">どこまで盛れる？　4頭ぜんぶ、限界がちがう</p>
+  <div class="m-chart" id="chart"></div>
   <div class="at-best">自己ベスト <b id="gBest">—</b></div>
   <button class="abtn" type="button" id="startBtn">スタート</button>
   <button class="abtn ghost" type="button" id="howBtn">説明</button>
@@ -129,9 +221,12 @@
     <li>画面を<b>押しているあいだ</b>アフロがふくらむ</li>
     <li>手を離すと、そこまでの大きさが点になる。<b>大きいほど高得点</b></li>
     <li>ただしアフロには限界がある。超えると<b>爆発して0点</b></li>
-    <li><b>ふるえ出してカチカチ鳴ったら、限界が近い</b></li>
-    <li>どこまで行けるかは<b>キャラで決まっている</b>。ブルマはようけ盛れるがふるえてからが短い。アフワははよ爆発するが、ふるえてからがわりと長い</li>
-    <li>5回やって合計点が記録。<b>さいごの1回だけ2倍</b></li>
+    <li><b>ふるえ出してカチカチ鳴ったら、限界が近い</b>。ここからが勝負</li>
+    <li><b>ふるえ出す「早さ」はキャラごとに決まっている。</b>
+        だから、ふるえた瞬間に「この子は今日どこまでいけるか」が読める</li>
+    <li>ふるえてから爆発までの<b>持ち時間</b>もキャラでちがう。
+        アフワは約0.8秒あるが、ブルマは0.4秒しかない</li>
+    <li>4頭 → さいごにブルマがもう1回。<b>さいごの1回だけ2倍</b></li>
     </ul>
     <button class="gr-btn primary" type="button" id="howClose">とじる</button>
   </div>
@@ -148,10 +243,16 @@
   </div>
   <div class="ain grow">
     <div class="astage" id="stage">
+      <div class="m-far" id="far"></div>
+      <div class="m-grass" id="grass"></div>
+      <div class="m-air" id="air"></div>
+      <div class="m-ring"></div>
       <div class="m-warn" id="warn">はちきれそう！</div>
       <img class="m-head" id="head" src="../images/mori/afuwa_calm.webp" alt="">
       <div class="m-size" id="size"></div>
+      <div class="m-flash" id="flash"></div>
       <div class="acue" id="cue" hidden>
+        <div class="m-who" id="who" hidden><img id="whoImg" src="" alt=""></div>
         <div class="acue-big" id="cueBig"></div>
         <div class="acue-sub" id="cueSub"></div>
       </div>
@@ -171,48 +272,72 @@
 (function () {
   /* ============================================================
      アフロ盛り。
+
      ・押しているあいだアフロがふくらむ。ふくらむ速さは、
        大きくなるほど速くなる（終わりぎわほど一気にいく）
-     ・限界はキャラごとにちがう。ブルマはようけ盛れるが、
-       ふるえ出してからが短い。アフワははよ爆発するが、
-       ふるえ出してからがわりと長い。ここを覚えるのがこのゲーム
-     ・ふるえ出す割合はキャラ固定。だから手がかりとして信用できる
+     ・限界はキャラごとの幅の中からその回ごとに決まる
+     ・**ふるえ出す割合（warn）はキャラ固定。**
+       だから「ふるえ出した瞬間」に、その回の限界が逆算できる。
+       ここに気づくかどうかが、このゲームの腕前のほとんど
+     ・ふるえてから爆発までの持ち時間もキャラでちがう。
+       アフワ 0.76秒／チャフワ 0.55／ギンマ 0.51／ブルマ 0.44。
+       ブルマは人の反応の限界にわざと近づけてある
      ・離したら、その大きさが点。超えたら爆発して0点
      ・5回の合計点が記録。さいごの1回だけ2倍
+
+     むずかしさは実測ずみ（node _art/mori/measure.js 4000）。
+     てきとうに離す人 177点／ふつうに遊ぶ人 631点／上手い人 922点。
+     成績の境目はこの数字から決めてある。勘で決めると、
+     ほとんどの人が最下位か、逆に全員いちばん上になる。
      ============================================================ */
   var TURNS = 5;
   var LAST_X = 2;                     /* さいごの1回は2倍 */
   var G0 = 0.55, G1 = 0.35;           /* ふくらむ速さ = G0 + G1 * (大きさ-1) */
   var MAXS = 3.6;
 
-  /* 限界と「ふるえ出す割合」はキャラごとに決まっている。
-     warn は固定なので、ふるえは手がかりとして信用できる。
-     どっちをどこまで押せるか覚えたぶんだけ、点が伸びる。 */
-  var CHARA = [
-    { nm: 'ブルマ', f: 'buruma', lo: 2.45, hi: 3.25, warn: 0.88,
-      nat: 'ようけ盛れる。ふるえたら一瞬で離せ' },
-    { nm: 'アフワ', f: 'afuwa',  lo: 1.70, hi: 2.25, warn: 0.70,
-      nat: 'あんま盛れん。けど、ふるえてから余裕がある' }
-  ];
-  /* アフロそのものが4段階でふくらむ絵。台紙の大きさはそろえてある */
+  /* 4頭。lo〜hi が限界の幅、warn が「ふるえ出す割合」。
+     warn が固定だから、ふるえた瞬間に lim = s / warn で限界が割れる。
+     ここを乱数にすると、ふるえが手がかりでなくなって、ただの運ゲームになる。 */
+  var CHARA = {
+    afuwa:   { nm: 'アフワ',   f: 'afuwa',   lo: 1.70, hi: 2.25, warn: 0.70,
+               nat: 'あんま盛れん。けど、ふるえてから余裕がある' },
+    chafuwa: { nm: 'チャフワ', f: 'chafuwa', lo: 2.00, hi: 2.60, warn: 0.78,
+               nat: 'ちょうど真ん中。まずこの子で感じをつかめ' },
+    ginma:   { nm: 'ギンマ',   f: 'ginma',   lo: 1.85, hi: 3.05, warn: 0.80,
+               nat: 'その日しだい。ふるえるまで何も分からん' },
+    buruma:  { nm: 'ブルマ',   f: 'buruma',  lo: 2.45, hi: 3.25, warn: 0.83,
+               nat: 'ようけ盛れる。ふるえたら一瞬で離せ' }
+  };
+  /* 出る順。わざと固定にしてある。おぼえたぶんだけ点が伸びるように。
+     さいごの2倍がブルマなので、その前のブルマ（4回目）が下見になる */
+  var ORDER = ['afuwa', 'chafuwa', 'ginma', 'buruma', 'buruma'];
+
+  /* アフロそのものが4段階でふくらむ絵。台紙の大きさはそろえてある
+     （_art/mori/cut.py。16枚とも中身の中心が 150/128 にそろっている） */
   var STAGE = ['calm', 'big', 'limit', 'pop'];
   var BIG_AT = 1.38;        /* これを超えたら「ふくらんだ顔」に差しかえる */
   var VS = 0.38;            /* 絵も大きくなるので、拡大はひかえめに */
+  var FREEZE = 0.09;        /* 爆発の瞬間に止める時間（ヒットストップ） */
 
   /* 先に読ませておく。差しかわった瞬間に一拍おかないよう */
   (function () {
-    for (var i = 0; i < CHARA.length; i++) {
-      for (var k = 0; k < STAGE.length; k++) {
-        var im = new Image(); im.src = '../images/mori/' + CHARA[i].f + '_' + STAGE[k] + '.webp';
+    for (var k in CHARA) {
+      for (var i = 0; i < STAGE.length; i++) {
+        var im = new Image(); im.src = '../images/mori/' + CHARA[k].f + '_' + STAGE[i] + '.webp';
       }
     }
   })();
 
   var stage  = document.getElementById('stage');
+  var far    = document.getElementById('far');
+  var grass  = document.getElementById('grass');
+  var air    = document.getElementById('air');
+  var flash  = document.getElementById('flash');
   var head   = document.getElementById('head');
   var sizeEl = document.getElementById('size');
-  var warnEl = document.getElementById('warn');
   var cue    = document.getElementById('cue');
+  var who    = document.getElementById('who');
+  var whoImg = document.getElementById('whoImg');
   var cueBig = document.getElementById('cueBig');
   var cueSub = document.getElementById('cueSub');
   var turnEl = document.getElementById('hTurn');
@@ -221,8 +346,9 @@
   var lapsEl = document.getElementById('laps');
 
   var laps = [], turn = 0, sum = 0;
-  var s = 1, lim = 2.5, warn = 0.7, push = false, state = 'idle';
-  var raf = null, last = 0, tick = 0, chara = null, warned = false;
+  var s = 1, lim = 2.5, warn = 0.7, state = 'idle';
+  var raf = null, last = 0, tick = 0, chara = null, freeze = 0;
+  var wclock = 0;                     /* 世界を動かすための時計 */
 
   function screen(id) {
     var all = document.querySelectorAll('.ascreen');
@@ -235,13 +361,16 @@
     hash: 'アフロ盛り',
     unit: '点',
     lower: false,
+    /* 実測（measure.js 4000回）から決めた境目。
+       てきとう 177 ／ ふつう 631 ／ 上手い 922 ／ 出うる最高 約1130 */
     grades: [
-      { v: 920, name: '神の盛り' },
-      { v: 820, name: 'アフロ名人' },
-      { v: 700, name: 'なかなか盛れる' },
-      { v: 520, name: 'まあまあ' },
-      { v: 280, name: 'こわがり' },
-      { v: 0,   name: 'ぜんぶ爆発' }
+      { v: 1020, name: '神の盛り' },
+      { v: 900,  name: 'アフロ名人' },
+      { v: 760,  name: 'なかなか盛れる' },
+      { v: 600,  name: 'まあまあ' },
+      { v: 300,  name: 'こわがり' },
+      { v: 1,    name: 'おっかなびっくり' },
+      { v: 0,    name: 'ぜんぶ爆発' }
     ],
     onRetry: go
   });
@@ -259,6 +388,12 @@
   /* 見た目の大きさ。絵がすでにふくらんでいるぶん、拡大はゆるめる */
   function vs(v) { return 1 + (Math.min(MAXS, v) - 1) * VS; }
 
+  function bang(kind) {
+    flash.className = 'm-flash' + (kind === 'red' ? ' red' : '');
+    void flash.offsetWidth;
+    flash.className = 'm-flash on' + (kind === 'red' ? ' red' : '');
+  }
+
   function paintLaps() {
     var h = '';
     for (var i = 0; i < TURNS; i++) {
@@ -274,22 +409,25 @@
   }
 
   function newTurn() {
-    chara = CHARA[turn % CHARA.length];
+    chara = CHARA[ORDER[turn]];
     s = 1;
     lim = chara.lo + Math.random() * (chara.hi - chara.lo);
     warn = chara.warn;
-    push = false;
     tick = 0;
-    warned = false;
     state = 'ready';
     stage.classList.remove('is-warn');
+    stage.classList.remove('ashake');     /* 前の回の爆発のゆれが残る */
     shown = '';
+    head.classList.remove('pop');
     head.style.transform = 'scale(1)';
     face('calm');
     sizeEl.textContent = '';
     nowEl.textContent = '0';
+    air.style.opacity = 0;
     paintLaps();
     cue.hidden = false;
+    who.hidden = false;
+    whoImg.src = '../images/mori/' + chara.f + '_calm.webp';
     cueBig.textContent = chara.nm + (mult() > 1 ? '　2倍！' : '');
     cueSub.textContent = chara.nat;
   }
@@ -300,28 +438,59 @@
     sum += p;
     nowEl.textContent = p;
     face('big');
+    /* 決めた瞬間に、あぶない合図は引っこめる。
+       残すと「はちきれそう！」と「+85」が同時に出て、どっちか分からなくなる */
+    stage.classList.remove('is-warn');
+    air.style.opacity = 0;
+
+    /* 手ごたえ: フラッシュ ＋ 紙ふぶき ＋ ぷるんと縮む ＋ 音 */
+    bang('white');
+    head.style.setProperty('--base', 'scale(' + vs(s) + ')');
+    head.classList.remove('pop'); void head.offsetWidth; head.classList.add('pop');
+    confetti(p >= 150 ? 16 : 9);
     Sfx.good();
+
     state = 'wait';
     paintLaps();
     cue.hidden = false;
+    who.hidden = true;
     cueBig.textContent = '+' + p;
-    cueSub.textContent = p >= 200 ? 'ようやった！' : p >= 120 ? 'ええ感じ' : 'ちょっと早いて';
+    cueSub.textContent = p >= 170 ? 'ギリギリや！' : p >= 110 ? 'ええ感じ' : 'ちょっと早いて';
     setTimeout(next, 1000);
+  }
+
+  function confetti(n) {
+    var col = ['#ffd60a', '#00f0ff', '#ff2bd6', '#12d17a', '#ff8a3d'];
+    for (var i = 0; i < n; i++) {
+      var c = document.createElement('div');
+      c.className = 'm-conf';
+      var a = Math.random() * Math.PI * 2;
+      var d = 70 + Math.random() * 90;
+      c.style.background = col[i % col.length];
+      c.style.setProperty('--cx', (Math.cos(a) * d) + 'px');
+      c.style.setProperty('--cy', (Math.sin(a) * d * 0.8 + 40) + 'px');
+      c.style.setProperty('--cr', (Math.random() * 720 - 360) + 'deg');
+      stage.appendChild(c);
+      (function (el) { setTimeout(function () { el.remove(); }, 1000); })(c);
+    }
   }
 
   function boom() {
     laps[turn] = 0;
     state = 'wait';
+    freeze = FREEZE;                 /* ヒットストップ。一拍止めてから散らす */
     face('pop');
+    bang('red');
     Sfx.bad();
     stage.classList.remove('ashake'); void stage.offsetWidth; stage.classList.add('ashake');
     stage.classList.remove('is-warn');
+    air.style.opacity = 0;
 
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 14; i++) {
       var b = document.createElement('div');
       b.className = 'm-bit';
-      var a = (Math.PI * 2 * i) / 12 + Math.random() * 0.4;
-      var d = 90 + Math.random() * 70;
+      var a = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
+      var d = 90 + Math.random() * 80;
       b.style.setProperty('--bx', (Math.cos(a) * d - 11) + 'px');
       b.style.setProperty('--by', (Math.sin(a) * d - 11) + 'px');
       stage.appendChild(b);
@@ -332,6 +501,7 @@
     nowEl.textContent = '0';
     paintLaps();
     cue.hidden = false;
+    who.hidden = true;
     cueBig.textContent = 'ボンッ！';
     cueSub.textContent = '盛りすぎた';
     setTimeout(next, 1200);
@@ -348,18 +518,30 @@
     newTurn();
   }
 
+  /* 世界を動かす。遊んでいないあいだも止めない（止まると安く見える） */
+  function world(dt, pressure) {
+    wclock += dt;
+    far.style.setProperty('--drift', (Math.sin(wclock * 0.22) * 16).toFixed(1) + 'px');
+    far.style.setProperty('--push', (1 + pressure * 0.12).toFixed(3));
+    grass.style.setProperty('--gdrift', (-Math.sin(wclock * 0.22) * 30).toFixed(1) + 'px');
+    grass.style.setProperty('--push', (1 + pressure * 0.12).toFixed(3));
+  }
+
   function step(now) {
     raf = requestAnimationFrame(step);
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (dt <= 0 || state !== 'grow') return;
+    if (dt <= 0) return;
+
+    if (freeze > 0) { freeze -= dt; return; }     /* ヒットストップ中は何も動かさない */
+
+    if (state !== 'grow') { world(dt, 0); return; }
 
     s += (G0 + G1 * (s - 1)) * dt;
 
     var r = s / lim;                 /* 限界までどれくらい来たか */
     var danger = r >= warn;
     stage.classList.toggle('is-warn', danger);
-    if (danger && !warned) { warned = true; }
     face(danger ? 'limit' : (s >= BIG_AT ? 'big' : 'calm'));   /* 絵でも知らせる */
 
     /* ふるえ。限界に近いほど大きくゆれる */
@@ -368,6 +550,12 @@
     var dy = sh ? (Math.random() - 0.5) * sh * 14 : 0;
     head.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + vs(s) + ')';
     sizeEl.textContent = pts(s);
+
+    /* 世界も、ふくらむぶんだけ寄っていく。空気は限界に近いほど強く回る */
+    var press = Math.min(1, (s - 1) / 2.2);
+    world(dt, press);
+    air.style.opacity = (sh * 0.5).toFixed(2);
+    air.style.setProperty('--spin', (wclock * (40 + sh * 320)).toFixed(1) + 'deg');
 
     /* カチカチ。近いほど速くなる */
     if (danger) {
@@ -381,14 +569,13 @@
   function down() {
     if (state === 'ready') {
       state = 'grow';
-      push = true;
       cue.hidden = true;
       face('calm');
       Sfx.tap();
     }
   }
   function up() {
-    if (state === 'grow') { push = false; bank(); }
+    if (state === 'grow') { bank(); }
   }
 
   stage.addEventListener('pointerdown', function (e) { e.preventDefault(); down(); });
@@ -405,7 +592,7 @@
 
   function go() {
     cancelAnimationFrame(raf);
-    laps = []; turn = 0; sum = 0;
+    laps = []; turn = 0; sum = 0; freeze = 0;
     newTurn();
     screen('scPlay');
     Sfx.bgm('mori');
@@ -414,6 +601,20 @@
   }
 
   document.getElementById('startBtn').addEventListener('click', function () { Sfx.unlock(); go(); });
+
+  /* タイトルに4頭のくせを並べる。どれがどれだけ盛れるかは、
+     遊ぶ前に見えていたほうが「覚えるゲーム」として成立する */
+  (function () {
+    var h = '';
+    var keys = ['afuwa', 'chafuwa', 'ginma', 'buruma'];
+    for (var i = 0; i < keys.length; i++) {
+      var c = CHARA[keys[i]];
+      h += '<div class="m-chart-row">' +
+           '<img src="../images/mori/' + c.f + '_calm.webp" alt="">' +
+           '<b>' + c.nm + '</b><span>' + c.nat + '</span></div>';
+    }
+    document.getElementById('chart').innerHTML = h;
+  })();
 
   var snd = document.getElementById('sndBtn');
   function paintSnd() {
