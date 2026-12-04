@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ページが見つかりません｜AFRO Horse</title>
+<meta name="robots" content="noindex, follow">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.ico">
+<meta name="theme-color" content="#14583A">
+
+<!-- このページは /game/なんとか.html のような深いURLでも出る。
+     だから中のリンクと読みこみは、ぜんぶ / から始める絶対パスにしてある。
+     相対パスにすると、深いところで出たときに絵もCSSも全部こわれる。 -->
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+  /* どのURLで404になったかを数える。消したページへの古いリンクを見つけるため */
+  gtag('event', 'page_not_found', { page_path: location.pathname + location.search });
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
+<link rel="stylesheet" href="/css/afro.css">
+
+<style>
+  .nf { text-align: center; padding: 8px 0 4px; }
+  .nf-face {
+    width: 168px; height: auto; display: block; margin: 0 auto 10px;
+    animation: nf-wobble 2.4s ease-in-out infinite;
+  }
+  @keyframes nf-wobble {
+    0%, 100% { transform: rotate(-4deg) translateY(0); }
+    50%      { transform: rotate(4deg)  translateY(-6px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-face { animation: none; }
+  }
+  /* afro.css の `.doc p` に字の大きさを上書きされるので、
+     こちらも .doc .panel から書いて詳しさで勝たせる */
+  .doc .panel .nf-code {
+    font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px, 18vw, 104px);
+    line-height: .9; letter-spacing: .04em; color: #14583A; margin: 0;
+  }
+  .doc .panel .nf-lead { font-size: 1.05rem; font-weight: 700; margin: 10px 0 4px; }
+  .doc .panel .nf-sub { font-size: .9rem; color: #5b6b60; margin: 0 0 18px; line-height: 1.8; }
+  .nf-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .nf-btn {
+    display: inline-block; padding: 12px 22px; border-radius: 999px;
+    font-weight: 900; text-decoration: none; border: 3px solid #14583A;
+    color: #14583A; background: #fff;
+  }
+  .nf-btn.is-main { background: #14583A; color: #fff; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="/index.html" class="nav-logo">AFRO<em>Horse</em></a>
+    <div class="nav-links">
+      <a href="/keiba.html">KEIBA</a>
+      <a href="/comic.html">COMIC</a>
+      <a href="/game.html">GAME</a>
+      <a href="/world.html">WORLD</a>
+      <a href="/sns.html">SNS</a>
+    </div>
+  </div>
+</nav>
+
+<header class="phead" data-bg="404">
+  <div class="phead-en">NOT FOUND</div>
+  <h1 class="phead-ja">ページが見つかりません</h1>
+  <p class="phead-sub">アフワも、どこにあるのか分からんくなってます</p>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="doc">
+      <div class="panel nf">
+        <img class="nf-face" src="/images/mori/afuwa_limit.webp"
+             alt="こまっているアフワ" width="300" height="257">
+        <p class="nf-code">404</p>
+        <p class="nf-lead">さがしているページは、見つかりませんでした。</p>
+        <p class="nf-sub">
+          住所（URL）がまちがっているか、ページの名前が変わったか、<br>
+          もう置いていないページかもしれません。
+        </p>
+        <div class="nf-btns">
+          <a class="nf-btn is-main" href="/index.html">トップへ</a>
+          <a class="nf-btn" href="/game.html">あそぶ</a>
+          <a class="nf-btn" href="/comic.html">マンガ</a>
+          <a class="nf-btn" href="/keiba.html">競馬</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+<div class="wrap">
+  <nav class="axes mini" aria-label="4つの入口">
+    <a class="axis ax-keiba" href="/keiba.html" data-bg="01"><span class="axis-en">KEIBA</span><span class="axis-ja">競馬</span></a>
+    <a class="axis ax-comic" href="/comic.html" data-bg="02"><span class="axis-en">COMIC</span><span class="axis-ja">マンガ</span></a>
+    <a class="axis ax-game" href="/game.html" data-bg="03"><span class="axis-en">GAME</span><span class="axis-ja">あそぶ</span></a>
+    <a class="axis ax-world" href="/world.html" data-bg="04"><span class="axis-en">AFRO<br>WORLD</span><span class="axis-ja">キャラと遊び場</span></a>
+    <a class="axis ax-sns" href="/sns.html" data-bg="05"><span class="axis-en">SNS</span><span class="axis-ja">スタンプ・グッズ</span></a>
+  </nav>
+</div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-logo">AFRO<em>Horse</em></div>
+    <div class="f-tag">WIN WITH STYLE</div>
+    <div class="f-links">
+      <a href="/keiba.html">競馬</a>
+      <a href="/comic.html">マンガ</a>
+      <a href="/game.html">あそぶ</a>
+      <a href="/world.html">アフロワールド</a>
+      <a href="/sns.html">スタンプ・グッズ</a>
+      <a href="/about.html">運営者情報</a>
+      <a href="/contact.html">お問い合わせ</a>
+      <a href="/privacy.html">プライバシー</a>
+      <a href="/terms.html">利用規約</a>
+      <a href="/disclaimer.html">免責事項</a>
+    </div>
+    <div class="f-copy">© 2026 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
+  </div>
+</footer>
+
+</body>
+</html>
