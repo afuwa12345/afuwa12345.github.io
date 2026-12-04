@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今週の重賞の傾向｜過去10年を並べただけ - AFRO Horse</title>
+<meta name="description" content="今週の重賞について、過去10年ぶんの結果を集計しました。人気・脚質・ローテ・枠順・血統。予想ではなく、起きたことだけを並べています。">
+<link rel="icon" href="favicon.ico">
+<meta name="theme-color" content="#15120F">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
+<link rel="stylesheet" href="css/afro.css">
+
+<style>
+  /* ============================================================
+     重賞の傾向。Instagram のカルーセルをそのままウェブに持ってきた形。
+     縦に積むと4000pxを超えてしまうので、**横にめくる**。
+     色はサイト本体の明るい緑ではなく、台本と同じ暗い色でいく。
+     ============================================================ */
+  /* 色は .kk-wrap に置く。変数は下にしか流れないので、
+     .kk に書くと親の .kk-wrap が自分の背景色を読めない */
+  .kk-wrap {
+    --bg:   #15120F;   --bg2:  #221C16;   --bg3: #2C241C;
+    --acc:  #E0562F;   --acc2: #D9B271;
+    --tx:   #F4EFE6;   --sub:  #9D8D7C;   --line: rgba(244,239,230,.12);
+    --ng:   #6E635A;
+    background: var(--bg); padding: 2px 0 4px;
+  }
+  .kk {
+    max-width: 720px; margin: 0 auto; color: var(--tx);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+  }
+
+  /* ===== 上の帯：レース名と、同じ週のきりかえ ===== */
+  .kk-top { padding: 16px 16px 0; }
+  .kk-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .kk-tabs::-webkit-scrollbar { display: none; }
+  .kk-tab {
+    flex: 0 0 auto; border: 1px solid var(--line); background: transparent;
+    color: var(--sub); border-radius: 99px; padding: 7px 14px;
+    font: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
+  }
+  .kk-tab.is-on { background: var(--acc); border-color: var(--acc); color: #fff; }
+
+  /* ===== めくる場所 ===== */
+  .kk-deck {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 4px 16px 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .kk-deck::-webkit-scrollbar { display: none; }
+  .kk-card {
+    flex: 0 0 100%; scroll-snap-align: center; position: relative;
+    background: linear-gradient(170deg, var(--bg2), var(--bg3));
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 18px 18px;
+    /* 画面におさめる。ここを min-height にすると、いちばん中身の多いカードに
+       全部のカードが引っぱられて、画面からはみ出す */
+    height: clamp(430px, calc(100vh - 215px), 640px);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  /* 上ぶちの細い光。これがあるだけで「スライド」に見える */
+  .kk-card::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, var(--acc), var(--acc2));
+  }
+  .kk-no {
+    position: absolute; right: 16px; top: 15px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 12px;
+    letter-spacing: .18em; color: var(--sub);
+  }
+  .kk-cap {
+    font-family: 'Bebas Neue', sans-serif; font-size: 11.5px;
+    letter-spacing: .22em; color: var(--acc2); margin: 0 0 9px;
+  }
+  .kk-h {
+    font-family: 'Dela Gothic One', sans-serif; font-size: 19px;
+    line-height: 1.45; margin: 0 0 4px;
+  }
+  .kk-h em { font-style: normal; color: var(--acc); }
+  .kk-sub { font-size: 11.5px; color: var(--sub); line-height: 1.75; margin: 6px 0 14px; }
+  .kk-sub b { color: var(--tx); }
+  /* はみ出すカード（馬が6頭ならぶところなど）は、中だけ縦に動かす */
+  .kk-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .kk-main::-webkit-scrollbar { display: none; }
+
+  /* ===== 台詞とキャラ ===== */
+  .kk-talk {
+    display: flex; align-items: flex-end; gap: 10px; margin: 14px -4px -6px 0;
+  }
+  .kk-talk img { width: 74px; height: auto; flex: 0 0 auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+  .kk-bub {
+    position: relative; flex: 1 1 auto; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.75;
+    color: var(--tx); margin-bottom: 12px;
+  }
+  .kk-bub b { color: var(--acc2); }
+  .kk-bub::after {
+    content: ''; position: absolute; right: -6px; bottom: 13px; width: 10px; height: 10px;
+    background: var(--bg); border-right: 1px solid var(--line); border-top: 1px solid var(--line);
+    transform: rotate(45deg);
+  }
+
+  /* ===== 1枚目：表紙 ===== */
+  .kk-face { justify-content: center; text-align: center; }
+  .kk-g {
+    display: inline-block; font-family: 'Anton', sans-serif; font-size: 13px;
+    letter-spacing: .1em; background: var(--acc); color: #fff;
+    border-radius: 4px; padding: 4px 12px;
+  }
+  .kk-race {
+    font-family: 'Dela Gothic One', sans-serif; font-size: clamp(27px, 8.5vw, 38px);
+    line-height: 1.2; margin: 14px 0 0;
+  }
+  .kk-when { font-size: 13px; color: var(--acc2); margin: 12px 0 0; letter-spacing: .04em; }
+  .kk-runs {
+    font-size: 11.5px; color: var(--sub); margin: 16px 0 0;
+    padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .kk-face img {
+    width: clamp(110px, 34vw, 160px); margin: 8px auto 0; display: block;
+    filter: drop-shadow(0 10px 22px rgba(0,0,0,.55));
+  }
+
+  /* ===== 年ごとの人気 ===== */
+  .kk-years { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .kk-y { border-radius: 9px; padding: 9px 2px 7px; text-align: center; background: rgba(244,239,230,.05); }
+  .kk-y b { display: block; font-family: 'Anton', sans-serif; font-size: 21px; line-height: 1; color: var(--sub); }
+  .kk-y i { display: block; font-style: normal; font-size: 9.5px; color: var(--sub); margin-top: 5px; opacity: .7; }
+  .kk-y.p2 b { color: var(--acc2); }
+  .kk-y.p3 { background: rgba(224,86,47,.16); }
+  .kk-y.p3 b { color: var(--acc); }
+
+  /* ===== 棒 ===== */
+  .kk-ax { margin: 0 0 13px; }
+  .kk-ax:last-child { margin-bottom: 0; }
+  .kk-ax-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 7px; }
+  .kk-ax-n { font-size: 12.5px; font-weight: 900; letter-spacing: .04em; }
+  .kk-sig { font-size: 10px; font-weight: 900; border-radius: 99px; padding: 3px 9px; white-space: nowrap; }
+  .kk-sig.s2 { background: var(--acc); color: #fff; }
+  .kk-sig.s1 { background: rgba(217,178,113,.2); color: var(--acc2); }
+  .kk-sig.s0 { background: rgba(244,239,230,.07); color: var(--ng); }
+  .kk-row { display: grid; grid-template-columns: 78px 1fr 56px; gap: 8px; align-items: center; margin-bottom: 5px; }
+  .kk-row-l { font-size: 11px; font-weight: 900; line-height: 1.25; }
+  .kk-row-l i { display: block; font-style: normal; font-size: 9.5px; color: var(--sub); font-weight: 500; }
+  .kk-track { position: relative; height: 20px; background: rgba(244,239,230,.07); border-radius: 4px; overflow: hidden; }
+  .kk-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--ng); }
+  .kk-row.hi .kk-fill { background: linear-gradient(90deg, var(--acc), #F07A4E); }
+  .kk-base { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--acc2); opacity: .9; }
+  .kk-row-v { font-family: 'Anton', sans-serif; font-size: 14px; text-align: right; }
+  .kk-row-v i { display: block; font-style: normal; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 9.5px; color: var(--sub); }
+
+  /* ===== 馬の列 ===== */
+  .kk-horse {
+    display: grid; grid-template-columns: 24px 1fr auto; gap: 9px; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid var(--line);
+  }
+  .kk-horse:last-child { border-bottom: 0; }
+  .kk-waku {
+    width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center;
+    font-family: 'Anton', sans-serif; font-size: 12px;
+  }
+  .kk-hn { font-size: 12.5px; font-weight: 900; line-height: 1.3; }
+  .kk-hn i { display: block; font-style: normal; font-size: 9.5px; color: var(--sub); font-weight: 500; margin-top: 2px; }
+  .kk-od { font-family: 'Anton', sans-serif; font-size: 17px; color: var(--acc); text-align: right; }
+  .kk-od i { display: block; font-style: normal; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 9px; color: var(--sub); }
+
+  /* ===== ならべた列 ===== */
+  .kk-li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .kk-li:last-child { border-bottom: 0; }
+  .kk-li-l { font-size: 12px; font-weight: 900; line-height: 1.4; }
+  .kk-li-l i { display: block; font-style: normal; font-size: 9.5px; color: var(--sub); font-weight: 500; margin-top: 3px; }
+  .kk-li-r { text-align: right; white-space: nowrap; }
+  .kk-li-r b { font-family: 'Anton', sans-serif; font-size: 16px; color: var(--acc2); }
+  .kk-li-r i { display: block; font-style: normal; font-size: 9px; color: var(--sub); }
+
+  /* ===== おことわり ===== */
+  .kk-note { font-size: 11.5px; color: var(--sub); line-height: 2; }
+  .kk-note b { color: var(--tx); }
+
+  /* ===== 下の操作 ===== */
+  .kk-bar { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 16px 20px; }
+  .kk-arw {
+    width: 36px; height: 36px; flex: 0 0 auto; border: 1px solid var(--line);
+    background: transparent; color: var(--tx); border-radius: 50%;
+    font-size: 15px; line-height: 1; cursor: pointer;
+  }
+  .kk-arw:disabled { opacity: .3; cursor: default; }
+  .kk-dots { display: flex; gap: 7px; }
+  .kk-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(244,239,230,.22); transition: all .18s; }
+  .kk-dot.is-on { background: var(--acc); width: 20px; border-radius: 99px; }
+
+  .kk-empty { text-align: center; padding: 70px 20px; color: var(--sub); font-size: 13.5px; line-height: 2.1; }
+
+  @media (min-width: 620px) {
+    .kk-card { padding: 24px 24px 20px; }
+    .kk-h { font-size: 21px; }
+    .kk-talk img { width: 90px; }
+  }
+</style>
+</head>
+<body class="theme-keiba">
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="index.html" class="nav-logo">AFRO<em>Horse</em></a>
+    <div class="nav-links">
+      <a href="keiba.html">KEIBA</a>
+      <a href="comic.html">COMIC</a>
+      <a href="game.html">GAME</a>
+      <a href="world.html">WORLD</a>
+      <a href="sns.html">SNS</a>
+    </div>
+  </div>
+</nav>
+
+<div class="kk-wrap">
+  <div class="kk">
+    <div class="kk-top"><div id="kkTabs" class="kk-tabs" hidden></div></div>
+    <div id="kkDeck" class="kk-deck">
+      <div class="kk-empty">読み込んでいます…</div>
+    </div>
+    <div class="kk-bar">
+      <button type="button" class="kk-arw" id="kkPrev" aria-label="前へ">&lsaquo;</button>
+      <div class="kk-dots" id="kkDots"></div>
+      <button type="button" class="kk-arw" id="kkNext" aria-label="次へ">&rsaquo;</button>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <a class="backlink" href="keiba.html">&larr; 競馬にもどる</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-logo">AFRO<em>Horse</em></div>
+    <div class="f-tag">WIN WITH STYLE</div>
+    <div class="f-links">
+      <a href="keiba.html">競馬</a>
+      <a href="comic.html">マンガ</a>
+      <a href="game.html">あそぶ</a>
+      <a href="world.html">アフロワールド</a>
+      <a href="sns.html">スタンプ・グッズ</a>
+      <a href="about.html">運営者情報</a>
+      <a href="contact.html">お問い合わせ</a>
+      <a href="privacy.html">プライバシー</a>
+      <a href="terms.html">利用規約</a>
+      <a href="disclaimer.html">免責事項</a>
+    </div>
+    <div class="f-copy">© 2026 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
+  </div>
+</footer>
+
+<script src="js/keiko-index.js"></script>
+<script src="js/afro-ui.js"></script>
+<script src="js/keiko.js"></script>
+</body>
+</html>
