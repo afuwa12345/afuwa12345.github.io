@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロつみき｜AFRO Horse</title>
+<meta name="description" content="落ちてくるアフロのかたまりを回して寄せて、横1列をそろえて消す無料パズルゲーム。テトリスと同じ遊びかた。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/tsumiki.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/tsumiki.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロつみき｜AFRO Horse">
+<meta property="og:description" content="落ちてくるアフロのかたまりを回して寄せて、横1列そろえて消す無料パズルゲーム。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/tsumiki.webp); --veil: .44; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- 夜の牧場 ---------- */
+
+  /* 絵は .astage ではなく中の層に貼る。
+     .astage の黒 0.3 をかぶせたままだと夜空がただの灰色になるので消す */
+  #stage {
+    --sveil: 0;
+    background-color: #0a0a1e;
+    overflow: hidden; touch-action: none;
+    container-type: size;
+    /* 箱は下づけ。背景の下のほうに牧場（草・柵・納屋）が描いてあるので、
+       まんなかに置くと宙に浮いて見える。下にそろえると地面に立つ */
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 6px;
+  }
+
+  /* 夜空。ゆっくり左右に流す。
+     はみ出すぶんを作ってから動かすので、ふちは出てこない */
+  .t-sky {
+    position: absolute; top: 0; bottom: 0; left: -7%; right: -7%;
+    /* 下づけ。横長の画面だと cover が上下を切るので、まん中にすると
+       牧場（草・柵・納屋）が切り落とされて、ただの夜空になる。
+       箱は下に立っているので、合わせるのは下 */
+    background: url(../images/bg/tsumiki.webp) center bottom / cover no-repeat;
+    animation: tSky 54s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+  @keyframes tSky { from { transform: translateX(-3.2%); } to { transform: translateX(3.2%); } }
+
+  /* 星。夜空と別の速さで流す（これが遠近になる）。
+     列が消えたら .lit を立てて、いくつか光らせる */
+  .t-stars { position: absolute; inset: -4% -10%; z-index: 1; pointer-events: none;
+             animation: tStars 38s linear infinite alternate; }
+  @keyframes tStars { from { transform: translate3d(2.6%, 0, 0); } to { transform: translate3d(-2.6%, 0, 0); } }
+  .t-star {
+    position: absolute; border-radius: 50%; background: #fff;
+    opacity: .5; transition: opacity .3s, transform .3s;
+  }
+  .t-stars.lit .t-star {
+    opacity: 1; transform: scale(2.3);
+    box-shadow: 0 0 9px #fff, 0 0 18px var(--cyan);
+    transition: opacity .12s, transform .12s;
+  }
+
+  /* ---------- 箱とよこの帯 ---------- */
+
+  .t-wrap { position: relative; z-index: 3; display: flex; align-items: flex-end; gap: 0; }
+
+  /* たての細い箱。中はうっすら暗くして、夜空が透けて見えるくらいにする。
+     真っ黒にすると、せっかくの背景が箱のところだけ消える */
+  .t-box {
+    position: relative;
+    background: rgba(10, 8, 30, .52);
+    border: 2px solid rgba(255, 255, 255, .34);
+    border-radius: 7px;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, .55), 0 10px 26px rgba(0, 0, 0, .5);
+    overflow: hidden;
+  }
+  .t-box canvas { display: block; position: relative; z-index: 2; }
+
+  /* 天井が近いときに、箱のふちが赤く脈うつ */
+  .t-box.danger { border-color: rgba(255, 8, 68, .9);
+                  box-shadow: inset 0 0 26px rgba(255, 8, 68, .3), 0 0 22px rgba(255, 8, 68, .45);
+                  animation: tDanger .62s ease-in-out infinite alternate; }
+  @keyframes tDanger { to { border-color: rgba(255, 214, 10, .75); } }
+
+  /* 画面ゆれ。置いたとき・消えたとき */
+  .t-wrap.sh { animation: tSh .26s; }
+  .t-wrap.sh2 { animation: tSh2 .36s; }
+  @keyframes tSh {
+    0%,100% { transform: translate(0,0); } 35% { transform: translate(0, 4px); }
+    70% { transform: translate(0, -2px); }
+  }
+  @keyframes tSh2 {
+    0%,100% { transform: translate(0,0); }
+    18% { transform: translate(-6px, 3px); } 42% { transform: translate(5px, -3px); }
+    68% { transform: translate(-3px, 2px); }
+  }
+
+  /* 消えた瞬間の光。箱いっぱいに白く走る */
+  .t-flash {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.9), rgba(255,255,255,0));
+  }
+  .t-flash.on { animation: tFlash .34s ease-out; }
+  @keyframes tFlash { from { opacity: .9; } to { opacity: 0; } }
+
+  /* とびちる粒 */
+  .t-sp {
+    position: absolute; width: 7px; height: 7px; border-radius: 2px;
+    z-index: 6; pointer-events: none;
+    animation: tSp .6s ease-out forwards;
+  }
+  @keyframes tSp { to { transform: translate3d(var(--dx), var(--dy), 0) rotate(240deg) scale(.2); opacity: 0; } }
+
+  /* 点の浮き */
+  .t-fl {
+    position: absolute; z-index: 8; pointer-events: none; white-space: nowrap;
+    font: 800 clamp(15px, 5cqw, 25px)/1 'Bebas Neue', 'Noto Sans JP', sans-serif;
+    color: var(--gold); text-shadow: 0 0 10px rgba(255,214,10,.85), 0 2px 3px rgba(0,0,0,.7);
+    animation: tFl .8s ease-out forwards;
+  }
+  @keyframes tFl {
+    0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+    22% { transform: translate(-50%, -74%) scale(1.16); opacity: 1; }
+    100% { transform: translate(-50%, -160%) scale(1); opacity: 0; }
+  }
+
+  /* ---------- よこの帯（つぎのかたまり・アフワ） ---------- */
+
+  .t-side { position: relative; display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-end; }
+
+  .t-next { width: 100%; }
+  .t-next-l {
+    display: block; text-align: center;
+    font: 800 11px/1.5 'Bebas Neue', 'Noto Sans JP', sans-serif; letter-spacing: .14em;
+    color: #6ff7ff; text-shadow: 0 0 8px rgba(0, 240, 255, .75);
+  }
+  .t-next-b {
+    width: 100%; aspect-ratio: 1/.74; border-radius: 6px;
+    background: rgba(10, 8, 30, .55); border: 1px solid rgba(255, 255, 255, .22);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .t-next-b canvas { display: block; width: 100%; height: 100%; }
+
+  /* アフワ。箱のよこに立って、ようすを見ている */
+  .t-afuwa { width: 100%; margin-top: auto; line-height: 0; }
+  .t-afuwa img {
+    width: 100%; height: auto; display: block;
+    filter: drop-shadow(0 4px 7px rgba(0, 0, 0, .6));
+  }
+  /* ふだんは、ゆっくり呼吸しているだけ */
+  .t-afuwa.wait img { animation: tBreathe 2.9s ease-in-out infinite; }
+  @keyframes tBreathe {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    50% { transform: translateY(-2px) scale(.995, 1.012); }
+  }
+  /* よろこぶ。跳ねる */
+  .t-afuwa.cheer img { animation: tCheer .42s cubic-bezier(.2, 1.5, .4, 1) 2; }
+  @keyframes tCheer {
+    0% { transform: translateY(0) scale(1, 1); }
+    35% { transform: translateY(-16%) scale(.93, 1.1); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+  /* 心配。小さく震える */
+  .t-afuwa.worry img { animation: tWorry .26s ease-in-out infinite alternate; }
+  @keyframes tWorry { from { transform: translateX(-1.6px); } to { transform: translateX(1.6px); } }
+  /* 潰れた。下にずしんと落ちる */
+  .t-afuwa.flat img { animation: tFlat .3s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes tFlat { from { transform: translateY(-26%) scale(1.1, .8); } }
+
+  /* ---------- 掛け声 ---------- */
+  /* 遊んでいる最中は、箱のまんなかをふさがない。
+     ここを隠されると、どこが空いているのか分からなくなる */
+  /* 掛け声は、出していないあいだは消しておく。
+     共通CSS（afro-arcade.css）の .acue には、消す決まりが入っていない。
+     ここを書かないと、いちど出た字が箱の上に残りつづける */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 9; }
+  .acue.on { opacity: 1; }
+  .acue .acue-big, .acue .acue-sub {
+    background: rgba(8, 6, 24, .72); border-radius: 9px; padding: 2px 13px;
+  }
+  .acue.low { justify-content: flex-start; padding: 8px 6px 0; gap: 4px; }
+  .acue.low .acue-big { font-size: 20px; }
+  .acue.low .acue-sub { font-size: 12.5px; }
+
+  /* ---------- ボタン ---------- */
+
+  .t-pad {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 6px; width: min(330px, 94vw); margin: 7px auto 0;
+  }
+  .t-pad button {
+    aspect-ratio: 1/.82; border: 0; border-radius: 11px;
+    background: rgba(255, 255, 255, .11);
+    border: 2px solid rgba(255, 255, 255, .2);
+    color: #fff; cursor: pointer;
+    font: 700 15px/1 'Noto Sans JP', sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    transition: background .1s, transform .1s;
+  }
+  .t-pad button b { font-size: 21px; line-height: 1; }
+  .t-pad button em {
+    font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
+    color: #cfc6cc;
+  }
+  .t-pad button:active, .t-pad button.lit {
+    background: var(--gold); color: #1a0e06; transform: scale(.93);
+  }
+  .t-pad button:active em, .t-pad button.lit em { color: #3b2a06; }
+  /* 回すボタンだけ目立たせる。いちばん押す */
+  .t-pad button.rot { background: rgba(0, 240, 255, .17); border-color: rgba(0, 240, 255, .45); }
+
+  .ahud-val.lv { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); }
+
+  /* 画面がうんと低いとき。ボタンを薄くして、箱のぶんを残す */
+  @media (max-height: 620px) {
+    .t-pad button { aspect-ratio: 1/.6; }
+    .t-pad button em { display: none; }
+    .astage-note { padding: 5px 0 7px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body class="nav-game">
+
+<div class="abg"></div>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">PUZZLE</div>
+  <h1 class="at-logo" data-name="アフロつみき"><img src="../images/icon/tsumiki.webp" alt="アフロつみき"></h1>
+  <p class="at-sub">落ちてくるアフロを回して寄せて、横1列そろえて消す</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li>上から4個つながったアフロのかたまりが落ちてくる</li>
+    <li>箱の中をなぞると左右に寄る。トンと叩くと回る</li>
+    <li>下へサッとなぞると、いちばん下まで落ちる</li>
+    <li>下のボタンでもいい。パソコンは矢印か WASD、回すのは ↑、落とすのは スペース</li>
+    <li>横1列ぜんぶうまると、その列が消えて点になる</li>
+    <li>うすい点線が、落ちる先のしるし</li>
+    <li>4列まとめて消すといちばん高い（アフロ4段）</li>
+    <li>つまって天井までとどいたら終わり</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">LINES</span><span class="ahud-val gold" id="hLines">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">LEVEL</span><span class="ahud-val lv" id="hLevel">1</span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="t-sky"></div>
+      <div class="t-stars" id="stars"></div>
+      <div class="t-wrap" id="wrap">
+        <div class="t-box" id="box">
+          <canvas id="cv"></canvas>
+          <div class="t-flash" id="flash"></div>
+          <div class="acue" id="cue"></div>
+        </div>
+        <div class="t-side" id="side">
+          <div class="t-next">
+            <span class="t-next-l">NEXT</span>
+            <div class="t-next-b"><canvas id="nx"></canvas></div>
+          </div>
+          <div class="t-afuwa wait" id="afuwa">
+            <img src="../images/tsumiki/afuwa_wait.webp" alt="" id="afuwaImg">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="t-pad" id="pad">
+      <button type="button" data-k="left"><b>◀</b><em>よせる</em></button>
+      <button type="button" data-k="rot" class="rot"><b>↻</b><em>まわす</em></button>
+      <button type="button" data-k="right"><b>▶</b><em>よせる</em></button>
+      <button type="button" data-k="drop"><b>▼</b><em>おとす</em></button>
+    </div>
+    <p class="astage-note">箱をなぞる／ボタン／矢印キー</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script>
+(function () {
+
+  /* ===== 箱のきまり =====
+     横10・たて18。ふつうのテトリスより少し浅い。
+     スマホのたてに入れて、ブロック1個が 26px くらいになる大きさ */
+  var W = 10, H = 18;
+
+  /* ---------- かたまり7種 ----------
+     回した形を、左上を (0,0) とした座標で持つ。
+     _art/tsumiki/measure.js と同じ並び。片方だけ直さないこと */
+  var PIECES = [
+    /* I */ [[[0,1],[1,1],[2,1],[3,1]], [[2,0],[2,1],[2,2],[2,3]],
+             [[0,2],[1,2],[2,2],[3,2]], [[1,0],[1,1],[1,2],[1,3]]],
+    /* O */ [[[0,0],[1,0],[0,1],[1,1]], [[0,0],[1,0],[0,1],[1,1]],
+             [[0,0],[1,0],[0,1],[1,1]], [[0,0],[1,0],[0,1],[1,1]]],
+    /* T */ [[[1,0],[0,1],[1,1],[2,1]], [[1,0],[1,1],[2,1],[1,2]],
+             [[0,1],[1,1],[2,1],[1,2]], [[1,0],[0,1],[1,1],[1,2]]],
+    /* S */ [[[1,0],[2,0],[0,1],[1,1]], [[1,0],[1,1],[2,1],[2,2]],
+             [[1,1],[2,1],[0,2],[1,2]], [[0,0],[0,1],[1,1],[1,2]]],
+    /* Z */ [[[0,0],[1,0],[1,1],[2,1]], [[2,0],[1,1],[2,1],[1,2]],
+             [[0,1],[1,1],[1,2],[2,2]], [[1,0],[0,1],[1,1],[0,2]]],
+    /* J */ [[[0,0],[0,1],[1,1],[2,1]], [[1,0],[2,0],[1,1],[1,2]],
+             [[0,1],[1,1],[2,1],[2,2]], [[1,0],[1,1],[0,2],[1,2]]],
+    /* L */ [[[2,0],[0,1],[1,1],[2,1]], [[1,0],[1,1],[1,2],[2,2]],
+             [[0,1],[1,1],[2,1],[0,2]], [[0,0],[1,0],[1,1],[1,2]]]
+  ];
+
+  /* 絵の名前と、絵が出てこなかったときに塗る色（テトリスの定番の色） */
+  var KIND = [
+    { f: 'i', c: '#2fd4e8' },
+    { f: 'o', c: '#f5c518' },
+    { f: 't', c: '#a24fd0' },
+    { f: 's', c: '#35b84a' },
+    { f: 'z', c: '#ff3b30' },
+    { f: 'j', c: '#2f6fe0' },
+    { f: 'l', c: '#ff8a1e' }
+  ];
+
+  /* 消した列数ごとの点（レベルを掛ける）と、掛け声 */
+  var LINE_PTS = [0, 100, 300, 500, 800];
+  var LINE_CUE = [null,
+    { b: 'いっぽん！',   s: 'そろった',           c: '#6ff7ff' },
+    { b: 'にほん！',     s: 'いい寄せかた',       c: '#35e07a' },
+    { b: 'さんぼん！',   s: 'うまい！',           c: '#ffd60a' },
+    { b: 'アフロ4段！',  s: 'いちばん高い消しかた', c: '#ff2bd6' }
+  ];
+  /* 下まで落としたぶんの点。1マスにつき1点。
+     ここを大きくすると「落とすボタン連打」が点の中心になってしまう */
+  var DROP_PTS = 1;
+
+  /* 1マス落ちるのにかかる時間。レベルで速くなる */
+  var SPEED = [0, 820, 730, 640, 560, 480, 410, 340, 280, 230, 190, 155, 125, 100, 85, 70];
+  var LV_MAX = SPEED.length - 1;
+  var SOFT_MS = 46;        /* ▼を押しつづけているあいだの速さ */
+  var HOLD_MS = 90;        /* 消えるときに止める間（手ごたえの「ヒットストップ」） */
+  var WARN_ROWS = 3;       /* 天井までこれだけになったら、アフワが心配する */
+
+  var stage = document.getElementById('stage');
+  var wrap  = document.getElementById('wrap');
+  var boxEl = document.getElementById('box');
+  var sideEl = document.getElementById('side');
+  var cv = document.getElementById('cv'), cx = cv.getContext('2d');
+  var nx = document.getElementById('nx'), nctx = nx.getContext('2d');
+  var starsEl = document.getElementById('stars');
+  var flashEl = document.getElementById('flash');
+  var cueEl = document.getElementById('cue');
+  var padEl = document.getElementById('pad');
+  var afuwaEl = document.getElementById('afuwa');
+  var afuwaImg = document.getElementById('afuwaImg');
+  var scoreEl = document.getElementById('hScore');
+  var linesEl = document.getElementById('hLines');
+  var levelEl = document.getElementById('hLevel');
+
+  /* 箱の中。0 か「種類+1」。
+     スタートを押す前にも fit() から draw() が走るので、ここで空の箱を作っておく */
+  var g = (function () {
+    var a = [];
+    for (var y = 0; y < H; y++) a.push(new Array(W).fill(0));
+    return a;
+  })();
+  var cur = null, next = 0, bag = [];
+  var score = 0, lines = 0, level = 1;
+  var playing = false, over = false, hold = 0, clearing = null;
+  var cell = 26, dpr = 1;
+  var fallT = 0, lastT = 0, soft = false, pose = '';
+
+  /* ---------- 絵 ---------- */
+  /* 絵がまだ来ていないときは、塗りで出す。絵待ちでゲームを止めない */
+  var IMG = {};
+  function load(name) {
+    var im = new Image();
+    im.src = '../images/tsumiki/' + name + '.webp';
+    im.onerror = function () { im._bad = true; };
+    IMG[name] = im;
+    return im;
+  }
+  (function () {
+    for (var i = 0; i < KIND.length; i++) load(KIND[i].f);
+    load('flash'); load('ghost');
+    var p = ['wait', 'cheer', 'worry', 'flat'];
+    for (var j = 0; j < p.length; j++) load('afuwa_' + p[j]);
+  })();
+  function ready(name) {
+    var im = IMG[name];
+    return im && !im._bad && im.complete && im.naturalWidth > 0;
+  }
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'tsumiki',
+    title: 'アフロつみき',
+    hash: 'アフロつみき',
+    unit: '点',
+    lower: false,
+    /* 境目は実測から決めた（2026-12-04、腕前ちがいの自動プレイを1段150回ずつ。
+       箱のきまり・点のつけかた・レベルの上がりかただけ node に抜き出して回した。
+       _art/tsumiki/measure.js）。点の 25% ／ 中央 ／ 90% ／ 消した列（中央）:
+         A てきとうに置く人   165 ／   191 ／   332 ／  0列
+         B ふつうに遊ぶ人    3465 ／  5388 ／ 11138 ／ 24列
+         C 先を読む人       31859 ／ 39740 ／ 52996 ／ 76列
+       てきとうに置く人は1列も消せない（点は落としたぶんだけ）ので、
+       「何列か消せた」を1勝クラスに置いた。ふつうに遊ぶ人の中央 5388 が
+       オープン級、先を読む人の中央 39740 がいちばん上。
+
+       実測のときに分かったこと: 速さの圧力を入れないと測れない。
+       入れずに回したら、先を読む人が一度も死なずに800万点になった。
+       人が死ぬのは積みかたを間違えるからではなく、速くなって
+       考えた場所まで動かしきれなくなるからで、そこを入れて初めて人の形になる */
+    grades: [
+      { v: 40000, name: 'つみきの神' },
+      { v: 15000, name: 'G1級' },
+      { v: 5000,  name: 'オープン級' },
+      { v: 2000,  name: '3勝クラス' },
+      { v: 600,   name: '1勝クラス' },
+      { v: 0,     name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 星 ---------- */
+  (function () {
+    var html = '';
+    for (var i = 0; i < 30; i++) {
+      /* まんなかは箱でふさがるので、左右のはしに寄せて置く */
+      var side = i % 2 ? 1 : 0;
+      var x = side ? 72 + Math.random() * 26 : Math.random() * 26;
+      var y = Math.random() * 78;
+      var s = 1.6 + Math.random() * 2.2;
+      html += '<i class="t-star" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) +
+              '%;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px;opacity:' +
+              (0.28 + Math.random() * 0.4).toFixed(2) + '"></i>';
+    }
+    starsEl.innerHTML = html;
+  })();
+
+  function twinkle() {
+    starsEl.classList.add('lit');
+    clearTimeout(twinkle._t);
+    twinkle._t = setTimeout(function () { starsEl.classList.remove('lit'); }, 240);
+  }
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms, col, low) {
+    cueEl.innerHTML = '<div class="acue-big"' + (col ? ' style="color:' + col + '"' : '') + '>' +
+                      big + '</div>' + (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.toggle('low', low !== false);
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 900);
+  }
+
+  function shake(big) {
+    wrap.classList.remove('sh', 'sh2');
+    void wrap.offsetWidth;
+    wrap.classList.add(big ? 'sh2' : 'sh');
+  }
+
+  function flash() {
+    flashEl.classList.remove('on');
+    void flashEl.offsetWidth;
+    flashEl.classList.add('on');
+  }
+
+  /* アフワの顔。絵が無ければ class だけ変える（動きだけでも伝わる）。
+     ms を渡すと、そのあいだは上書きされない。
+     よろこぶ顔を「列を消して止まっているあいだ」だけにしたら 116ms しか
+     出ず、まばたきの間に終わっていた。だから顔の時間は、止める時間とは別に持つ */
+  function face(p, ms) {
+    if (pose !== p) {
+      pose = p;
+      afuwaEl.className = 't-afuwa ' + p;
+      if (ready('afuwa_' + p)) afuwaImg.src = '../images/tsumiki/afuwa_' + p + '.webp';
+    } else if (p === 'cheer') {
+      /* 2回つづけて消したときも、もう一度跳ねさせる */
+      afuwaEl.className = 't-afuwa';
+      void afuwaEl.offsetWidth;
+      afuwaEl.className = 't-afuwa cheer';
+    }
+    clearTimeout(face._t);
+    if (ms) face._t = setTimeout(function () { pose = ''; look(); }, ms);
+  }
+
+  /* とびちる粒。消した列のところから出す */
+  function spark(gy, col) {
+    for (var i = 0; i < 9; i++) {
+      var e = document.createElement('i');
+      e.className = 't-sp';
+      var a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 46;
+      e.style.cssText = 'left:' + (6 + Math.random() * 88) + '%;top:' +
+        ((gy + 0.5) * cell) + 'px;background:' + col +
+        ';--dx:' + (Math.cos(a) * d).toFixed(0) + 'px;--dy:' + (Math.sin(a) * d - 14).toFixed(0) + 'px';
+      boxEl.appendChild(e);
+      setTimeout(rm(e), 620);
+    }
+  }
+  function rm(e) { return function () { if (e.parentNode) e.parentNode.removeChild(e); }; }
+
+  function float(gy, txt) {
+    var e = document.createElement('div');
+    e.className = 't-fl';
+    e.textContent = txt;
+    e.style.cssText = 'left:50%;top:' + ((gy + 0.5) * cell) + 'px';
+    boxEl.appendChild(e);
+    setTimeout(rm(e), 820);
+  }
+
+  /* ---------- 大きさを合わせる ---------- */
+  /* 箱は 10x18。よこの帯（つぎ・アフワ）のぶんを取ってから、
+     入るマスの大きさを決める。ここを決め打ちにすると、
+     低い画面でボタンが画面の外へ出る */
+  function fit() {
+    var aw = stage.clientWidth, ah = stage.clientHeight;
+    if (!aw || !ah) return;
+    var SIDE = 3.25;                       /* よこの帯は、マス 3.25 個ぶん */
+    var GAP = 0.3;
+    var c = Math.min((aw - 10) / (W + SIDE + GAP), (ah - 8) / H);
+    cell = Math.max(9, Math.floor(c));
+
+    var sw = Math.round(cell * SIDE);
+    sideEl.style.width = sw + 'px';
+    sideEl.style.marginLeft = Math.round(cell * GAP) + 'px';
+    sideEl.style.height = (cell * H) + 'px';
+
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.width = (cell * W) + 'px';
+    cv.style.height = (cell * H) + 'px';
+    cv.width = Math.round(cell * W * dpr);
+    cv.height = Math.round(cell * H * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var nw = Math.round(sw - 2), nh = Math.round(nw * 0.74);
+    nx.width = Math.round(nw * dpr);
+    nx.height = Math.round(nh * dpr);
+    nctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    draw();
+    drawNext();
+  }
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', function () { setTimeout(fit, 220); });
+
+  /* ---------- 描く ---------- */
+
+  /* ブロック1個。絵はマスいっぱいに貼る（_art/tsumiki/cut.py が
+     中身を画像いっぱいに伸ばしてあるので、となりとすきまができない） */
+  function blk(ctx, name, x, y, s, fallback) {
+    if (ready(name)) { ctx.drawImage(IMG[name], x, y, s, s); return; }
+    /* 絵が無いとき */
+    var r = Math.max(2, s * 0.18);
+    ctx.fillStyle = fallback;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x + 0.5, y + 0.5, s - 1, s - 1, r);
+    else ctx.rect(x + 0.5, y + 0.5, s - 1, s - 1);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.55)';
+    ctx.lineWidth = Math.max(1, s * 0.07);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.26)';
+    ctx.fillRect(x + s * 0.16, y + s * 0.14, s * 0.68, s * 0.12);
+  }
+
+  function ghost(ctx, x, y, s) {
+    if (ready('ghost')) { ctx.drawImage(IMG['ghost'], x, y, s, s); return; }
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.5)';
+    ctx.lineWidth = Math.max(1, s * 0.08);
+    if (ctx.setLineDash) ctx.setLineDash([s * 0.22, s * 0.16]);
+    ctx.strokeRect(x + s * 0.1, y + s * 0.1, s * 0.8, s * 0.8);
+    ctx.restore();
+  }
+
+  function draw() {
+    var s = cell, x, y;
+    cx.clearRect(0, 0, W * s, H * s);
+
+    /* マスのうすい線。どこに置くか読みやすくなる */
+    cx.strokeStyle = 'rgba(255,255,255,.055)';
+    cx.lineWidth = 1;
+    for (x = 1; x < W; x++) {
+      cx.beginPath(); cx.moveTo(x * s + .5, 0); cx.lineTo(x * s + .5, H * s); cx.stroke();
+    }
+    for (y = 1; y < H; y++) {
+      cx.beginPath(); cx.moveTo(0, y * s + .5); cx.lineTo(W * s, y * s + .5); cx.stroke();
+    }
+
+    /* つもったぶん */
+    for (y = 0; y < H; y++) {
+      var lit = clearing && clearing.rows.indexOf(y) >= 0;
+      for (x = 0; x < W; x++) {
+        var v = g[y][x];
+        if (!v) continue;
+        if (lit) blk(cx, 'flash', x * s, y * s, s, '#ffffff');
+        else blk(cx, KIND[v - 1].f, x * s, y * s, s, KIND[v - 1].c);
+      }
+    }
+
+    if (!cur || clearing) return;
+
+    /* 落ちる先のしるし */
+    var gy = cur.y;
+    while (!hits(cur.t, cur.r, cur.x, gy + 1)) gy++;
+    if (gy !== cur.y) {
+      var cells = PIECES[cur.t][cur.r];
+      for (var i = 0; i < cells.length; i++) {
+        var ox = cur.x + cells[i][0], oy = gy + cells[i][1];
+        if (oy >= 0) ghost(cx, ox * s, oy * s, s);
+      }
+    }
+
+    /* いま落ちているかたまり */
+    var cc = PIECES[cur.t][cur.r];
+    for (var j = 0; j < cc.length; j++) {
+      var px = cur.x + cc[j][0], py = cur.y + cc[j][1];
+      if (py >= 0) blk(cx, KIND[cur.t].f, px * s, py * s, s, KIND[cur.t].c);
+    }
+  }
+
+  function drawNext() {
+    var w = nx.width / dpr, h = nx.height / dpr;
+    nctx.clearRect(0, 0, w, h);
+    var cells = PIECES[next][0];
+    var minx = 9, maxx = 0, miny = 9, maxy = 0, i;
+    for (i = 0; i < cells.length; i++) {
+      minx = Math.min(minx, cells[i][0]); maxx = Math.max(maxx, cells[i][0]);
+      miny = Math.min(miny, cells[i][1]); maxy = Math.max(maxy, cells[i][1]);
+    }
+    var pw = maxx - minx + 1, ph = maxy - miny + 1;
+    var s = Math.min((w - 8) / pw, (h - 8) / ph, cell * 0.82);
+    var ox = (w - pw * s) / 2, oy = (h - ph * s) / 2;
+    for (i = 0; i < cells.length; i++) {
+      blk(nctx, KIND[next].f, ox + (cells[i][0] - minx) * s,
+          oy + (cells[i][1] - miny) * s, s, KIND[next].c);
+    }
+  }
+
+  /* ---------- 箱のきまり ---------- */
+
+  function hits(t, r, px, py) {
+    var cells = PIECES[t][r];
+    for (var i = 0; i < cells.length; i++) {
+      var x = px + cells[i][0], y = py + cells[i][1];
+      if (x < 0 || x >= W || y >= H) return true;
+      if (y >= 0 && g[y][x]) return true;
+    }
+    return false;
+  }
+
+  /* 7種を1つずつ袋に入れて、空になったら詰めなおす。
+     完全な運まかせにすると、同じものが5回続いて理不尽になる */
+  function pick() {
+    if (!bag.length) {
+      bag = [0, 1, 2, 3, 4, 5, 6];
+      for (var i = bag.length - 1; i > 0; i--) {
+        var j = (Math.random() * (i + 1)) | 0, t = bag[i];
+        bag[i] = bag[j]; bag[j] = t;
+      }
+    }
+    return bag.pop();
+  }
+
+  function spawnX(t, r) {
+    var cells = PIECES[t][r], min = 9, max = 0;
+    for (var i = 0; i < cells.length; i++) {
+      min = Math.min(min, cells[i][0]); max = Math.max(max, cells[i][0]);
+    }
+    return ((W - (max - min + 1)) / 2 | 0) - min;
+  }
+
+  function spawn() {
+    var t = next;
+    next = pick();
+    drawNext();
+    cur = { t: t, r: 0, x: spawnX(t, 0), y: 0 };
+    if (hits(cur.t, cur.r, cur.x, cur.y)) { cur = null; gameOver(); return false; }
+    fallT = 0;
+    look();
+    return true;
+  }
+
+  /* つもった高さを見て、天井が近いかどうか */
+  function top() {
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) if (g[y][x]) return y;
+    }
+    return H;
+  }
+  function look() {
+    if (over) return;
+    var near = top() <= WARN_ROWS;
+    boxEl.classList.toggle('danger', near);
+    if (pose !== 'cheer') face(near ? 'worry' : 'wait');
+  }
+
+  /* ---------- 動かす ---------- */
+
+  function move(d) {
+    if (!cur || clearing || !playing) return false;
+    if (hits(cur.t, cur.r, cur.x + d, cur.y)) return false;
+    cur.x += d;
+    draw();
+    if (window.Sfx) Sfx.tap();
+    return true;
+  }
+
+  /* 回す。壁や積みにぶつかったら、1マス（I は2マスまで）ずらして入れてみる */
+  function rot() {
+    if (!cur || clearing || !playing) return false;
+    var r = (cur.r + 1) % 4;
+    var kicks = cur.t === 0 ? [0, -1, 1, -2, 2] : [0, -1, 1];
+    for (var i = 0; i < kicks.length; i++) {
+      if (!hits(cur.t, r, cur.x + kicks[i], cur.y)) {
+        cur.x += kicks[i]; cur.r = r;
+        draw();
+        if (window.Sfx) Sfx.note(620);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* 1マス落とす。落ちられなければ、そこで止める */
+  function step() {
+    if (!cur || clearing) return;
+    if (!hits(cur.t, cur.r, cur.x, cur.y + 1)) { cur.y++; draw(); return; }
+    lock(false);
+  }
+
+  function hardDrop() {
+    if (!cur || clearing || !playing) return;
+    var n = 0;
+    while (!hits(cur.t, cur.r, cur.x, cur.y + 1)) { cur.y++; n++; }
+    if (n) { score += n * DROP_PTS; scoreEl.textContent = score; }
+    lock(true);
+  }
+
+  function lock(hard) {
+    var cells = PIECES[cur.t][cur.r], i, out = false;
+    for (i = 0; i < cells.length; i++) {
+      var y = cur.y + cells[i][1], x = cur.x + cells[i][0];
+      if (y < 0) { out = true; continue; }
+      g[y][x] = cur.t + 1;
+    }
+    var landed = cur.y;
+    cur = null;
+
+    if (window.Sfx) Sfx.hit();
+    shake(hard);
+
+    /* そろった列をさがす */
+    var rows = [];
+    for (var y2 = 0; y2 < H; y2++) {
+      var full = true;
+      for (var x2 = 0; x2 < W; x2++) if (!g[y2][x2]) { full = false; break; }
+      if (full) rows.push(y2);
+    }
+
+    if (out && !rows.length) { draw(); gameOver(); return; }
+
+    if (rows.length) {
+      clearRows(rows);
+    } else {
+      draw();
+      look();
+      if (!spawn()) return;
+    }
+  }
+
+  /* 消す。白くして HOLD_MS だけ止めてから落とす（ヒットストップ） */
+  function clearRows(rows) {
+    clearing = { rows: rows };
+    var n = rows.length;
+    var cu = LINE_CUE[n];
+    var pts = LINE_PTS[n] * level;
+
+    draw();                                 /* 白いブロックに差しかわる */
+    flash();
+    shake(n >= 2);
+    twinkle();
+    spark(rows[rows.length - 1], cu.c);
+    float(rows[0], '+' + pts);
+    cue(cu.b, cu.s, 820, cu.c);
+    face('cheer', 760 + n * 60);
+    if (window.Sfx) { if (n >= 3) Sfx.up(); else Sfx.good(); }
+
+    score += pts;
+    lines += n;
+    scoreEl.textContent = score;
+    linesEl.textContent = lines;
+
+    var lv = Math.min(LV_MAX, 1 + ((lines / 10) | 0));
+    if (lv !== level) {
+      level = lv;
+      levelEl.textContent = level;
+      setTimeout(function () {
+        if (playing) cue('はやくなった', 'レベル ' + level, 900, '#ff2bd6');
+      }, 900);
+    }
+
+    hold = HOLD_MS + n * 26;
+    setTimeout(function () {
+      for (var i = 0; i < rows.length; i++) {
+        g.splice(rows[i], 1);
+        g.unshift(new Array(W).fill(0));
+      }
+      clearing = null;
+      draw();
+      look();                      /* よろこんでいる間は、look() が顔を上書きしない */
+      spawn();
+    }, hold);
+  }
+
+  function gameOver() {
+    playing = false; over = true;
+    boxEl.classList.remove('danger');
+    face('flat');
+    shake(true);
+    if (window.Sfx) Sfx.bad();
+    cue('つまった！', lines + '列 消した', 1500, '#ff0844', false);
+    /* 箱を上から順に灰色にしていく。終わった感じを出す */
+    var y = H - 1;
+    var t = setInterval(function () {
+      for (var x = 0; x < W; x++) if (g[y][x]) g[y][x] = 0;
+      draw();
+      y--;
+      if (y < 0) { clearInterval(t); }
+    }, 26);
+    setTimeout(function () { AfroScore.finish(score); }, 1250);
+  }
+
+  /* ---------- 時計 ---------- */
+  function tick(t) {
+    requestAnimationFrame(tick);
+    if (!playing) { lastT = t; return; }
+    var dt = Math.min(90, t - lastT);
+    lastT = t;
+    if (hold > 0) { hold -= dt; return; }
+    if (clearing) return;
+    fallT += dt;
+    var ms = soft ? SOFT_MS : SPEED[level];
+    while (fallT >= ms) { fallT -= ms; step(); if (!cur) break; }
+  }
+  requestAnimationFrame(tick);
+
+  /* ---------- 押す・なぞる ---------- */
+
+  /* ボタン。押しつづけたら繰り返す */
+  var rep = null, repT = null;
+  function act(k) {
+    if (k === 'left') move(-1);
+    else if (k === 'right') move(1);
+    else if (k === 'rot') rot();
+    else if (k === 'drop') hardDrop();
+  }
+  function startRep(k, btn) {
+    stopRep();
+    if (btn) btn.classList.add('lit');
+    act(k);
+    if (k === 'rot' || k === 'drop') return;          /* 回す・落とすは繰り返さない */
+    repT = setTimeout(function () {
+      rep = setInterval(function () { act(k); }, 62);
+    }, 165);
+  }
+  function stopRep() {
+    clearTimeout(repT); clearInterval(rep); repT = rep = null;
+    var b = padEl.querySelectorAll('button');
+    for (var i = 0; i < b.length; i++) b[i].classList.remove('lit');
+  }
+  padEl.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    e.preventDefault();
+    startRep(b.getAttribute('data-k'), b);
+  });
+  addEventListener('pointerup', stopRep);
+  addEventListener('pointercancel', stopRep);
+
+  /* 箱の中をなぞる。
+     横になぞる → マスの幅ぶんで1つ寄る
+     下へサッと  → いちばん下まで落とす
+     トンと叩く  → 回す */
+  var tx = 0, ty = 0, tt = 0, moved = 0, dropped = false;
+  boxEl.addEventListener('pointerdown', function (e) {
+    if (!playing) return;
+    e.preventDefault();
+    tx = e.clientX; ty = e.clientY; tt = Date.now(); moved = 0; dropped = false;
+    boxEl.setPointerCapture && boxEl.setPointerCapture(e.pointerId);
+  });
+  boxEl.addEventListener('pointermove', function (e) {
+    if (!playing || !tt || dropped) return;
+    var dx = e.clientX - tx, dy = e.clientY - ty;
+    /* 下へ大きく引いたら落とす */
+    if (dy > cell * 2.2 && Math.abs(dy) > Math.abs(dx) * 1.6) {
+      dropped = true; hardDrop(); return;
+    }
+    var n = (dx / cell) | 0;
+    if (n) {
+      var d = n > 0 ? 1 : -1;
+      for (var i = 0; i < Math.abs(n); i++) if (!move(d)) break;
+      tx += n * cell; moved += Math.abs(n);
+    }
+  });
+  boxEl.addEventListener('pointerup', function (e) {
+    if (!playing || !tt) { tt = 0; return; }
+    var dt = Date.now() - tt;
+    var dx = Math.abs(e.clientX - tx), dy = Math.abs(e.clientY - ty);
+    /* 短くトンと叩いただけなら、回す */
+    if (!dropped && !moved && dt < 260 && dx < cell * 0.7 && dy < cell * 0.7) rot();
+    tt = 0;
+  });
+  boxEl.addEventListener('pointercancel', function () { tt = 0; });
+
+  /* キーボード */
+  addEventListener('keydown', function (e) {
+    if (!playing) {
+      if (e.key === 'Enter' && !over && !document.getElementById('scPlay').classList.contains('active')) go();
+      return;
+    }
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { move(-1); e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { move(1); e.preventDefault(); }
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'x' || k === 'X') { rot(); e.preventDefault(); }
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') { soft = true; e.preventDefault(); }
+    else if (k === ' ') { hardDrop(); e.preventDefault(); }
+  });
+  addEventListener('keyup', function (e) {
+    var k = e.key;
+    if (k === 'ArrowDown' || k === 's' || k === 'S') soft = false;
+  });
+
+  /* ▼ボタンを押しつづけているあいだも、ゆっくり落とす仕掛け（長押し用） */
+  padEl.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (b && b.getAttribute('data-k') === 'drop') soft = false;
+  });
+
+  /* 裏に回ったら止める。戻ってきたとき、いきなり積みが天井にならないように */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && playing) { soft = false; lastT = performance.now(); }
+  });
+
+  /* ---------- はじめる ---------- */
+  function go() {
+    g = [];
+    for (var y = 0; y < H; y++) g.push(new Array(W).fill(0));
+    bag = [];
+    score = 0; lines = 0; level = 1;
+    playing = false; over = false; hold = 0; clearing = null; soft = false;
+    pose = '';
+    scoreEl.textContent = '0';
+    linesEl.textContent = '0';
+    levelEl.textContent = '1';
+    boxEl.classList.remove('danger');
+    face('wait');
+    next = pick();
+    screen('scPlay');
+    fit();
+
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); }
+    /* かたまりが出てくる前に消えるようにする。
+       長く出すと、1個目が掛け声のうしろに隠れて見えない */
+    cue('いくよ！', 'なぞって寄せる・叩いて回す', 580, '#ffd60a');
+    setTimeout(function () {
+      playing = true;
+      lastT = performance.now();
+      spawn();
+      draw();
+      if (window.Sfx) Sfx.bgm('tsumiki');
+    }, 620);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', go);
+
+  /* 音のボタン */
+  var snd = document.getElementById('sndBtn');
+  if (snd) {
+    snd.classList.toggle('on', !window.Sfx || Sfx.enabled());
+    snd.addEventListener('click', function () {
+      if (!window.Sfx) return;
+      snd.classList.toggle('on', Sfx.toggle());
+    });
+  }
+
+  fit();
+})();
+</script>
+</body>
+</html>

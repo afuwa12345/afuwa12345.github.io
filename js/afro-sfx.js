@@ -93,6 +93,15 @@
       kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
       hat:  [0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0]
     },
+    /* つみき。上から落ちてくるのを、じりじり積む。
+       短音階で、拍を刻む。手は急かすが、曲は急かさない速さにした */
+    tsumiki: {
+      bpm: 128, root: 220, scale: SCALE_MIN, wave: 'square',
+      lead: [4, 2, 0, 2, 3, 2, 1, 0, 2, 3, 4, 3, 2, 1, 0, null],
+      bass: [0, null, 0, null, 3, null, 3, null, 1, null, 1, null, 2, null, 2, null],
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+      hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1]
+    },
     /* 空から降ってくる。軽くて跳ねる感じ */
     catch: {
       bpm: 116, root: 262, scale: SCALE_MAJ, wave: 'triangle',
@@ -294,7 +303,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();
