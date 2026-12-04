@@ -29,7 +29,7 @@ var TICKETS = [
     date: '2026-12-06',
     place: '中京競馬場',
     course: 'ダート 1800m',
-    no: 'PZCA3DQH',
+    no: 'K6H3M3PA',
     until: '2026-12-05 23:59',
     paper: 'フォト用紙L・カラー',
     qr: 'images/ticket/2026-12-06_qr.webp',
