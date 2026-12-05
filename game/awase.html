@@ -49,7 +49,9 @@
     background-color: transparent;
     display: flex; align-items: center; justify-content: center;
     container-type: size;
-    max-height: min(560px, 132vw);
+    /* 十字ボタンをやめて画面ぜんぶをゲームにしたので、テーブルも下まで伸ばす
+       （2026-12-05）。ここで高さを止めると、ボタンのあった場所が
+       ただの黒いあきとして残る。盤はテーブルのまん中に置く */
     overflow: hidden; touch-action: none;
   }
 
@@ -208,24 +210,7 @@
   .acue.low .acue-big { font-size: 21px; }
   .acue.low .acue-sub { font-size: 13px; }
 
-  /* ---------- 十字ボタン ---------- */
 
-  .a-pad {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 5px; width: min(188px, 56vw); margin: 7px auto 0;
-  }
-  .a-pad button {
-    aspect-ratio: 1/1; border: 0; border-radius: 11px;
-    background: rgba(255, 255, 255, .11);
-    border: 2px solid rgba(255, 255, 255, .2);
-    color: #fff; font-size: 17px; line-height: 1;
-    cursor: pointer; -webkit-tap-highlight-color: transparent;
-    transition: background .1s, transform .1s;
-  }
-  .a-pad button:active, .a-pad button.lit {
-    background: var(--gold); color: #1a0e06; transform: scale(.9);
-  }
-  .a-pad .sp { visibility: hidden; }
 
   .ahud-val.top { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
   .ahud-val.mv  { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
@@ -258,8 +243,8 @@
   <div class="ahow-card">
     <div class="ahow-t">あそびかた</div>
     <ul class="at-how">
-    <li>画面をスッとなぞると、コマが全部そっちへ寄る</li>
-    <li>下の十字ボタンでもいい。パソコンは矢印か WASD</li>
+    <li>画面をスッとはじくと、コマが全部そっちへ寄る。どこをはじいてもいい</li>
+    <li>パソコンは矢印か WASD</li>
     <li>おなじアフロがぶつかると、合体して1段えらいアフロになる</li>
     <li>寄せるたび、あいているところに新しいコマが1つ出る</li>
     <li>動かせなくなったら終わり</li>
@@ -285,12 +270,7 @@
         <div class="acue" id="cue"></div>
       </div>
     </div>
-    <div class="a-pad" id="pad">
-      <span class="sp"></span><button type="button" data-d="1">▲</button><span class="sp"></span>
-      <button type="button" data-d="2">◀</button><span class="sp"></span><button type="button" data-d="0">▶</button>
-      <span class="sp"></span><button type="button" data-d="3">▼</button><span class="sp"></span>
-    </div>
-    <p class="astage-note">なぞる／十字ボタン／矢印キー</p>
+    <p class="astage-note">画面をはじいた向きへ寄る／矢印キー</p>
   </div>
 </section>
 
@@ -337,7 +317,6 @@
   var board = document.getElementById('board');
   var flash = document.getElementById('flash');
   var cueEl = document.getElementById('cue');
-  var padEl = document.getElementById('pad');
   var scoreEl = document.getElementById('hScore');
   var topEl   = document.getElementById('hTop');
   var moveEl  = document.getElementById('hMove');
@@ -728,30 +707,12 @@
 
   /* ---------- そうさ ---------- */
 
-  padEl.addEventListener('pointerdown', function (ev) {
-    var b = ev.target.closest('button[data-d]');
-    if (!b) return;
-    ev.preventDefault();
-    b.classList.add('lit');
-    setTimeout(function () { b.classList.remove('lit'); }, 110);
-    turn(+b.dataset.d);
-  });
-
-  /* なぞる。2048 はこれが主役なので、しきい値は低め（18px）にしてある */
-  var sx = 0, sy = 0, down = false;
-  stage.addEventListener('pointerdown', function (ev) {
-    down = true; sx = ev.clientX; sy = ev.clientY;
-  });
-  stage.addEventListener('pointermove', function (ev) {
-    if (!down) return;
-    var dx = ev.clientX - sx, dy = ev.clientY - sy;
-    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
-    down = false;
-    if (Math.abs(dx) > Math.abs(dy)) { turn(dx > 0 ? 0 : 2); }
-    else { turn(dy > 0 ? 3 : 1); }
-  });
-  stage.addEventListener('pointerup', function () { down = false; });
-  stage.addEventListener('pointercancel', function () { down = false; });
+  /* 画面のどこをはじいてもいい。十字ボタンはやめた（2026-12-05）。
+     AfroSwipe は 0=右 1=下 2=左 3=上。このゲームは 1=上 3=下 なので入れかえる。
+     ひとはじきで盤が1回動くので repeat は付けない */
+  var TOD = [0, 3, 2, 1];
+  AfroSwipe.on(function (d) { turn(TOD[d]); },
+               { when: function () { return playing; } });
 
   var KEY = {
     ArrowRight: 0, ArrowUp: 1, ArrowLeft: 2, ArrowDown: 3,

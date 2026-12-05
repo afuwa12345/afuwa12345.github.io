@@ -203,39 +203,9 @@
   .acue.low .acue-big { font-size: 20px; }
   .acue.low .acue-sub { font-size: 12.5px; }
 
-  /* ---------- ボタン ---------- */
-
-  .t-pad {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 6px; width: min(330px, 94vw); margin: 7px auto 0;
-  }
-  .t-pad button {
-    aspect-ratio: 1/.82; border: 0; border-radius: 11px;
-    background: rgba(255, 255, 255, .11);
-    border: 2px solid rgba(255, 255, 255, .2);
-    color: #fff; cursor: pointer;
-    font: 700 15px/1 'Noto Sans JP', sans-serif;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    transition: background .1s, transform .1s;
-  }
-  .t-pad button b { font-size: 21px; line-height: 1; }
-  .t-pad button em {
-    font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
-    color: #cfc6cc;
-  }
-  .t-pad button:active, .t-pad button.lit {
-    background: var(--gold); color: #1a0e06; transform: scale(.93);
-  }
-  .t-pad button:active em, .t-pad button.lit em { color: #3b2a06; }
-  /* 回すボタンだけ目立たせる。いちばん押す */
-  .t-pad button.rot { background: rgba(0, 240, 255, .17); border-color: rgba(0, 240, 255, .45); }
-
   .ahud-val.lv { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); }
 
-  /* 画面がうんと低いとき。ボタンを薄くして、箱のぶんを残す */
   @media (max-height: 620px) {
-    .t-pad button { aspect-ratio: 1/.6; }
-    .t-pad button em { display: none; }
     .astage-note { padding: 5px 0 7px; font-size: 12.5px; }
   }
 </style>
@@ -268,9 +238,9 @@
     <div class="ahow-t">あそびかた</div>
     <ul class="at-how">
     <li>上から4個つながったアフロのかたまりが落ちてくる</li>
-    <li>箱の中をなぞると左右に寄る。トンと叩くと回る</li>
-    <li>下へサッとなぞると、いちばん下まで落ちる</li>
-    <li>下のボタンでもいい。パソコンは矢印か WASD、回すのは ↑、落とすのは スペース</li>
+    <li>画面をよこへなぞると左右に寄る。どこをなぞってもいい</li>
+    <li>トンと叩くと回る。下へサッとなぞると、いちばん下まで落ちる</li>
+    <li>パソコンは矢印か WASD、回すのは ↑、落とすのは スペース</li>
     <li>横1列ぜんぶうまると、その列が消えて点になる</li>
     <li>うすい点線が、落ちる先のしるし</li>
     <li>4列まとめて消すといちばん高い（アフロ4段）</li>
@@ -310,13 +280,7 @@
         </div>
       </div>
     </div>
-    <div class="t-pad" id="pad">
-      <button type="button" data-k="left"><b>◀</b><em>よせる</em></button>
-      <button type="button" data-k="rot" class="rot"><b>↻</b><em>まわす</em></button>
-      <button type="button" data-k="right"><b>▶</b><em>よせる</em></button>
-      <button type="button" data-k="drop"><b>▼</b><em>おとす</em></button>
-    </div>
-    <p class="astage-note">箱をなぞる／ボタン／矢印キー</p>
+    <p class="astage-note">よこへなぞる／トンと叩いて回す／下へサッと落とす</p>
   </div>
 </section>
 
@@ -393,7 +357,6 @@
   var starsEl = document.getElementById('stars');
   var flashEl = document.getElementById('flash');
   var cueEl = document.getElementById('cue');
-  var padEl = document.getElementById('pad');
   var afuwaEl = document.getElementById('afuwa');
   var afuwaImg = document.getElementById('afuwaImg');
   var scoreEl = document.getElementById('hScore');
@@ -897,53 +860,38 @@
 
   /* ---------- 押す・なぞる ---------- */
 
-  /* ボタン。押しつづけたら繰り返す */
-  var rep = null, repT = null;
-  function act(k) {
-    if (k === 'left') move(-1);
-    else if (k === 'right') move(1);
-    else if (k === 'rot') rot();
-    else if (k === 'drop') hardDrop();
-  }
-  function startRep(k, btn) {
-    stopRep();
-    if (btn) btn.classList.add('lit');
-    act(k);
-    if (k === 'rot' || k === 'drop') return;          /* 回す・落とすは繰り返さない */
-    repT = setTimeout(function () {
-      rep = setInterval(function () { act(k); }, 62);
-    }, 165);
-  }
-  function stopRep() {
-    clearTimeout(repT); clearInterval(rep); repT = rep = null;
-    var b = padEl.querySelectorAll('button');
-    for (var i = 0; i < b.length; i++) b[i].classList.remove('lit');
-  }
-  padEl.addEventListener('pointerdown', function (e) {
-    var b = e.target.closest ? e.target.closest('button') : null;
-    if (!b) return;
-    e.preventDefault();
-    startRep(b.getAttribute('data-k'), b);
-  });
-  addEventListener('pointerup', stopRep);
-  addEventListener('pointercancel', stopRep);
+  /* ---------- そうさ ----------
 
-  /* 箱の中をなぞる。
-     横になぞる → マスの幅ぶんで1つ寄る
-     下へサッと  → いちばん下まで落とす
-     トンと叩く  → 回す */
-  var tx = 0, ty = 0, tt = 0, moved = 0, dropped = false;
-  boxEl.addEventListener('pointerdown', function (e) {
-    if (!playing) return;
-    e.preventDefault();
-    tx = e.clientX; ty = e.clientY; tt = Date.now(); moved = 0; dropped = false;
-    boxEl.setPointerCapture && boxEl.setPointerCapture(e.pointerId);
+     ボタンはやめた（2026-12-05）。本人の言葉は「テトリスのやつも操作がしづらい」。
+     押した瞬間しか効かないボタンと、箱の中だけで受けるなぞりの2本立てで、
+     指をどこに置いたかで効いたり効かなかったりしていた。
+
+     スマホのテトリスの定番どおり、**画面ぜんぶ**で指3つだけ:
+       よこへなぞる … マス1つぶん動くたびに1つ寄る（指についてくる）
+       トンと叩く   … 回す
+       下へサッと   … いちばん下まで落とす
+
+     **トンと叩いたつもりが寄ってしまう**のがいちばん困るので、
+     叩きの判定は「マスの幅」ではなく指の実寸（14px）で見る。
+     マスが細い画面ほど、cell を使うと叩きが通らなくなる。 */
+  var tx = 0, ty = 0, ox = 0, oy = 0, tt = 0, moved = 0, dropped = false;
+  var TAP = 14;            /* これだけ動かなければ「叩いた」（px） */
+
+  function skip(e) {
+    return e.target.closest && e.target.closest('button,a,input,select,textarea');
+  }
+
+  addEventListener('pointerdown', function (e) {
+    if (!playing || skip(e)) return;
+    tx = ox = e.clientX; ty = oy = e.clientY;
+    tt = Date.now(); moved = 0; dropped = false;
   });
-  boxEl.addEventListener('pointermove', function (e) {
+
+  addEventListener('pointermove', function (e) {
     if (!playing || !tt || dropped) return;
     var dx = e.clientX - tx, dy = e.clientY - ty;
-    /* 下へ大きく引いたら落とす */
-    if (dy > cell * 2.2 && Math.abs(dy) > Math.abs(dx) * 1.6) {
+    /* 下へ大きく引いたら落とす。横へも動いているときは落とさない */
+    if (dy > Math.max(58, cell * 2.6) && Math.abs(dy) > Math.abs(dx) * 1.5) {
       dropped = true; hardDrop(); return;
     }
     var n = (dx / cell) | 0;
@@ -953,15 +901,15 @@
       tx += n * cell; moved += Math.abs(n);
     }
   });
-  boxEl.addEventListener('pointerup', function (e) {
+
+  addEventListener('pointerup', function (e) {
     if (!playing || !tt) { tt = 0; return; }
     var dt = Date.now() - tt;
-    var dx = Math.abs(e.clientX - tx), dy = Math.abs(e.clientY - ty);
-    /* 短くトンと叩いただけなら、回す */
-    if (!dropped && !moved && dt < 260 && dx < cell * 0.7 && dy < cell * 0.7) rot();
+    var dx = Math.abs(e.clientX - ox), dy = Math.abs(e.clientY - oy);
+    if (!dropped && !moved && dt < 350 && dx < TAP && dy < TAP) rot();
     tt = 0;
   });
-  boxEl.addEventListener('pointercancel', function () { tt = 0; });
+  addEventListener('pointercancel', function () { tt = 0; });
 
   /* キーボード */
   addEventListener('keydown', function (e) {
@@ -979,12 +927,6 @@
   addEventListener('keyup', function (e) {
     var k = e.key;
     if (k === 'ArrowDown' || k === 's' || k === 'S') soft = false;
-  });
-
-  /* ▼ボタンを押しつづけているあいだも、ゆっくり落とす仕掛け（長押し用） */
-  padEl.addEventListener('pointerdown', function (e) {
-    var b = e.target.closest ? e.target.closest('button') : null;
-    if (b && b.getAttribute('data-k') === 'drop') soft = false;
   });
 
   /* 裏に回ったら止める。戻ってきたとき、いきなり積みが天井にならないように */

@@ -47,8 +47,9 @@
     background-color: transparent;
     display: flex; align-items: center; justify-content: center;
     container-type: size;
-    /* 縦長の画面で伸ばしきると、盤のまわりの芝ばかりになって間が抜ける */
-    max-height: min(540px, 128vw);
+    /* 十字ボタンをやめて画面ぜんぶをゲームにしたので、芝も下まで伸ばす
+       （2026-12-05）。ここで高さを止めると、ボタンのあった場所が
+       ただの黒いあきとして残る。盤は芝のまん中に浮かせる */
     overflow: hidden; touch-action: none;
   }
   /* 芝の上をゆっくり流れる朝の光。世界が止まって見えないように */
@@ -202,33 +203,9 @@
     to { transform: translateY(460px) rotate(540deg); opacity: 0; }
   }
 
-  /* ---------- 十字ボタン ---------- */
-  .g-pad {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 5px; width: 168px; margin: 8px auto 2px; flex: none;
-  }
-  .g-pad button {
-    appearance: none; -webkit-appearance: none;
-    border: 2px solid var(--grey2); border-radius: 11px;
-    background: rgba(28,22,26,.82); color: #f3ecef;
-    font-size: 19px; line-height: 1; padding: 11px 0;
-    cursor: pointer; touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform .07s, background .1s, border-color .1s;
-  }
-  .g-pad button:active, .g-pad button.on {
-    background: var(--magenta); border-color: var(--magenta); color: #fff;
-    transform: scale(.92);
-  }
-  .g-pad .sp { visibility: hidden; }
-
   .ahud-val.combo { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); }
   .ahud-val.long { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
 
-  @media (max-width: 380px) {
-    .g-pad { width: 150px; }
-    .g-pad button { font-size: 17px; padding: 9px 0; }
-  }
 </style>
 </head>
 <body class="nav-game">
@@ -259,7 +236,7 @@
     <div class="ahow-t">あそびかた</div>
     <ul class="at-how">
     <li>アフワは止まらない。進む向きだけを変えられる</li>
-    <li>下の十字ボタンか、画面をスッとなぞる。パソコンは矢印か WASD</li>
+    <li>画面をスッとはじいた向きへ曲がる。どこをはじいてもいい。パソコンは矢印か WASD</li>
     <li>ニンジンを拾うと、うしろにアフロ馬が1頭つく</li>
     <li>リンゴは40点、星は120点。しばらくすると消える</li>
     <li>つづけて拾うと「れんぞく」。点が2倍、3倍になる</li>
@@ -288,12 +265,7 @@
         <div class="acue" id="cue"></div>
       </div>
     </div>
-    <div class="g-pad" id="pad">
-      <span class="sp"></span><button type="button" data-d="1">▲</button><span class="sp"></span>
-      <button type="button" data-d="2">◀</button><span class="sp"></span><button type="button" data-d="0">▶</button>
-      <span class="sp"></span><button type="button" data-d="3">▼</button><span class="sp"></span>
-    </div>
-    <p class="astage-note">十字ボタン／なぞる／矢印キー</p>
+    <p class="astage-note">画面をはじいた向きへ曲がる／矢印キー</p>
   </div>
 </section>
 
@@ -605,8 +577,6 @@
     if (want.length < 2) {
       want.push(d);
       Sfx.tap();
-      var b = document.querySelector('.g-pad button[data-d="' + d + '"]');
-      if (b) { b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 110); }
     }
   }
 
@@ -791,35 +761,18 @@
     cue('よーい', 'ニンジンをさがせ', 700);
 
     playing = true;
-    /* 出だしに少し間をおく。いきなり走り出すと、十字ボタンを見つける前に柵へ行く */
+    /* 出だしに少し間をおく。いきなり走り出すと、持ちかたを決める前に柵へ行く */
     stepAt = performance.now() + 620;
     raf = requestAnimationFrame(frame);
   }
 
   /* ---------- 指とキー ---------- */
 
-  var padEl = document.getElementById('pad');
-  padEl.addEventListener('pointerdown', function (e) {
-    var b = e.target.closest ? e.target.closest('button[data-d]') : null;
-    if (!b) return;
-    e.preventDefault();
-    turnTo(+b.getAttribute('data-d'));
-  });
-  padEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-
-  /* なぞって曲がる */
-  var sx = 0, sy = 0, sw = false;
-  stage.addEventListener('pointerdown', function (e) {
-    sx = e.clientX; sy = e.clientY; sw = true;
-  });
-  stage.addEventListener('pointermove', function (e) {
-    if (!sw) return;
-    var dx = e.clientX - sx, dy = e.clientY - sy;
-    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
-    turnTo(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 3 : 1));
-    sx = e.clientX; sy = e.clientY;
-  });
-  addEventListener('pointerup', function () { sw = false; });
+  /* 画面のどこをはじいてもいい。十字ボタンはやめた（2026-12-05）。
+     AfroSwipe は 0=右 1=下 2=左 3=上。このゲームは 1=上 3=下 なので入れかえる */
+  var TOD = [0, 3, 2, 1];
+  AfroSwipe.on(function (d) { turnTo(TOD[d]); },
+               { repeat: true, when: function () { return playing; } });
   stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   var KEY = {

@@ -54,3 +54,56 @@
   if (img.complete && !img.naturalWidth) swap();
   else img.addEventListener('error', swap);
 })();
+
+/* ============================================================
+   はじく（スワイプ）で上下左右を決める
+
+     AfroSwipe.on(function (d) { ... }, { repeat: true });
+
+   d は 0=右 1=下 2=左 3=上。
+
+   **画面ぜんぶで受ける。** 盤の上だけで受けていたころは、
+   指をどこに置いたかで効いたり効かなかったりして、
+   「操作性がびみょう」の正体になっていた（2026-12-05）。
+   マス目のゲーム（めいろ・行列・あわせ・2048）はスワイプが定番で、
+   スティックや十字ボタンはいらない。
+
+   repeat:
+     true  … 指を置いたまま、はじくたびに何度でも向きが変わる
+             （めいろ・行列。曲がりつづけるゲーム）
+     false … ひと触りにつき1回だけ（あわせ。1回の入力で盤が1回動く）
+
+   ボタンやリンクの上から始めた指は無視する（SOUND・EXIT・結果画面）。
+   ============================================================ */
+window.AfroSwipe = (function () {
+  var MIN = 18;        /* これだけ動いたら、はじいたとみなす（px） */
+
+  function on(cb, opt) {
+    opt = opt || {};
+    var repeat = !!opt.repeat;
+    var live = opt.when || function () { return true; };
+    var sx = 0, sy = 0, down = false;
+
+    addEventListener('pointerdown', function (e) {
+      if (!live()) return;
+      /* 押せるものの上から始めたら、そっちの用事 */
+      if (e.target.closest && e.target.closest('button,a,input,select,textarea')) return;
+      down = true; sx = e.clientX; sy = e.clientY;
+    }, { passive: true });
+
+    addEventListener('pointermove', function (e) {
+      if (!down || !live()) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) < MIN && Math.abs(dy) < MIN) return;
+      cb(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3));
+      if (repeat) { sx = e.clientX; sy = e.clientY; }
+      else down = false;
+    }, { passive: true });
+
+    function up() { down = false; }
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+  }
+
+  return { on: on };
+})();
