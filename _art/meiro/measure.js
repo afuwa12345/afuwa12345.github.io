@@ -233,33 +233,67 @@ function play(L, seed) {
   return { score: st.score, stage: st.stage, time: t };
 }
 
-/* ---------- 迷路の筋を見る ---------- */
+/* ---------- 迷路の筋を見る ----------
+   **全面まとめて見る。** 面ごとに迷路が変わるので、1面だけ見ても意味がない。
+   家のかたちが1面でもずれると、鬼が出られないまま面が終わらなくなる */
 function check() {
-  var bad = [], x, y;
-  M.MAZE.forEach(function (r, i) { if (r.length !== W) bad.push('row ' + i + ' の長さ ' + r.length); });
-  M.MAZE.forEach(function (r, i) {
-    for (x = 0; x < W; x++) if (r[x] !== r[W - 1 - x]) { bad.push('row ' + i + ' 左右非対称'); break; }
-  });
-  var all = [], seen = {};
-  for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (M.walk(x, y, 'pac')) all.push([x, y]);
-  var q = [all[0]]; seen[all[0]] = 1;
-  var cnt = 0;
-  while (q.length) {
-    var p = q.pop(); cnt++;
-    for (var d = 0; d < 4; d++) {
-      var nx = M.norm(p[0] + DX[d]), ny = p[1] + DY[d];
-      if (M.walk(nx, ny, 'pac') && !seen[[nx, ny]]) { seen[[nx, ny]] = 1; q.push([nx, ny]); }
+  var W = M.W, H = M.H, ok = true;
+  M.MAZES.forEach(function (MZ, mi) {
+    var bad = [], x, y;
+    MZ.forEach(function (r, i) { if (r.length !== W) bad.push('row ' + i + ' の長さ ' + r.length); });
+    if (MZ.length !== H) bad.push('行数 ' + MZ.length);
+    MZ.forEach(function (r, i) {
+      for (x = 0; x < W; x++) if (r[x] !== r[W - 1 - x]) { bad.push('row ' + i + ' 左右非対称'); break; }
+    });
+
+    /* 家のかたち。全面そろっていないと鬼が出入りできない */
+    [[6, '###-###'], [7, '##GGG##'], [8, '#######']].forEach(function (h) {
+      if (MZ[h[0]].slice(4, 11) !== h[1]) bad.push('row ' + h[0] + ' の家が "' + MZ[h[0]].slice(4, 11) + '"（"' + h[1] + '" でないと鬼が出られない）');
+    });
+    if (MZ[5][7] === '#') bad.push('戸の外 (7,5) がふさがっている');
+    if (MZ[15][7] === '#') bad.push('アフワの出だし (7,15) がふさがっている');
+
+    function walk(xx, yy) {
+      if (yy < 0 || yy >= H) return false;
+      var c = MZ[yy].charAt(M.norm(xx));
+      return c !== '#' && c !== 'G' && c !== '-';
     }
-  }
-  if (cnt !== all.length) bad.push('通れるマスが分断 ' + cnt + '/' + all.length);
-  var dead = all.filter(function (p) { return openness(p[0], p[1]) <= 1; });
-  if (dead.length) bad.push('行き止まり: ' + dead.join(' / '));
-  var dots = 0, pow = 0;
-  M.MAZE.forEach(function (r) {
-    for (var i = 0; i < r.length; i++) { if (r[i] === '.') dots++; if (r[i] === 'o') pow++; }
+
+    var all = [];
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (walk(x, y)) all.push([x, y]);
+    var seen = {}, q = [all[0]], cnt = 0;
+    seen[all[0]] = 1;
+    while (q.length) {
+      var p = q.pop(); cnt++;
+      for (var d = 0; d < 4; d++) {
+        var nx = M.norm(p[0] + DX[d]), ny = p[1] + DY[d];
+        if (walk(nx, ny) && !seen[[nx, ny]]) { seen[[nx, ny]] = 1; q.push([nx, ny]); }
+      }
+    }
+    if (cnt !== all.length) bad.push('通れるマスが分断 ' + cnt + '/' + all.length);
+
+    var dead = all.filter(function (p) {
+      var n = 0;
+      for (var d = 0; d < 4; d++) if (walk(M.norm(p[0] + DX[d]), p[1] + DY[d])) n++;
+      return n <= 1;
+    });
+    if (dead.length) bad.push('行き止まり: ' + dead.map(function (p) { return '(' + p + ')'; }).join(' '));
+
+    var dots = 0, pow = 0;
+    MZ.forEach(function (r) {
+      for (var i = 0; i < r.length; i++) { if (r[i] === '.') dots++; if (r[i] === 'o') pow++; }
+    });
+    if (pow !== 4) bad.push('大ニンジンが ' + pow + '個（4個にする）');
+
+    if (bad.length) {
+      ok = false;
+      console.log((mi + 1) + '面  まずい:');
+      bad.forEach(function (b) { console.log('    ' + b); });
+    } else {
+      console.log((mi + 1) + '面  OK  通れる ' + all.length + ' / ニンジン ' + dots + ' / 大 ' + pow);
+    }
   });
-  console.log(bad.length ? ('まずい:\n  ' + bad.join('\n  '))
-    : 'OK 通れるマス ' + all.length + ' / ニンジン ' + dots + ' / 大ニンジン ' + pow);
+  if (ok) console.log(M.MAZES.length + '面ぜんぶ通った');
 }
 
 /* ---------- まわす ---------- */
