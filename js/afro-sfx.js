@@ -230,6 +230,16 @@
       bass: [0, null, 0, null, null, 0, null, 0, 3, null, 3, null, null, 3, null, null],
       kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
       hat:  [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+    },
+    /* ばくだん。土の下に何かあるのを知りながら掘る。
+       せかされると考えられないので、拍は遅く、音はぽつんぽつんと置いた。
+       ベースだけ休まずに歩かせて、落ちついた緊張が切れないようにしている */
+    bakudan: {
+      bpm: 92, root: 165, scale: SCALE_MIN, wave: 'triangle',
+      lead: [0, null, null, 2, null, null, 4, null, 3, null, null, 2, null, 0, null, null],
+      bass: [0, null, 0, null, 2, null, 2, null, 4, null, 4, null, 3, null, 3, null],
+      kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+      hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1]
     }
   };
 
@@ -312,7 +322,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();

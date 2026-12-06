@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロばくだん｜AFRO Horse</title>
+<meta name="description" content="ニンジン畑を掘るマインスイーパ。数字はとなり9マスのばくだんの数。あやしいマスは長押しで旗を立てる。面が進むとばくだんが増える無料ゲーム。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/bakudan.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/bakudan.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロばくだん｜AFRO Horse">
+<meta property="og:description" content="ニンジン畑のマインスイーパ。数字を読んで、ばくだんを掘らずに畑をぜんぶ掘りかえせ。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/bakudan.webp); --veil: .5; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- 畑 ---------- */
+
+  /* 絵は .astage ではなく中の層に貼る。
+     .astage の黒 0.3 をかぶせたままだと、土がにごった灰色になる */
+  #stage {
+    --sveil: 0;
+    background-color: #6b4a33;
+    overflow: hidden; overflow: clip; touch-action: manipulation;
+    container-type: size;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px;
+  }
+
+  /* 土。ゆっくり寄り引きさせる。止めると「絵の上でマスだけ動く」になる */
+  .b-soil {
+    position: absolute; inset: -6%;
+    background: url(../images/bg/bakudan.webp) center / cover no-repeat;
+    animation: bSoil 30s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+  @keyframes bSoil {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to   { transform: scale(1.06) translate3d(1.2%, -1.2%, 0); }
+  }
+
+  /* 朝の光が、ななめにゆっくり流れる */
+  #stage::after {
+    content: ''; position: absolute; inset: -40%; z-index: 1; pointer-events: none;
+    background: linear-gradient(118deg, transparent 40%,
+                rgba(255, 244, 205, .17) 49%, rgba(255, 244, 205, .03) 56%, transparent 64%);
+    animation: bSweep 13s linear infinite;
+  }
+  @keyframes bSweep { from { transform: translate3d(-34%, -24%, 0); }
+                      to   { transform: translate3d(34%, 24%, 0); } }
+
+  /* ---------- 盤の上のバー（顔・のこり・切りかえ） ---------- */
+
+  .b-top {
+    position: relative; z-index: 4;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 0 6px;
+  }
+
+  .b-face {
+    width: 52px; height: 52px; flex: none; display: block;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,.5));
+    transition: transform .12s;
+  }
+  .b-face.pop { animation: bPop .34s; }
+  @keyframes bPop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+  .b-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(10, 6, 4, .66); border: 1.5px solid rgba(255, 214, 10, .5);
+    border-radius: 999px; padding: 4px 13px 4px 9px;
+    font: 400 21px/1 'Bebas Neue', sans-serif; letter-spacing: .06em;
+    color: var(--gold); text-shadow: 0 0 9px rgba(255, 214, 10, .7);
+  }
+  .b-chip img { width: 21px; height: 21px; display: block; }
+  .b-chip.hot { animation: bHot .5s ease-out; }
+  @keyframes bHot { 0% { transform: scale(1); } 35% { transform: scale(1.16); } 100% { transform: scale(1); } }
+
+  /* 掘る／はた の切りかえ。長押しが届かない指のための逃げ道 */
+  .b-mode {
+    flex: none; -webkit-appearance: none; appearance: none; cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,.3); border-radius: 999px;
+    background: rgba(10, 6, 4, .66); color: #fff;
+    font: 700 13px/1 'Noto Sans JP', sans-serif;
+    padding: 7px 12px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .b-mode img { width: 17px; height: 17px; display: block; }
+  .b-mode.flag {
+    background: #d81e32; border-color: #ff8d9c;
+    box-shadow: 0 0 13px rgba(216, 30, 50, .75);
+  }
+
+  /* ---------- 畑のマス ---------- */
+
+  .b-wrap { position: relative; z-index: 3; }
+
+  .b-grid {
+    display: grid; position: relative; z-index: 2;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+    grid-auto-rows: var(--cell);
+    --cell: 32px;
+    gap: 2px; padding: 5px;
+    background: rgba(32, 18, 10, .42);
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 2px rgba(255, 236, 190, .18), 0 6px 20px rgba(0,0,0,.45);
+  }
+
+  /* まだ掘っていないマス。もり上がった土 */
+  .b-c {
+    -webkit-appearance: none; appearance: none; cursor: pointer; padding: 0;
+    border: none; border-radius: 5px;
+    background: linear-gradient(#c08049, #8c5930);
+    box-shadow: inset 0 3px 0 rgba(255, 231, 186, .55),
+                inset 0 -3px 0 rgba(0, 0, 0, .32),
+                inset 0 0 0 1px rgba(58, 30, 12, .45);
+    display: flex; align-items: center; justify-content: center;
+    font: 900 calc(var(--cell) * .56)/1 'Bebas Neue', 'Noto Sans JP', sans-serif;
+    color: transparent; -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; overflow: hidden;
+  }
+  .b-c img { width: 78%; height: 78%; display: block; pointer-events: none; }
+  .b-c.dn { filter: brightness(.82); }
+
+  /* 掘ったあと。平らな土 */
+  .b-c.op {
+    background: #3a2312;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, .62);
+    cursor: default;
+  }
+  .b-c.op.pop { animation: bDig .3s ease-out backwards; }
+  @keyframes bDig {
+    0%   { transform: scale(1); background: #e0a063; }
+    45%  { transform: scale(.84); }
+    100% { transform: scale(1); }
+  }
+
+  /* 数字は色で分ける。小さいので形だけでは読めない（本家とおなじ色） */
+  .b-c.n1 { color: #5aa9ff; } .b-c.n2 { color: #43d17a; } .b-c.n3 { color: #ff6b7a; }
+  .b-c.n4 { color: #c08bff; } .b-c.n5 { color: #ffb04a; } .b-c.n6 { color: #3fe0d0; }
+  .b-c.n7 { color: #ffffff; } .b-c.n8 { color: #b9a6a0; }
+  .b-c.n1,.b-c.n2,.b-c.n3,.b-c.n4,.b-c.n5,.b-c.n6,.b-c.n7,.b-c.n8 {
+    text-shadow: 0 1px 2px rgba(0,0,0,.85);
+  }
+
+  /* 踏んでしまったばくだん */
+  .b-c.bm {
+    background: radial-gradient(circle, #ff8a2b 0%, #8a2f12 70%);
+    box-shadow: inset 0 0 0 2px rgba(255, 196, 120, .6);
+  }
+
+  /* 終わったときに出す、残りのばくだん */
+  .b-c.sh { background: linear-gradient(#5c3c22, #3f2816); }
+
+  /* 掘った瞬間のゆれ・光 */
+  .b-wrap.sh  { animation: bSh .3s; }
+  .b-wrap.sh2 { animation: bSh2 .44s; }
+  @keyframes bSh {
+    0%,100% { transform: translate(0,0); } 30% { transform: translate(-4px, 2px); }
+    65% { transform: translate(3px, -2px); }
+  }
+  @keyframes bSh2 {
+    0%,100% { transform: translate(0,0); }
+    13% { transform: translate(-9px, 5px); } 34% { transform: translate(8px, -5px); }
+    58% { transform: translate(-6px, 3px); } 82% { transform: translate(4px, -2px); }
+  }
+
+  .b-flash {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%),
+                var(--fc, #fff) 0%, transparent 46%);
+  }
+  .b-flash.on { animation: bFlash .34s ease-out; }
+  @keyframes bFlash { from { opacity: .9; } to { opacity: 0; } }
+
+  /* はじけた絵。マスの上にかぶせる */
+  .b-boom {
+    position: absolute; z-index: 7; pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: bBoom .5s ease-out forwards;
+  }
+  @keyframes bBoom {
+    0%   { transform: translate(-50%,-50%) scale(.3); opacity: 1; }
+    45%  { transform: translate(-50%,-50%) scale(1.5); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(1.9); opacity: 0; }
+  }
+
+  .b-fl {
+    position: absolute; z-index: 8; pointer-events: none; white-space: nowrap;
+    font: 800 clamp(15px, 5cqw, 26px)/1 'Bebas Neue', 'Noto Sans JP', sans-serif;
+    color: var(--cyan); text-shadow: 0 0 10px rgba(0,240,255,.9), 0 2px 3px rgba(0,0,0,.8);
+    animation: bFl .8s ease-out forwards;
+  }
+  @keyframes bFl {
+    0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+    22% { transform: translate(-50%, -84%) scale(1.16); opacity: 1; }
+    100% { transform: translate(-50%, -178%) scale(1); opacity: 0; }
+  }
+
+  /* ---------- 掛け声 ---------- */
+  /* 共通CSS（afro-arcade.css）の .acue には消す決まりが入っていない。
+     ここを書かないと、いちど出た字が畑の上に残りつづける */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 9; }
+  .acue.on { opacity: 1; }
+  .acue .acue-big, .acue .acue-sub {
+    background: rgba(26, 10, 4, .76); border-radius: 9px; padding: 2px 13px;
+  }
+  .acue.low { justify-content: flex-end; padding: 0 8px 8px; gap: 4px; }
+  .acue.low .acue-big { font-size: 20px; }
+  .acue.low .acue-sub { font-size: 12.5px; }
+
+  /* ---------- 残り ---------- */
+  .b-life { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .b-life img { width: 19px; height: 19px; display: block; }
+  .b-life i {
+    width: 13px; height: 13px; border-radius: 50%; display: block;
+    background: var(--gold); box-shadow: 0 0 7px var(--gold);
+  }
+  .ahud-val.lv { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); }
+
+  @media (max-height: 660px) {
+    .astage-note { padding: 5px 0 7px; font-size: 12.5px; }
+    .b-face { width: 42px; height: 42px; }
+  }
+</style>
+</head>
+<body class="nav-game">
+
+<div class="abg"></div>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">PUZZLE</div>
+  <h1 class="at-logo" data-name="アフロばくだん"><img src="../images/icon/bakudan.webp" alt="アフロばくだん"></h1>
+  <p class="at-sub">ニンジン畑を掘れ。ただし、ばくだんが埋まっている</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li>マスを<b>トンと押すと掘れる</b>。出てきた数字は、<b>となり9マスに埋まっている
+        ばくだんの数</b></li>
+    <li>まわりに1つも無いマスを掘ると、そこから先が一気に開く</li>
+    <li>あやしいマスは<b>長押しで旗</b>。盤の上の<b>「掘る／はた」ボタン</b>を
+        「はた」にしておけば、ふつうに押すだけで立てられる。パソコンは右クリック</li>
+    <li>数字のマスをもういちど押すと、<b>旗の数がそろっていれば、まわりをまとめて掘る</b></li>
+    <li>ばくだんを掘ったら1機へる。3機で終わり</li>
+    <li>ばくだんの無いマスをぜんぶ掘ると、つぎの面へ。<b>面が進むとばくだんが増える</b></li>
+    <li>はじめの1回は、ぜったいに当たらない。思いきって掘ってよい</li>
+    <li>速く掘りおわるほど、点が上のせされる</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">STAGE</span><span class="ahud-val lv" id="hStage">1</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">LIFE</span><span class="ahud-val"><span class="b-life" id="hLife"></span></span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="b-soil"></div>
+      <div class="b-top">
+        <img class="b-face" id="face" src="../images/bakudan/face_calm.webp" alt="">
+        <span class="b-chip" id="chip"><img src="../images/bakudan/i_bomb.webp" alt="">10</span>
+        <button class="b-mode" type="button" id="modeBtn"><img src="../images/bakudan/i_carrot.webp" alt="">掘る</button>
+      </div>
+      <div class="b-wrap" id="wrap">
+        <div class="b-grid" id="grid"></div>
+        <div class="b-flash" id="flash"></div>
+        <div class="acue" id="cue"></div>
+      </div>
+    </div>
+    <p class="astage-note">押すと掘る／長押しで旗</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/bakudan-core.js"></script>
+<script>
+(function () {
+
+  var C = BakudanCore;               /* 盤のきまり。measure.js と同じものを読む */
+  var W = C.W, H = C.H;
+
+  var stage = document.getElementById('stage');
+  var wrap  = document.getElementById('wrap');
+  var gridEl = document.getElementById('grid');
+  var flashEl = document.getElementById('flash');
+  var cueEl = document.getElementById('cue');
+  var faceEl = document.getElementById('face');
+  var chipEl = document.getElementById('chip');
+  var modeBtn = document.getElementById('modeBtn');
+  var scoreEl = document.getElementById('hScore');
+  var stageEl = document.getElementById('hStage');
+  var lifeEl = document.getElementById('hLife');
+
+  var st = null;                     /* いまの局面（BakudanCore が持つ） */
+  var cells = [];                    /* 画面のマス。盤とおなじ並び */
+  var playing = false, hold = 0;     /* hold … ヒットストップ中は指を受けない */
+  var flagMode = false;
+  var lastT = 0, shownScore = 0;
+
+  var FACE = ['calm', 'happy', 'nervous', 'blasted'];
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'bakudan',
+    title: 'アフロばくだん',
+    hash: 'アフロばくだん',
+    unit: '点',
+    lower: false,
+    /* 境目は実測（node _art/bakudan/measure.js 60）から。中央値は
+       てきとうに掘る人 800 / ふつうに遊ぶ人 8220 / 読みきる人 12520、
+       読みきる人の上位1割が 16250。1局は1〜4分、面は1〜6面 */
+    grades: [
+      { v: 17000, name: 'ばくだんの主' },
+      { v: 12000, name: 'G1級' },
+      { v: 8000,  name: 'オープン級' },
+      { v: 4500,  name: '3勝クラス' },
+      { v: 1500,  name: '1勝クラス' },
+      { v: 0,     name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms, col, low) {
+    cueEl.innerHTML = '<div class="acue-big"' + (col ? ' style="color:' + col + '"' : '') + '>' +
+                      big + '</div>' + (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.toggle('low', low !== false);
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 900);
+  }
+
+  function shake(big) {
+    wrap.classList.remove('sh', 'sh2');
+    void wrap.offsetWidth;
+    wrap.classList.add(big ? 'sh2' : 'sh');
+  }
+
+  function flash(x, y, col) {
+    flashEl.style.setProperty('--fx', (x * 100).toFixed(1) + '%');
+    flashEl.style.setProperty('--fy', (y * 100).toFixed(1) + '%');
+    flashEl.style.setProperty('--fc', col || '#fff');
+    flashEl.classList.remove('on');
+    void flashEl.offsetWidth;
+    flashEl.classList.add('on');
+  }
+
+  /* 顔を入れかえる。すこしすると、ふだんの顔にもどる */
+  function face(name, keep) {
+    faceEl.src = '../images/bakudan/face_' + name + '.webp';
+    faceEl.classList.remove('pop');
+    void faceEl.offsetWidth;
+    faceEl.classList.add('pop');
+    clearTimeout(face._t);
+    if (!keep) face._t = setTimeout(function () {
+      faceEl.src = '../images/bakudan/face_calm.webp';
+    }, 950);
+  }
+
+  /* マスの中心（.b-wrap の中での px） */
+  function at(x, y) {
+    var el = cells[y * W + x];
+    return { x: el.offsetLeft + el.offsetWidth / 2,
+             y: el.offsetTop + el.offsetHeight / 2 };
+  }
+
+  function boom(x, y) {
+    var p = at(x, y), el = cells[y * W + x];
+    var im = document.createElement('img');
+    im.className = 'b-boom';
+    im.src = '../images/bakudan/i_boom.webp';
+    im.alt = '';
+    im.style.width = (el.offsetWidth * 2.1) + 'px';
+    im.style.left = p.x + 'px';
+    im.style.top = p.y + 'px';
+    wrap.appendChild(im);
+    setTimeout(function () { if (im.parentNode) im.parentNode.removeChild(im); }, 520);
+  }
+
+  function float(x, y, text) {
+    var p = at(x, y);
+    var el = document.createElement('div');
+    el.className = 'b-fl';
+    el.textContent = text;
+    el.style.left = p.x + 'px';
+    el.style.top = p.y + 'px';
+    wrap.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 820);
+  }
+
+  function lives(n) {
+    var h = '';
+    for (var i = 0; i < n; i++) h += '<img src="../images/bakudan/face_calm.webp" alt="">';
+    lifeEl.innerHTML = h || '<i style="background:#3a2f33;box-shadow:none"></i>';
+  }
+
+  /* 点は、ぱっと変わらずに追いつかせる。数が動いているほうがにぎやか */
+  function paintScore() {
+    if (!st) return;
+    if (shownScore === st.score) return;
+    var d = st.score - shownScore;
+    shownScore += Math.max(1, Math.round(d * 0.25));
+    if (Math.abs(st.score - shownScore) < 2) shownScore = st.score;
+    scoreEl.textContent = shownScore;
+  }
+
+  function paintChip() {
+    var n = C.left(st);
+    chipEl.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="">' + n;
+    chipEl.classList.remove('hot');
+    void chipEl.offsetWidth;
+    chipEl.classList.add('hot');
+  }
+
+  /* ---------- 盤を作る ---------- */
+
+  function build() {
+    gridEl.style.setProperty('--cols', W);
+    var h = '';
+    for (var i = 0; i < W * H; i++) {
+      h += '<button class="b-c" type="button" data-i="' + i + '"></button>';
+    }
+    gridEl.innerHTML = h;
+    cells = [].slice.call(gridEl.children);
+  }
+
+  function clearBoard() {
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].className = 'b-c';
+      cells[i].innerHTML = '';
+    }
+  }
+
+  function showFlag(x, y, on) {
+    var el = cells[y * W + x];
+    el.classList.toggle('fl', !!on);
+    el.innerHTML = on ? '<img src="../images/bakudan/i_flag.webp" alt="">' : '';
+  }
+
+  /* 掘れたマスを出す。**ひと息で全部出さない。**
+     波のように広がるので、どこから開いたのかが目で追える */
+  function showOpen(x, y, n, step) {
+    var el = cells[y * W + x];
+    el.style.animationDelay = Math.min(step, 14) * 26 + 'ms';
+    el.className = 'b-c op pop' + (n > 0 ? ' n' + n : '');
+    el.textContent = n > 0 ? n : '';
+  }
+
+  function showBomb(x, y) {
+    var el = cells[y * W + x];
+    el.className = 'b-c bm';
+    el.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="">';
+  }
+
+  /* 終わったときに、残りのばくだんを見せる。どこにあったのか分からないまま
+     終わると、next の一手が身につかない */
+  function reveal() {
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) {
+        if (!st.bomb[y][x] || st.blown[y][x]) continue;
+        var el = cells[y * W + x];
+        el.className = 'b-c sh';
+        el.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="">';
+      }
+    }
+  }
+
+  /* ---------- 盤で起きたことを、画面にうつす ---------- */
+
+  function apply(ev) {
+    var i, e, got = 0, blew = false;
+    for (i = 0; i < ev.length; i++) {
+      e = ev[i];
+      if (e.t === 'open') { showOpen(e.x, e.y, e.n, e.step); got++; }
+      else if (e.t === 'flag') { showFlag(e.x, e.y, e.on); paintChip(); }
+      else if (e.t === 'boom') {
+        blew = true;
+        showBomb(e.x, e.y);
+        boom(e.x, e.y);
+        var p = at(e.x, e.y);
+        flash(p.x / wrap.offsetWidth, p.y / wrap.offsetHeight, '#ffb14a');
+        shake(true);
+        hold = 420;                                /* ヒットストップ */
+        face('blasted');
+        lives(st.life);
+        paintChip();
+        if (window.Sfx) { Sfx.hit(); setTimeout(function () { Sfx.bad(); }, 150); }
+        cue('ばくだん！', 'のこり ' + st.life + '機', 1100, '#ff6b7a');
+      }
+      else if (e.t === 'clear') {
+        float((W / 2) | 0, (H / 2) | 0, '+' + e.pts);
+        face('happy');
+        if (window.Sfx) Sfx.up();
+        cue('ぜんぶ掘った！', e.fast > 0 ? '速さのぶん +' + e.fast : '', 1200, '#ffd60a');
+      }
+      else if (e.t === 'stage') {
+        /* **すぐに消さない。** さいごのマスが開くところを見せてから入れかえる。
+           そのあいだは指を受けない（新しい盤を、古い絵のまま掘ってしまう） */
+        hold = 1450;
+        stageEl.textContent = st.stage;
+        setTimeout(function () {
+          clearBoard();
+          paintChip();
+          cue('畑 ' + st.stage, 'ばくだん ' + st.bombs + '個', 1100, '#ff2bd6');
+        }, 1250);
+      }
+      else if (e.t === 'over') {
+        playing = false;
+        reveal();
+        setTimeout(function () {
+          shownScore = st.score;
+          scoreEl.textContent = st.score;
+          AfroScore.finish(st.score);
+        }, 1200);
+      }
+    }
+    if (got && !blew) {
+      shake(got >= 10);
+      if (got >= 8) face('happy');
+      if (window.Sfx) Sfx.tap();
+    }
+    if (!blew && playing && st.left <= 8 && st.left > 0) face('nervous');
+  }
+
+  /* ---------- 指 ---------- */
+
+  var downI = -1, downT = 0, longT = 0, didLong = false;
+  var LONG = 400;                 /* これだけ押しつづけたら、旗（ms） */
+
+  function pos(i) { return { x: i % W, y: (i / W) | 0 }; }
+
+  function doFlag(i) {
+    var p = pos(i);
+    if (st.open[p.y][p.x]) return;
+    apply(C.mark(st, p.x, p.y));
+    if (window.Sfx) Sfx.note(st.flag[p.y][p.x] ? 880 : 440);
+  }
+
+  function doDig(i) {
+    var p = pos(i);
+    if (st.open[p.y][p.x]) { apply(C.chord(st, p.x, p.y)); return; }
+    if (st.flag[p.y][p.x]) return;             /* 旗の上からは掘れない */
+    apply(C.dig(st, p.x, p.y));
+  }
+
+  gridEl.addEventListener('pointerdown', function (e) {
+    /* マスに焦点を当てない。当たると、ブラウザがそれを見せようとして
+       畑ごと横にすべる（押すたびに盤がずれる） */
+    e.preventDefault();
+    if (!playing || hold > 0) return;
+    var el = e.target.closest('.b-c');
+    if (!el) return;
+    downI = +el.dataset.i; didLong = false;
+    el.classList.add('dn');
+    clearTimeout(longT);
+    longT = setTimeout(function () {
+      didLong = true;
+      el.classList.remove('dn');
+      doFlag(downI);
+      downI = -1;
+    }, LONG);
+  });
+
+  function lift(e) {
+    clearTimeout(longT);
+    for (var i = 0; i < cells.length; i++) cells[i].classList.remove('dn');
+    if (downI < 0 || didLong) { downI = -1; return; }
+    if (!playing || hold > 0) { downI = -1; return; }
+    var el = e && e.target && e.target.closest ? e.target.closest('.b-c') : null;
+    if (el && +el.dataset.i === downI) {
+      if (flagMode) doFlag(downI); else doDig(downI);
+    }
+    downI = -1;
+  }
+  /* 指がよそへすべったら、長押しは取り消す。
+     押したマスから離れているのに旗が立つと、何をしたのか分からない */
+  gridEl.addEventListener('pointermove', function (e) {
+    if (downI < 0) return;
+    var el = e.target.closest ? e.target.closest('.b-c') : null;
+    if (!el || +el.dataset.i !== downI) {
+      clearTimeout(longT);
+      for (var i = 0; i < cells.length; i++) cells[i].classList.remove('dn');
+      downI = -1;
+    }
+  });
+
+  gridEl.addEventListener('pointerup', lift);
+  gridEl.addEventListener('pointerleave', function () {
+    clearTimeout(longT);
+    for (var i = 0; i < cells.length; i++) cells[i].classList.remove('dn');
+    downI = -1;
+  });
+  addEventListener('pointercancel', function () {
+    clearTimeout(longT); downI = -1;
+  });
+
+  /* パソコンは右クリックでも旗 */
+  gridEl.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    if (!playing || hold > 0) return;
+    var el = e.target.closest('.b-c');
+    if (el) doFlag(+el.dataset.i);
+  });
+
+  modeBtn.addEventListener('click', function () {
+    flagMode = !flagMode;
+    modeBtn.classList.toggle('flag', flagMode);
+    modeBtn.innerHTML = flagMode
+      ? '<img src="../images/bakudan/i_flag.webp" alt="">はた'
+      : '<img src="../images/bakudan/i_carrot.webp" alt="">掘る';
+    if (window.Sfx) Sfx.tap();
+  });
+
+  /* ---------- 大きさを合わせる ---------- */
+
+  function fit() {
+    var aw = stage.clientWidth, ah = stage.clientHeight;
+    if (!aw || !ah) return;
+    var top = document.querySelector('.b-top');
+    var free = ah - (top ? top.offsetHeight : 56) - 16;
+    /* 外わくの内がわ（padding 5px x2 ＋ すきま 2px x (n-1)） */
+    var cw = (aw - 14 - (W - 1) * 2) / W;
+    var ch = (free - 10 - (H - 1) * 2) / H;
+    var cell = Math.max(22, Math.min(46, Math.floor(Math.min(cw, ch))));
+    gridEl.style.setProperty('--cell', cell + 'px');
+    stage.scrollLeft = 0; stage.scrollTop = 0;
+  }
+  addEventListener('resize', fit);
+
+  /* ---------- 時間（速さの上のせに使う） ---------- */
+
+  function tick(t) {
+    var dt = Math.min(0.1, (t - lastT) / 1000);
+    lastT = t;
+    if (playing) {
+      if (hold > 0) hold -= dt * 1000;
+      C.tick(st, dt);
+    }
+    paintScore();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    st = C.start(1);
+    playing = false; hold = 0; flagMode = false;
+    modeBtn.classList.remove('flag');
+    modeBtn.innerHTML = '<img src="../images/bakudan/i_carrot.webp" alt="">掘る';
+    shownScore = 0;
+    scoreEl.textContent = '0';
+    stageEl.textContent = st.stage;
+    lives(st.life);
+    screen('scPlay');
+    build();
+    fit();
+    paintChip();
+    face('calm', true);
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); }
+    cue('よーい！', 'どこを掘っても当たらない', 1000, '#ffd60a');
+    setTimeout(function () {
+      playing = true;
+      lastT = performance.now();
+      if (window.Sfx) Sfx.bgm('bakudan');
+    }, 1050);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', go);
+
+  var snd = document.getElementById('sndBtn');
+  if (snd) {
+    snd.classList.toggle('on', !window.Sfx || Sfx.enabled());
+    snd.addEventListener('click', function () {
+      if (!window.Sfx) return;
+      snd.classList.toggle('on', Sfx.toggle());
+    });
+  }
+
+  lives(3);
+  build();
+  fit();
+})();
+</script>
+</body>
+</html>

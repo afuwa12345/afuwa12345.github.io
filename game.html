@@ -72,7 +72,7 @@
       <b>ゲームセンター</b>
       <span class="arc-en">PLAY NOW</span>
       <span class="arc-line"></span>
-      <span class="arc-n"><span id="arcN">21</span><i>本</i></span>
+      <span class="arc-n"><span id="arcN">22</span><i>本</i></span>
     </div>
 
     <!-- あなたの成績。中身は下のスクリプトが localStorage から入れる。
@@ -89,13 +89,13 @@
 
     <!-- きょうの1本。いちばん新しいゲーム（data-date がいちばん後ろのカード）。
          書きかえ忘れても下のスクリプトが直すが、文字が先に出るようにここにも書く -->
-    <a class="feat" href="game/meiro.html" data-game="meiro">
+    <a class="feat" href="game/bakudan.html" data-game="bakudan">
       <span class="feat-sweep" aria-hidden="true"></span>
       <span class="feat-tag">きょうの1本</span>
-      <span class="feat-ico"><img src="images/icon/meiro.webp" alt=""></span>
+      <span class="feat-ico"><img src="images/icon/bakudan.webp" alt=""></span>
       <span class="feat-body">
-        <span class="feat-name">アフロめいろ</span>
-        <span class="feat-desc">鬼から逃げて、ニンジンを食べつくす</span>
+        <span class="feat-name">アフロばくだん</span>
+        <span class="feat-desc">数字を読んで、ばくだんを掘らずに畑を耕す</span>
         <span class="feat-go">PLAY</span>
       </span>
     </a>
@@ -183,7 +183,15 @@
     <div class="shelf">
       <div class="shelf-head sh-brn"><b>かんがえる</b><span class="sh-en">BRAIN</span><span class="sh-line"></span></div>
       <div class="games">
-      <a class="game-card wide" href="game/tsumiki.html" data-game="tsumiki" data-date="2026-12-05">
+      <a class="game-card wide" href="game/bakudan.html" data-game="bakudan" data-date="2026-12-07">
+        <span class="game-badge">点数</span>
+        <span class="game-shot icon"><img src="images/icon/bakudan.webp" alt="" loading="lazy"></span>
+        <span class="game-body">
+          <span class="game-name">アフロばくだん</span>
+          <p class="game-desc">数字を読んで、ばくだんを掘らずに畑を耕す</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/tsumiki.html" data-game="tsumiki" data-date="2026-12-05">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/tsumiki.webp" alt="" loading="lazy"></span>
         <span class="game-body">
@@ -459,6 +467,7 @@
     sugoroku: function (v) { return v + '回'; },
     tsumiki: function (v) { return v + '点'; },
     meiro: function (v) { return v + '点'; },
+    bakudan: function (v) { return v + '点'; },
     gomoku: function (v) { return v + '点'; },
     tower:  function (v) { return v + '段'; },
     find:   function (v) { return v + '問'; },
