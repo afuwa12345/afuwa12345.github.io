@@ -1,0 +1,30 @@
+Built-in image_gen. User-specific instructions override COMMON grid defaults.
+
+ODORI_ICON
+
+Generate ONE square 1024x1024 PNG icon, not grid. Reference 1 AFRO_MASTER is authoritative character design; references 2 and 3 are exact title lettering style; reference 4 general badge style. A perfect circular mobile game badge fully within canvas small margins: bright orange outer ring, thick white inner rim, thick black outlines, saturated glossy sticker look. Transparent outside circle.
+Inside: small outdoor farm stage at night. AFUWA cream ivory bipedal horse mascot with enormous dark chocolate brown round fluffy afro wrapping head, small ears, pink cheeks, small light brown oval muzzle inside flat face (never projecting), short tuft tail, two arms and two hind legs with dark hooves. Copy reference design. Dancing upright in middle under spotlight: one front hoof high, other on hip, tilted head, squeezed happy eyes, huge open happy grin, bouncing afro. A few big round orange pink blue green cartoon music-note badges float around. Dark blue sky, a couple stars, two warm spotlight beams crossing from upper corners. No lanes or judgment line.
+TITLE exactly 「アフロおどり」 (six characters ア フ ロ お ど り), no brackets and no other text. Across bottom overlapping circular edge, slightly extending beyond it, large 86% circle width. Match the attached BAKUDAN and MEIRO titles EXACTLY: heavy rounded Japanese gothic, solid bright yellow NO gradient, thick black outline then thick white outer outline, gentle upward arc and soft drop shadow. Keep every glyph legible and fully inside canvas. Title is essential. No other text.
+
+ODORI_AFUWA
+
+Generate ONE square 1024x1024 PNG sprite sheet: SIX poses in exactly 3 columns x 2 rows equal cells, transparent background. Attached AFRO_MASTER is authoritative design, not a layout to copy. Copy AFUWA ivory bipedal horse, enormous dark chocolate afro, pink cheek dots, light brown small oval muzzle within flat round face, tiny nostrils, ears, short tuft tail, two arms and two hind legs with dark hooves, same proportions and thick smooth black lines. No protruding horse snout. Cute chunky flat-color mascot, almost no shading, not 3D/anime. All 6 EXACT same character scale, same head size and local foot baseline, whole body within cell, generous clear separation, no strong perspective. No floors, shadows, bases, halos, frames, text, numbers, music notes or grid lines.
+Read left to right top then bottom:
+1 BEAT_A: weight on left leg, hips tilted left, right front hoof punched straight up above head, left on hip, big open grin.
+2 BEAT_B exact mirrored dance, weight right, left front hoof straight up, right on hip.
+3 CLAP: both front hooves meeting in front of chest, squeezed happy upward-curved eyes, leaning forward.
+4 SPIN: mid turn body twisted, both front hooves swung wide to one side, afro trailing, open shout mouth. Keep flat face recognizable.
+5 JUMP: small hop implied by bent legs and lifted afro, both front hooves raised in V, biggest grin. Do NOT shift character upward within cell; same local foot height and scale as other frames.
+6 MISS: broken dance, shoulders slumped, arms hanging, worried dot eyes, wobbly mouth, one sweat drop, afro slightly drooping.
+No idle neutral pose. Keep all six fixed same scale and hooves at same local baseline. Transparency is real PNG alpha.
+
+ODORI_NOTE
+
+Generate ONE square 1024x1024 transparent PNG, 2 columns x 2 rows FOUR separate tokens, no characters. Four identical round game badges straight on, centered at cell centers (256,256),(768,256),(256,768),(768,768). Each circle exactly same size, about 378 pixels diameter (74% cell width). ALL FOUR EXACT SAME SHAPE AND SIZE, only color changes; repeat the exact same outline and icon geometry in each cell. A plump flat round button, very thick smooth black outline, slightly darker flat rim inside, one simple soft white highlight upper left, identical solid white cartoon eighth-note dead center.
+Top left bright carrot ORANGE; top right bright warm PINK; bottom left bright sky BLUE; bottom right bright leaf GREEN. Bright distinct colors that keep white note readable at 72px. Flat saturated colors, no gradient shading, almost no shading, chunky cartoon. Transparent alpha outside tokens, no white halo, shadow, floor, base, border, text, letters, numbers, lanes or judgment lines. Only four badges. AFRO_MASTER attachment is context only, do not draw any character or copy text.
+
+ODORI_BG
+
+Generate ONE 1024x1536 TALL portrait background image, fully opaque. Attached jump background is the style reference: flat vector illustration, soft flat color bands and simple silhouettes, gentle sky gradient, calm slightly retro, no scenery outlines, not 3D or photoreal. AFRO_MASTER is context only; NO characters.
+Small outdoor farm stage at night viewed straight on from audience. Deep blue to violet sky across top, sparse small stars and thin crescent moon. Bottom third low wooden stage floor warm brown, behind it dark silhouettes of barn roof, windmill and a few trees. String of small round warm bulbs curves across upper picture. Two very faint pale spotlight beams from upper corners meeting near stage center.
+Entire MIDDLE stays calm dark and very uncluttered for four lanes of bright falling tokens to be drawn later by code. No large shapes, no bright areas, no busy details or strong light in middle band; spotlights extremely faint. Nothing important near edges. No characters, lanes, judgment line, grid, music notes, text, letters, numbers, logos, watermark. Single scene not grid.

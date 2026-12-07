@@ -240,6 +240,19 @@
       bass: [0, null, 0, null, 2, null, 2, null, 4, null, 4, null, 3, null, 3, null],
       kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
       hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1]
+    },
+    /* おどり。**この曲は譜面でもある。**
+       lead が8分で切れ目なく鳴るように置いてある（`js/odori-core.js` が
+       この並びを読んで音ぷの位置とレーンを決める）。
+       ここをいじると譜面も変わる。音だけ直すつもりで触らないこと。
+       lead の値を 0,1,3,2,5,6,3,1 にしてあるのは、4で割った余りが
+       0,1,3,2,1,2,3,1 と4レーンにきれいに散るから（同じレーンが続かない） */
+    odori: {
+      bpm: 108, root: 196, scale: SCALE_MAJ, wave: 'square',
+      lead: [0, null, 1, null, 3, null, 2, null, 5, null, 6, null, 3, null, 1, null],
+      bass: [0, null, null, 0, 2, null, null, 2, 4, null, null, 4, 1, null, 1, null],
+      kick: [1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0],
+      hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1]
     }
   };
 
@@ -322,7 +335,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();
@@ -350,6 +363,34 @@
       }
       bgmGain = null;
       bgmName = null;
+    },
+
+    /* 曲の16歩の並びを渡す（音ゲーが譜面を作るために読む）。
+       **写しを返す。** そのまま返すと、遊んでいる途中に書きかえられて
+       音と譜面が食いちがう */
+    pattern: function (name) {
+      var s = SONGS[name];
+      if (!s) return null;
+      return {
+        bpm: s.bpm,
+        lead: s.lead.slice(), bass: s.bass.slice(),
+        kick: s.kick.slice(), hat: s.hat.slice()
+      };
+    },
+
+    /* いま鳴っている曲の時計。音ゲーが、鳴っている音と落ちてくる音ぷを
+       そろえるために使う。**画面の時間ではなく、音の時間を返す。**
+       performance.now() で数えると、音の時計とだんだんずれて、
+       曲の終わりごろには半拍ぶん合わなくなる。
+         now  … いまの音の時刻（秒）
+         t0   … 1歩めが鳴る音の時刻。step 番の歩は t0 + step * spb
+         spb  … 1歩（16分音符）の秒数
+       音がOFFのときや、まだ鳴らしていないときは null */
+    bgmClock: function () {
+      if (!bgmName || !ctx || !bgmGain) return null;
+      var song = SONGS[bgmName];
+      var spb = 60 / song.bpm / 4;
+      return { now: ctx.currentTime, t0: nextAt - step * spb, spb: spb, bpm: song.bpm };
     },
 
 

@@ -1,0 +1,7 @@
+Generated with built-in image_gen, one image per call, in ICON / AFUWA / NOTE / BG order.
+No existing assets overwritten. No splitting, icon conversion, commit or push performed (user designated these as later human work).
+ICON: title visually read back as アフロおどり, six characters. Transparent exterior. Native output 1254x1254 despite requested 1024x1024.
+AFUWA: 3x2, native output 1254x1254. Two retries used. Local cell bottom pixels at alpha >128: 584,584,584,584,576,584. JUMP still needs 8px downward alignment when cropping. Raised hooves remain below afro crown; faint shading remains despite flat-fill requests.
+NOTE: 2x2, native output 1254x1254. Two retries used. Single eighth-note confirmed. Alpha >128 local bounds (inclusive): orange (49,58)-(572,586), pink (50,58)-(572,586), blue (49,58)-(572,587), green (49,58)-(572,587). Thus widths/heights differ by 1px; normalize outer bounds during later cropping. Faint gradient shading remains despite flat-fill requests.
+BG: portrait, no characters or lanes, quiet central field, native output 1024x1536.
+These measurements concern generated sheets, not final cropped game sprites. No split4.py used.

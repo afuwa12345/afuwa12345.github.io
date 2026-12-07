@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロおどり｜AFRO Horse</title>
+<meta name="description" content="4本の列に落ちてくる音ぷを、線に重なった瞬間にタップする音ゲー。後ろでアフワが踊りつづける。曲が進むほど速くなる無料ゲーム。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/odori.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#08060a">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/odori.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロおどり｜AFRO Horse">
+<meta property="og:description" content="落ちてくる音ぷを、線に重なった瞬間にタップ。アフワと夜のステージで踊る音ゲー。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/odori.webp); --veil: .5; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- ステージ ---------- */
+  #stage {
+    flex: 1; min-height: 0; position: relative;
+    background-color: #0b0a1c;
+    background-image: url(../images/bg/odori.webp);
+    background-size: cover; background-position: center bottom;
+    overflow: hidden; overflow: clip;        /* ばくだんで踏んだ穴。中の飾りで
+                                                スクロールできる箱にしないこと */
+    touch-action: manipulation;
+    border-radius: 12px;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  /* 画面のまんなかは暗くしておく。音ぷが読めなくなる */
+  .o-veil {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(8,6,24,.35) 0%, rgba(8,6,24,.62) 38%,
+                                        rgba(8,6,24,.58) 72%, rgba(8,6,24,.2) 100%);
+  }
+
+  /* ---------- 電球。拍で光る ---------- */
+  .o-bulbs { position: absolute; left: 0; right: 0; top: 7%; height: 34px; z-index: 2; pointer-events: none; }
+  .o-bulb {
+    position: absolute; top: 0; width: 9px; height: 9px; border-radius: 50%;
+    background: #6d5a3a; transform: translate(-50%, 0);
+    transition: background .12s, box-shadow .12s;
+  }
+  .o-bulb.on { background: #ffe9a8; box-shadow: 0 0 10px 3px rgba(255,214,120,.75); }
+
+  /* ---------- スポットライト。拍で振る ---------- */
+  .o-spot {
+    position: absolute; top: -6%; width: 46%; height: 86%; z-index: 2; pointer-events: none;
+    opacity: .3; transition: transform .22s ease-out;
+    background: linear-gradient(180deg, rgba(255,246,214,.5), rgba(255,246,214,0) 78%);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  }
+  .o-spot.l { left: -4%; transform-origin: 50% 0; }
+  .o-spot.r { right: -4%; transform-origin: 50% 0; }
+
+  /* ---------- アフワ。音ぷの後ろで踊りつづける ---------- */
+  .o-afuwa {
+    position: absolute; left: 50%; bottom: 20%; z-index: 3;
+    height: 42%; transform: translateX(-50%);
+    pointer-events: none;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.6));
+  }
+
+  /* ---------- 列 ---------- */
+  .o-lanes { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: flex; }
+  .o-lane {
+    flex: 1; position: relative;
+    border-left: 1px solid rgba(255,255,255,.085);
+    background: linear-gradient(180deg, rgba(255,255,255,.012), rgba(255,255,255,.055));
+  }
+  .o-lane:first-child { border-left: 0; }
+  /* 押した列が光る。どこを押したかが分からないと、外した理由が分からない */
+  .o-lane .hit {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 58%;
+    background: linear-gradient(180deg, transparent, var(--lc));
+    opacity: 0; transition: opacity .2s;
+  }
+  .o-lane.on .hit { opacity: .42; transition: opacity .02s; }
+
+  /* ---------- 判定の線 ---------- */
+  .o-line {
+    position: absolute; left: 0; right: 0; z-index: 5; height: 4px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(255,255,255,.25), #fff 18%, #fff 82%, rgba(255,255,255,.25));
+    box-shadow: 0 0 14px 2px rgba(255,255,255,.5);
+  }
+  .o-line.beat { animation: oLine .14s; }
+  @keyframes oLine {
+    0% { box-shadow: 0 0 22px 7px rgba(255,255,255,.95); }
+    100% { box-shadow: 0 0 14px 2px rgba(255,255,255,.5); }
+  }
+
+  /* ---------- 落ちてくる音ぷ ---------- */
+  .o-notes { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+  /* 絵が出なくても遊べるように、下地に色の丸を置いてある。
+     絵はその上にのせるだけ（読みこみ待ちで真っ暗にならない） */
+  .o-note {
+    position: absolute; border-radius: 50%;
+    background-color: var(--nc);
+    background-size: 100% 100%; background-repeat: no-repeat;
+    /* 黒フチと白い照りは**絵のほうに描いてある。**CSSで足すと二重になる。
+       下の色は、絵が出ないときに丸が見えるようにしているだけ */
+    box-shadow: 0 3px 8px rgba(0,0,0,.5);
+    will-change: transform;
+    /* 落ちる位置は --ty で動かす。**transform をまるごと書きかえない。**
+       書きかえると、たたいて消えるときに transform が入れかわって、
+       音ぷが画面の上まで飛んでから消える */
+    transform: translate(-50%, -50%) translateY(var(--ty, 0px));
+  }
+  .o-note.gone { animation: oGone .2s forwards; }
+  @keyframes oGone {
+    to { transform: translate(-50%, -50%) translateY(var(--ty, 0px)) scale(1.7); opacity: 0; }
+  }
+
+  /* ---------- 判定の字 ---------- */
+  /* 判定の字は**線のすぐ上**に出す。目がそこを見ているから。
+     アフワの上に重なるので、字のうしろに暗い板をしく。
+     アフロの茶色に黄色い字を重ねると読めない（アフロあわせで同じことをした） */
+  .o-judge {
+    position: absolute; left: 0; right: 0; z-index: 8; text-align: center;
+    pointer-events: none; opacity: 0;
+  }
+  .o-judge b {
+    display: inline-block;
+    font-family: 'Dela Gothic One', sans-serif; font-size: 25px; font-weight: 400;
+    padding: 2px 16px 4px; border-radius: 12px;
+    background: rgba(10,6,22,.72);
+    text-shadow: 0 0 16px currentColor, 0 3px 10px rgba(0,0,0,.9);
+  }
+  .o-judge.on { animation: oJudge .5s; }
+  @keyframes oJudge {
+    0%   { opacity: 0; transform: scale(.7) translateY(6px); }
+    18%  { opacity: 1; transform: scale(1.12) translateY(0); }
+    70%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1); }
+  }
+
+  /* ---------- つなぎ（コンボ） ---------- */
+  .o-combo {
+    position: absolute; left: 0; right: 0; top: 16%; z-index: 8; text-align: center;
+    pointer-events: none; opacity: 0; transition: opacity .2s;
+  }
+  .o-combo.on { opacity: 1; }
+  .o-combo b {
+    display: block; font-family: 'Bebas Neue', sans-serif; font-size: 44px; line-height: .9;
+    color: #ffd60a; text-shadow: 0 0 18px rgba(255,214,10,.8), 0 3px 8px rgba(0,0,0,.9);
+  }
+  .o-combo span { font-size: 12px; font-weight: 700; color: #f4eef1; letter-spacing: .14em; }
+  .o-combo.pop b { animation: oPop .16s; }
+  @keyframes oPop { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+  /* 掛け声。共通CSS（afro-arcade.css）の .acue には消す決まりが入っていない。
+     ここに書かないと、JS が .on を外しても字が残る（12/7 に2本で起きた） */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 9; }
+  .acue.on { opacity: 1; }
+  .acue .acue-big, .acue .acue-sub { text-shadow: 0 0 18px currentColor, 0 3px 10px rgba(0,0,0,.95); }
+
+  .ahud-val.cb { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
+
+  /* 残りの長さ */
+  .o-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); margin: 6px 2px 0; overflow: hidden; }
+  .o-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #ff8a1e, #ff3ea5); }
+</style>
+</head>
+<body>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">RHYTHM</div>
+  <h1 class="at-logo" data-name="アフロおどり"><img src="../images/icon/odori.webp" alt="アフロおどり"></h1>
+  <p class="at-sub">落ちてくる音ぷを、線に重なった瞬間にタップ</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li>音ぷが<b>白い線に重なった瞬間</b>に、その列をタップ</li>
+    <li><b>受けるのは画面を4つに分けた縦の帯。</b>音ぷの絵の上でなくてよい。
+        その列のどこを押しても効く</li>
+    <li>判定は3段。<b>ぴったり／よし／おしい</b>。外すとミス</li>
+    <li>つづけて当てると<b>つなぎ</b>がのびて、1個あたりの点が上がる。
+        ミスすると0に戻る</li>
+    <li>曲が進むと<b>落ちる速さが上がる</b>。音ぷも増える</li>
+    <li>音ぷは曲そのものから出ている。<b>音を聞けば、どこで押すか分かる</b></li>
+    <li>パソコンは <b>D F J K</b> キーが左から順の4列</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">COMBO</span><span class="ahud-val cb" id="hCombo">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">MISS</span><span class="ahud-val" id="hMiss">0</span></div>
+    </div>
+    <div class="o-bar"><i id="hBar"></i></div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="o-veil"></div>
+      <div class="o-bulbs" id="bulbs"></div>
+      <div class="o-spot l" id="spotL"></div>
+      <div class="o-spot r" id="spotR"></div>
+      <img class="o-afuwa" id="afuwa" src="../images/odori/afuwa_beat_a.webp" alt="">
+      <div class="o-lanes" id="lanes"></div>
+      <div class="o-line" id="line"></div>
+      <div class="o-notes" id="notes"></div>
+      <div class="o-judge" id="judge"></div>
+      <div class="o-combo" id="combo"><b>0</b><span>COMBO</span></div>
+      <div class="acue" id="cue"></div>
+    </div>
+    <p class="astage-note">線に重なったら、その列をタップ</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/odori-core.js"></script>
+<script>
+(function () {
+
+  var C = OdoriCore;                 /* 譜面と採点。measure.js と同じものを読む */
+  var LANES = C.LANES;
+
+  var stage = document.getElementById('stage');
+  var lanesEl = document.getElementById('lanes');
+  var notesEl = document.getElementById('notes');
+  var lineEl = document.getElementById('line');
+  var judgeEl = document.getElementById('judge');
+  var comboEl = document.getElementById('combo');
+  var comboNum = comboEl.querySelector('b');
+  var afuwaEl = document.getElementById('afuwa');
+  var bulbsEl = document.getElementById('bulbs');
+  var spotL = document.getElementById('spotL');
+  var spotR = document.getElementById('spotR');
+  var cueEl = document.getElementById('cue');
+  var scoreEl = document.getElementById('hScore');
+  var comboHud = document.getElementById('hCombo');
+  var missEl = document.getElementById('hMiss');
+  var barEl = document.getElementById('hBar');
+
+  /* 列の色。音ぷの絵の色とそろえてある（絵が出ないときの下地にもなる） */
+  var COL = ['#ff8a1e', '#ff3ea5', '#30b6ff', '#46c93a'];
+  var IMG = ['n_orange', 'n_pink', 'n_blue', 'n_green'];
+
+  /* 踊りの6コマ。拍ごとに前の5つを回し、ミスのときだけ miss を出す */
+  var DANCE = ['beat_a', 'beat_b', 'clap', 'spin', 'jump'];
+
+  var JUDGE = {
+    perfect: { w: 'ぴったり', c: '#ffd60a' },
+    good:    { w: 'よし',     c: '#4ff0d0' },
+    ok:      { w: 'おしい',   c: '#ffffff' },
+    miss:    { w: 'ミス',     c: '#ff2bd6' }
+  };
+
+  var pat = null, chart = [], st = null;
+  var spb = 0, t0 = 0, songEnd = 0;
+  var playing = false, raf = 0;
+  var useAudio = false, wallOff = 0;
+  var laneEls = [], bulbEls = [];
+  var lineY = 0, noteSize = 0, stageH = 0;
+  var danceI = 0, lastBeat = -1, faceUntil = 0, shownScore = 0;
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'odori',
+    title: 'アフロおどり',
+    hash: 'アフロおどり',
+    unit: '点',
+    lower: false,
+    /* 境目は実測（node _art/odori/measure.js 60）から。タップのずれを
+       3段にしてまわした中央値が、はじめて触る人 33580 /
+       ふつうに遊ぶ人 64450 / 合わせられる人 78350。
+       ぜんぶぴったりで 78950 点なので、上は詰まっている。
+       1曲は53秒、音ぷは200個 */
+    grades: [
+      { v: 76000, name: 'おどりの主' },
+      { v: 68000, name: 'G1級' },
+      { v: 58000, name: 'オープン級' },
+      { v: 45000, name: '3勝クラス' },
+      { v: 26000, name: '1勝クラス' },
+      { v: 0,     name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 画面を組む ---------- */
+
+  function build() {
+    lanesEl.innerHTML = '';
+    laneEls = [];
+    for (var i = 0; i < LANES; i++) {
+      var d = document.createElement('div');
+      d.className = 'o-lane';
+      d.style.setProperty('--lc', COL[i]);
+      d.innerHTML = '<span class="hit"></span>';
+      lanesEl.appendChild(d);
+      laneEls.push(d);
+    }
+    bulbsEl.innerHTML = '';
+    bulbEls = [];
+    for (i = 0; i < 9; i++) {
+      var b = document.createElement('i');
+      b.className = 'o-bulb';
+      b.style.left = (6 + i * 11) + '%';
+      /* ひもは たるんでいるほうが見ていて気もちいい */
+      b.style.top = Math.round(Math.sin(i / 8 * Math.PI) * 13) + 'px';
+      bulbsEl.appendChild(b);
+      bulbEls.push(b);
+    }
+  }
+
+  /* 画面の大きさが変わったら測りなおす。
+     音ぷの位置は毎こま計算しているので、ここでは数字だけ持ちなおす */
+  function fit() {
+    var r = stage.getBoundingClientRect();
+    stageH = r.height;
+    lineY = Math.round(stageH * 0.78);
+    lineEl.style.top = (lineY - 2) + 'px';
+    judgeEl.style.top = Math.round(lineY - 58) + 'px';
+    noteSize = Math.max(34, Math.min(72, Math.round(r.width / LANES * 0.78)));
+    stage.scrollLeft = 0; stage.scrollTop = 0;
+  }
+  addEventListener('resize', fit);
+
+  /* ---------- 時計 ----------
+     **音の時計で動かす。** performance.now() で数えると、音の時計と
+     だんだんずれて、曲の終わりごろには半拍ぶん合わなくなる。
+     音がOFFのとき、または途中で止められたときは、そのときのずれを
+     引きついで画面の時計で続ける（音ぷの位置が飛ばないように） */
+  function tnow() {
+    if (useAudio && window.Sfx && Sfx.bgmClock) {
+      var c = Sfx.bgmClock();
+      if (c) { wallOff = c.now - performance.now() / 1000; return c.now; }
+      useAudio = false;
+    }
+    return performance.now() / 1000 + wallOff;
+  }
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms, col) {
+    cueEl.innerHTML = '<div class="acue-big"' + (col ? ' style="color:' + col + '"' : '') + '>' +
+                      big + '</div>' + (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 900);
+  }
+
+  function showJudge(kind) {
+    var j = JUDGE[kind];
+    judgeEl.innerHTML = '<b>' + j.w + '</b>';
+    judgeEl.style.color = j.c;
+    judgeEl.classList.remove('on');
+    void judgeEl.offsetWidth;
+    judgeEl.classList.add('on');
+  }
+
+  function face(name, ms) {
+    afuwaEl.src = '../images/odori/afuwa_' + name + '.webp';
+    /* **顔の時間は、ほかの時間と別に持つ。**
+       つみきで、90ms のヒットストップに顔を合わせたら、
+       まばたきの間に終わって誰も気づかなかった */
+    faceUntil = ms ? performance.now() + ms : 0;
+  }
+
+  function paintCombo() {
+    comboHud.textContent = st.combo;
+    comboNum.textContent = st.combo;
+    comboEl.classList.toggle('on', st.combo >= 3);
+    if (st.combo >= 3) {
+      comboEl.classList.remove('pop');
+      void comboEl.offsetWidth;
+      comboEl.classList.add('pop');
+    }
+  }
+
+  function paintScore() {
+    if (shownScore === st.score) return;
+    shownScore = st.score;
+    scoreEl.textContent = st.score;
+  }
+
+  /* ---------- 音ぷ ---------- */
+
+  /* chart の1個に、画面の札を1枚ずつ持たせる。
+     200個ぜんぶ作らない。落ちてくる手前になってから作る */
+  function spawn(n) {
+    var el = document.createElement('i');
+    el.className = 'o-note';
+    el.style.setProperty('--nc', COL[n.lane]);
+    el.style.backgroundImage = 'url(../images/odori/' + IMG[n.lane] + '.webp)';
+    el.style.width = noteSize + 'px';
+    el.style.height = noteSize + 'px';
+    el.style.left = ((n.lane + 0.5) / LANES * 100) + '%';
+    notesEl.appendChild(el);
+    n.el = el;
+  }
+
+  function drop(n, pop) {
+    if (!n.el) return;
+    var el = n.el;
+    n.el = null;
+    if (pop) {
+      el.classList.add('gone');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+    } else if (el.parentNode) {
+      el.parentNode.removeChild(el);
+    }
+  }
+
+  /* ---------- 叩く ---------- */
+
+  function tap(lane) {
+    if (!playing) return;
+    var now = tnow();
+    laneEls[lane].classList.remove('on');
+    void laneEls[lane].offsetWidth;
+    laneEls[lane].classList.add('on');
+    setTimeout(function () { laneEls[lane].classList.remove('on'); }, 90);
+
+    /* その列で、いま叩いた時刻にいちばん近い、まだ判定していない音ぷ */
+    var best = null, bd = 9;
+    for (var i = 0; i < chart.length; i++) {
+      var n = chart[i];
+      if (n.lane !== lane || n.judged) continue;
+      var d = n.at - now;
+      if (d > C.W_OK) break;                   /* chart は時間順。これ以降は遠い */
+      var a = d < 0 ? -d : d;
+      if (a < bd) { bd = a; best = n; }
+    }
+    var j = best ? C.judge(best.at - now) : null;
+    if (!j) {
+      /* から打ち。**減点しない。** 迷って押した指を罰すると、
+         こわくて押せなくなってゲームが固まる */
+      if (window.Sfx) Sfx.tap();
+      return;
+    }
+    best.judged = j;
+    C.hit(st, j);
+    drop(best, true);
+    showJudge(j);
+    paintCombo();
+    paintScore();
+    if (window.Sfx) {
+      if (j === 'perfect') Sfx.good(); else if (j === 'good') Sfx.hit(); else Sfx.tap();
+    }
+  }
+
+  function missNote(n) {
+    n.judged = 'miss';
+    C.miss(st);
+    drop(n, false);
+    showJudge('miss');
+    missEl.textContent = st.n.miss;
+    paintCombo();
+    face('miss', 260);
+    if (window.Sfx) Sfx.bad();
+  }
+
+  /* ---------- 1こま ---------- */
+
+  function step() {
+    raf = requestAnimationFrame(step);
+    if (!playing) return;
+    var now = tnow();
+    var i, n;
+
+    for (i = 0; i < chart.length; i++) {
+      n = chart[i];
+      if (n.judged) continue;
+      var left = n.at - now;
+      if (left < -C.W_OK) { missNote(n); continue; }
+      if (left > n.app) { break; }              /* まだ出てこない。以降も同じ */
+      if (!n.el) spawn(n);
+      var frac = left / n.app;                  /* 1 … 画面の上　0 … 線の上 */
+      var y = lineY - frac * (lineY + noteSize);
+      n.el.style.setProperty('--ty', y.toFixed(1) + 'px');
+    }
+
+    /* 拍で世界を動かす。4歩（4分音符）ごとに踊りを1コマ進める */
+    var beat = Math.floor((now - t0) / (spb * 4));
+    if (beat !== lastBeat && beat >= 0) {
+      lastBeat = beat;
+      if (!faceUntil) { face(DANCE[danceI % DANCE.length]); danceI++; }
+      lineEl.classList.remove('beat');
+      void lineEl.offsetWidth;
+      lineEl.classList.add('beat');
+      for (i = 0; i < bulbEls.length; i++) {
+        bulbEls[i].classList.toggle('on', (i + beat) % 3 === 0);
+      }
+      var sw = (beat % 2 ? 1 : -1) * 7;
+      spotL.style.transform = 'rotate(' + sw + 'deg)';
+      spotR.style.transform = 'rotate(' + (-sw) + 'deg)';
+    }
+    if (faceUntil && performance.now() > faceUntil) {
+      faceUntil = 0;
+      face(DANCE[danceI % DANCE.length]);
+    }
+
+    barEl.style.width = Math.max(0, Math.min(100,
+      (now - t0) / (songEnd - t0) * 100)).toFixed(1) + '%';
+
+    if (now > songEnd) finish();
+  }
+
+  function finish() {
+    playing = false;
+    if (window.Sfx) { Sfx.bgmStop(); Sfx.over(); }
+    for (var i = 0; i < chart.length; i++) drop(chart[i], false);
+    comboEl.classList.remove('on');
+    var full = st.n.miss === 0 && st.n.ok === 0;
+    cue(full ? 'おどりきった！' : 'おどりおわり',
+        'つなぎ ' + st.best + '　ぴったり ' + st.n.perfect + '／' + chart.length,
+        1500, full ? '#ffd60a' : '#4ff0d0');
+    setTimeout(function () { AfroScore.finish(st.score); }, 1500);
+  }
+
+  /* ---------- そうさ ----------
+     **受けるのは画面を横に4つに分けた帯。** 音ぷの絵の上だけで受けると、
+     指の置き場所で効いたり効かなかったりする（2026-12-05 の「操作性がびみょう」）。
+     十字ボタンは付けない */
+
+  function laneAt(clientX) {
+    var r = stage.getBoundingClientRect();
+    var k = Math.floor((clientX - r.left) / r.width * LANES);
+    return k < 0 ? 0 : k >= LANES ? LANES - 1 : k;
+  }
+
+  stage.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    tap(laneAt(e.clientX));
+  });
+  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  var KEYS = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
+  addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    if (KEYS[e.code] === undefined) return;
+    e.preventDefault();
+    tap(KEYS[e.code]);
+  });
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    cancelAnimationFrame(raf);
+    playing = false;
+
+    if (window.Sfx) Sfx.unlock();
+    pat = (window.Sfx && Sfx.pattern) ? Sfx.pattern('odori') : null;
+    if (!pat) {
+      /* 曲が取れないと譜面も作れない。**ここで作り足さない。**
+         別に書いた譜面は、鳴っている音とかならずずれる */
+      cue('音が出せない', 'ブラウザの音を入れてから、もういちど', 2600, '#ff2bd6');
+      screen('scPlay');
+      return;
+    }
+    spb = 60 / pat.bpm / 4;
+
+    chart = C.chart(pat);
+    for (var i = 0; i < chart.length; i++) {
+      chart[i].judged = null;
+      chart[i].el = null;
+      chart[i].app = C.approach(chart[i].bar);
+    }
+    st = C.start(chart.length);
+
+    notesEl.innerHTML = '';
+    build();
+    fit();
+    shownScore = -1;
+    scoreEl.textContent = '0';
+    missEl.textContent = '0';
+    comboEl.classList.remove('on');
+    paintCombo();
+    barEl.style.width = '0%';
+    danceI = 0; lastBeat = -1; faceUntil = 0;
+    face('beat_a');
+    screen('scPlay');
+
+    if (window.Sfx) Sfx.start();
+    cue('よーい', '線に重なったらタップ', 1100, '#ffd60a');
+
+    /* 曲を鳴らしてから、その音の時計をもらって譜面の原点を決める。
+       先に原点を決めると、音の出はじめとずれる */
+    setTimeout(function () {
+      var lead = 1.2;                /* 1こめが落ちてくるまでの間 */
+      if (window.Sfx) Sfx.bgm('odori');
+      var c = (window.Sfx && Sfx.bgmClock) ? Sfx.bgmClock() : null;
+      if (c) {
+        useAudio = true;
+        spb = c.spb;
+        wallOff = c.now - performance.now() / 1000;
+        t0 = c.t0 + lead;
+      } else {
+        useAudio = false;
+        wallOff = 0;
+        t0 = performance.now() / 1000 + lead;
+      }
+      for (var k = 0; k < chart.length; k++) chart[k].at = t0 + chart[k].t * spb;
+      songEnd = t0 + C.BARS * C.STEPS * spb + 0.7;
+      playing = true;
+      raf = requestAnimationFrame(step);
+    }, 1000);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', go);
+
+  var snd = document.getElementById('sndBtn');
+  if (snd) {
+    snd.classList.toggle('on', !window.Sfx || Sfx.enabled());
+    snd.addEventListener('click', function () {
+      if (!window.Sfx) return;
+      snd.classList.toggle('on', Sfx.toggle());
+    });
+  }
+
+  build();
+  fit();
+})();
+</script>
+</body>
+</html>
