@@ -72,7 +72,7 @@
       <b>ゲームセンター</b>
       <span class="arc-en">PLAY NOW</span>
       <span class="arc-line"></span>
-      <span class="arc-n"><span id="arcN">23</span><i>本</i></span>
+      <span class="arc-n"><span id="arcN">22</span><i>本</i></span>
     </div>
 
     <!-- あなたの成績。中身は下のスクリプトが localStorage から入れる。
@@ -88,14 +88,17 @@
     </div>
 
     <!-- きょうの1本。いちばん新しいゲーム（data-date がいちばん後ろのカード）。
-         書きかえ忘れても下のスクリプトが直すが、文字が先に出るようにここにも書く -->
-    <a class="feat" href="game/odori.html" data-game="odori">
+         書きかえ忘れても下のスクリプトが直すが、文字が先に出るようにここにも書く。
+         あしたのぶんを先に作ってあるときも、ここには**今日**のゲームを書く。
+         その日になっていないカードは下のスクリプトが消すので、
+         日付が来たときにここも自動でそのゲームに入れかわる -->
+    <a class="feat" href="game/bakudan.html" data-game="bakudan">
       <span class="feat-sweep" aria-hidden="true"></span>
       <span class="feat-tag">きょうの1本</span>
-      <span class="feat-ico"><img src="images/icon/odori.webp" alt=""></span>
+      <span class="feat-ico"><img src="images/icon/bakudan.webp" alt=""></span>
       <span class="feat-body">
-        <span class="feat-name">アフロおどり</span>
-        <span class="feat-desc">落ちてくる音ぷを、線に重なった瞬間にタップ</span>
+        <span class="feat-name">アフロばくだん</span>
+        <span class="feat-desc">数字を読んで、ばくだんを掘らずに畑を耕す</span>
         <span class="feat-go">PLAY</span>
       </span>
     </a>
@@ -399,6 +402,33 @@
   }, { rootMargin: '0px 0px -8% 0px' });
 
   for (var j = 0; j < items.length; j++) { io.observe(items[j]); }
+})();
+</script>
+
+<script>
+/* ===== まだその日になっていないゲームは消す =====
+   毎日1本出すので、あしたのぶんを前の日に作って push することがある。
+   push した時点で本番に出てしまうので、data-date が未来のカードは
+   その日が来るまでここで消しておく。
+
+   あとから手で出しなおす作りにはしない。戻すのを忘れたら、
+   作ったゲームがずっと出ないままになるから。
+
+   **消すのは一覧からだけ。** game/… を直接開けば遊べる（確かめるときに使う）。
+   時計は見ている人の端末のもの。海外ならその土地の日付で出る。
+   DOM から消してあるので、下の「きょうの1本」と本数（…本）も自動であわさる。 */
+(function () {
+  var d = new Date();
+  var today = d.getFullYear() + '-'
+            + ('0' + (d.getMonth() + 1)).slice(-2) + '-'
+            + ('0' + d.getDate()).slice(-2);
+
+  var cards = document.querySelectorAll('.game-card[data-date]');
+  for (var i = 0; i < cards.length; i++) {
+    if (cards[i].getAttribute('data-date') > today) {
+      cards[i].parentNode.removeChild(cards[i]);
+    }
+  }
 })();
 </script>
 
