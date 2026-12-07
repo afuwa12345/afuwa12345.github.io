@@ -196,7 +196,10 @@
 
   /* 掛け声。明るいお盆とコマの上に白い字を置くと読めないので、
      字のうしろにだけ暗い板をしく（盤ぜんたいは暗くしない） */
-  .acue { z-index: 84; }
+  /* 共通CSS（afro-arcade.css）の .acue には消す決まりが入っていない。
+     ここに書かないと、JS が .on を外しても字が盤に残りつづける */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 84; }
+  .acue.on { opacity: 1; }
   .acue .acue-big, .acue .acue-sub {
     background: rgba(22, 11, 2, .74);
     border-radius: 10px;

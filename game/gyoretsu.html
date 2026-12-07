@@ -183,6 +183,12 @@
   }
   .g-flash.on { opacity: 1; transition: opacity .02s; }
 
+  /* 掛け声。字は JS が消しているので残らないが、共通CSSに消す決まりが
+     ないので、出るときも消えるときもパッと切りかわっていた。
+     ここでうすめの出入りをつける */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 9; }
+  .acue.on { opacity: 1; }
+
   /* ゆれているあいだも、息（gBreathe）は止めない。
      片方だけ書くと、一度ゆれたきり盤が固まってしまう */
   .g-field.sh { animation: gSh .34s, gBreathe 6.5s ease-in-out infinite alternate; }

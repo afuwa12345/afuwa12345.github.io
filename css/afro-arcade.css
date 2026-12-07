@@ -308,7 +308,22 @@ body.nav-world { --navbg: #8A6410; --navbd: #5C4309; }  /* ワールド：金茶
   text-shadow: 0 1px 4px rgba(0, 0, 0, .95), 0 0 14px rgba(0, 0, 0, .7);
 }
 
-/* ステージ内の合図 */
+/* ステージ内の合図（掛け声）
+
+   **ここには「消す」決まりを置いていない。** 置けない理由がある。
+   出し入れのやりかたがページで2通りあり、どちらかに決めつけると
+   もう片方が壊れる:
+
+     a) hidden 属性で出し入れする（catch / jump / whack / gomoku /
+        osero / sugoroku / race / mori）
+     b) .on を付けはずしして、うすく出入りさせる（bakudan / meiro /
+        tsumiki / kuzushi / awase / gyoretsu / nobori）
+
+   b) のやりかたをするページは、**自分のページに**
+       .acue { opacity: 0; transition: opacity .16s; }
+       .acue.on { opacity: 1; }
+   を書くこと。書き忘れると、JS が .on を外しても字が画面に残る。
+   awase と nobori が実際にそうなっていた（2026-12-07 に直した）。 */
 .acue {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 8px;

@@ -183,6 +183,11 @@
     background: linear-gradient(180deg, rgba(10,4,20,0), rgba(10,4,20,.72));
   }
 
+  /* 掛け声。共通CSS（afro-arcade.css）の .acue には消す決まりが入っていない。
+     ここに書かないと、JS が .on を外しても字が筒の上に残りつづける */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 9; }
+  .acue.on { opacity: 1; }
+
   .ahud-val.m { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
   .ahud-val.ca { color: #ff9f3a; text-shadow: 0 0 10px rgba(255,159,58,.8); }
 </style>
