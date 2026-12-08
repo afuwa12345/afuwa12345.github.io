@@ -253,6 +253,15 @@
       bass: [0, null, null, 0, 2, null, null, 2, 4, null, null, 4, 1, null, 1, null],
       kick: [1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0],
       hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1]
+    },
+    /* とばし。昼の空。ゆっくり弧を描いて飛ぶので、急がせない。
+       lead を2歩おきに置いて、間をあけてある */
+    tobashi: {
+      bpm: 104, root: 175, scale: SCALE_MAJ, wave: 'triangle',
+      lead: [0, null, 2, null, 4, null, 2, null, 5, null, 4, null, 2, null, 0, null],
+      bass: [0, null, null, 0, 4, null, null, 4, 2, null, null, 2, 5, null, 5, null],
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+      hat:  [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1]
     }
   };
 
@@ -335,7 +344,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();

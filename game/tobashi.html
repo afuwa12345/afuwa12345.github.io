@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロとばし｜AFRO Horse</title>
+<meta name="description" content="アフワを指でうしろへひっぱって放すと、弧を描いて空へ飛ぶ。空に浮かぶ的・ニンジン・風船・バネをねらう無料ゲーム。1面5回、全8面。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/tobashi.html">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#7fc8f0">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/tobashi.html">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロとばし｜AFRO Horse">
+<meta property="og:description" content="指でひっぱって放すと、アフワが弧を描いて飛ぶ。空の的をねらう全8面。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/tobashi.webp); --veil: .42; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- ステージ ---------- */
+  #stage {
+    flex: 1; min-height: 0; position: relative;
+    background-color: #8fd2f2;
+    background-image: url(../images/bg/tobashi.webp);
+    background-size: cover; background-position: center bottom;
+    overflow: hidden; overflow: clip;    /* 中の飾りでスクロールできる箱にしない
+                                            （ばくだんで踏んだ穴） */
+    touch-action: none;                  /* ひっぱる操作が、画面スクロールに取られる */
+    border-radius: 12px;
+    user-select: none; -webkit-user-select: none;
+    cursor: crosshair;
+  }
+  /* 当たった瞬間だけ画面をゆらす。ゆれるのは stage の中身ではなく stage 自身 */
+  #stage.shake { animation: tShake .18s; }
+  @keyframes tShake {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(-4px, 3px); }
+    50%  { transform: translate(4px, -3px); }
+    75%  { transform: translate(-2px, -2px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* ---------- 流れる雲。**世界が動いていないと、ちゃっちく見える** ---------- */
+  .t-cloud {
+    position: absolute; z-index: 1; pointer-events: none;
+    background: rgba(255,255,255,.72); border-radius: 999px;
+    filter: blur(.5px);
+  }
+  .t-cloud::before, .t-cloud::after {
+    content: ''; position: absolute; background: inherit; border-radius: 999px;
+  }
+  .t-cloud::before { width: 58%; height: 150%; left: 10%; top: -62%; }
+  .t-cloud::after  { width: 42%; height: 120%; right: 8%; top: -42%; }
+  .c1 { width: 112px; height: 26px; top: 16%; animation: tDrift 46s linear infinite; }
+  .c2 { width: 76px;  height: 18px; top: 34%; opacity: .62; animation: tDrift 64s linear infinite -20s; }
+  .c3 { width: 142px; height: 30px; top: 52%; opacity: .5;  animation: tDrift 82s linear infinite -50s; }
+  @keyframes tDrift {
+    from { left: -40%; } to { left: 118%; }
+  }
+
+  /* ---------- 風。**見えない風は、ただの理不尽** ---------- */
+  .t-wind {
+    position: absolute; left: 0; right: 0; top: 0; z-index: 7;
+    height: 28px; display: flex; align-items: center; justify-content: center;
+    gap: 8px; pointer-events: none; opacity: 0; transition: opacity .3s;
+    font-family: 'Bebas Neue', sans-serif; letter-spacing: .1em;
+    color: #0b3c52; text-shadow: 0 1px 0 rgba(255,255,255,.8);
+    background: linear-gradient(180deg, rgba(255,255,255,.52), rgba(255,255,255,0));
+  }
+  .t-wind.on { opacity: 1; }
+  .t-wind b { font-size: 13px; }
+  .t-wind i {
+    display: inline-block; width: 26px; height: 3px; border-radius: 2px;
+    background: #0b3c52; position: relative; opacity: .8;
+    animation: tFlow 1.1s linear infinite;
+  }
+  .t-wind i::after {
+    content: ''; position: absolute; right: -1px; top: -3px;
+    border: 5px solid transparent; border-left-color: #0b3c52; border-right: 0;
+  }
+  .t-wind.left i { transform: scaleX(-1); }
+  @keyframes tFlow { 0% { opacity: .25; } 50% { opacity: .9; } 100% { opacity: .25; } }
+
+  /* ---------- 的 ---------- */
+  .t-obj {
+    position: absolute; z-index: 4; pointer-events: none;
+    background-size: 100% 100%; background-repeat: no-repeat;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.28));
+    /* 黒フチは**絵のほうに描いてある**。CSSで足すと二重になる（おどりで踏んだ） */
+  }
+  /* 浮いているものは、すこし上下に揺れていてほしい。
+     **当たり判定は動かない。** 見た目だけ 3px 動かす（ずれても当たりは変わらない） */
+  .t-obj.bob { animation: tBob 2.6s ease-in-out infinite; }
+  @keyframes tBob {
+    0%, 100% { transform: translate(-50%, -50%) translateY(-3px); }
+    50%      { transform: translate(-50%, -50%) translateY(3px); }
+  }
+  .t-obj.gone { animation: tGone .3s forwards; }
+  @keyframes tGone {
+    to { transform: translate(-50%, -50%) scale(1.8) rotate(18deg); opacity: 0; }
+  }
+
+  /* ---------- アフワ ---------- */
+  .t-afuwa {
+    position: absolute; z-index: 6; pointer-events: none;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.3));
+  }
+
+  /* ---------- ねらいの点線。code で引く（絵には描かない） ---------- */
+  .t-dot {
+    position: absolute; z-index: 5; pointer-events: none;
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 2px rgba(11,60,82,.45);
+    transform: translate(-50%, -50%);
+  }
+
+  /* ---------- ひっぱっている線 ---------- */
+  .t-band {
+    position: absolute; z-index: 5; height: 5px; border-radius: 3px;
+    transform-origin: 0 50%; pointer-events: none; display: none;
+    background: linear-gradient(90deg, rgba(255,214,10,.95), rgba(255,138,30,.7));
+    box-shadow: 0 0 10px rgba(255,190,40,.8);
+  }
+  /* 力のメーターも code で引く。アフワの足もとに出す */
+  .t-pow {
+    position: absolute; z-index: 5; width: 74px; height: 7px; border-radius: 4px;
+    transform: translate(-50%, 0); pointer-events: none; display: none;
+    background: rgba(11,60,82,.3); overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.5);
+  }
+  .t-pow i { display: block; height: 100%; width: 0;
+             background: linear-gradient(90deg, #46c93a, #ffd60a 60%, #ff3b1e); }
+
+  /* ---------- 粒と点の札 ---------- */
+  .t-bit {
+    position: absolute; z-index: 8; width: 9px; height: 9px; border-radius: 50%;
+    pointer-events: none; transform: translate(-50%, -50%);
+    animation: tBit .5s ease-out forwards;
+  }
+  @keyframes tBit {
+    to { transform: translate(-50%, -50%) translate(var(--bx), var(--by)) scale(.3); opacity: 0; }
+  }
+  .t-pop {
+    position: absolute; z-index: 9; pointer-events: none;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif; font-size: 26px; line-height: 1;
+    color: #fff; text-shadow: 0 0 8px rgba(0,0,0,.55), 0 2px 0 #0b3c52;
+    animation: tPop .8s ease-out forwards;
+  }
+  @keyframes tPop {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+    20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15) translateY(-6px); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1) translateY(-40px); }
+  }
+  .t-pop.big { font-size: 34px; color: #ffd60a; }
+
+  /* 倍のあいだ */
+  .t-mult {
+    position: absolute; left: 0; right: 0; top: 30px; z-index: 8; text-align: center;
+    pointer-events: none; opacity: 0; transition: opacity .2s;
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: #ff3ea5;
+    text-shadow: 0 0 10px rgba(255,62,165,.6), 0 2px 0 #fff;
+  }
+  .t-mult.on { opacity: 1; }
+
+  /* 掛け声。共通CSS（afro-arcade.css）の .acue には消す決まりが入っていない。
+     ここに書かないと、JS が .on を外しても字が空に残りつづける（12/7 に2本で起きた） */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 10; }
+  .acue.on { opacity: 1; }
+
+  /* のこり回数 */
+  .t-left { display: inline-flex; gap: 3px; }
+  .t-left i {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--gold);
+    box-shadow: 0 0 6px rgba(255,214,10,.7);
+  }
+  .t-left i.used { background: rgba(255,255,255,.2); box-shadow: none; }
+</style>
+</head>
+<body>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game.html">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game.html">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">FLING</div>
+  <h1 class="at-logo" data-name="アフロとばし"><img src="../images/icon/tobashi.webp" alt="アフロとばし"></h1>
+  <p class="at-sub">指でうしろへひっぱって放す。空の的をねらう</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li><b>画面のどこを押してもいい。</b>押したまま指をうしろへひっぱって、放す</li>
+    <li>ひっぱった<b>むきの逆</b>へ、<b>長さのぶんだけ</b>強く飛ぶ。
+        ひっぱっている間は、通る道が点線で出る</li>
+    <li><b>1面5回</b>。的をぜんぶ消すと、<b>のこした回数ぶんのボーナス</b>。
+        少ない回数で消すほど点が高い</li>
+    <li><b>ニンジン</b>は高得点。<b>風船</b>は割ると、その飛びのあいだ点が2倍</li>
+    <li><b>バネ</b>は当たると跳ね返って、そこからもう一度飛ぶ。
+        1回で2つ3つ当てるのはこれのおかげ</li>
+    <li>3面から<b>風</b>が吹く。上の矢印が向きと強さ。飛んでいる間、横へ押される</li>
+    <li>ぜんぶで<b>8面</b>。消しきれなくても次の面へ進む</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">STAGE</span><span class="ahud-val" id="hStage">1</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">LEFT</span><span class="ahud-val"><span class="t-left" id="hLeft"></span></span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="t-cloud c1"></div>
+      <div class="t-cloud c2"></div>
+      <div class="t-cloud c3"></div>
+      <div class="t-wind" id="wind"><b>WIND</b><i></i><i></i><i></i></div>
+      <div id="dots"></div>
+      <div id="targets"></div>
+      <img class="t-afuwa" id="afuwa" src="../images/tobashi/afuwa_ready.webp" alt="">
+      <div class="t-band" id="band"></div>
+      <div class="t-pow" id="pow"><i></i></div>
+      <div id="fx"></div>
+      <div class="t-mult" id="mult">2x</div>
+      <div class="acue" id="cue"></div>
+    </div>
+    <p class="astage-note">押して、うしろへひっぱって、放す</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/tobashi-core.js"></script>
+<script>
+(function () {
+
+  var C = TobashiCore;            /* 飛びかたと点。measure.js と同じものを読む */
+
+  var stage = document.getElementById('stage');
+  var dotsEl = document.getElementById('dots');
+  var targetsEl = document.getElementById('targets');
+  var afuwaEl = document.getElementById('afuwa');
+  var bandEl = document.getElementById('band');
+  var powEl = document.getElementById('pow');
+  var powBar = powEl.querySelector('i');
+  var fxEl = document.getElementById('fx');
+  var multEl = document.getElementById('mult');
+  var windEl = document.getElementById('wind');
+  var cueEl = document.getElementById('cue');
+  var scoreEl = document.getElementById('hScore');
+  var stageEl = document.getElementById('hStage');
+  var leftEl = document.getElementById('hLeft');
+
+  var IMG = { mark: 'mark', carrot: 'carrot', balloon: 'balloon', spring: 'spring' };
+
+  /* 画面の倍率。世界（480x720）を画面に合わせるだけ。
+     たてよこ同じ倍率にしないと、丸が楕円に見えて当たりが嘘に見える */
+  var scale = 1, ox = 0, oy = 0, dragMax = 120;
+
+  var st = null, s = null, f = null;
+  var mode = 'aim';               /* aim … ひっぱれる　fly … 飛んでいる　wait … 間 */
+  var raf = 0, last = 0;
+  var stopUntil = 0;              /* ヒットストップ。**顔の時間とは別に持つ** */
+  var faceUntil = 0;
+  var dragging = false, px = 0, py = 0, aimV = null;
+  var dots = [];
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'tobashi',
+    title: 'アフロとばし',
+    hash: 'アフロとばし',
+    unit: '点',
+    lower: false,
+    /* 境目は実測（node _art/tobashi/measure.js 300）から。
+       ねらいのぶれを3段にしてまわした中央値が、
+       はじめて触る人（角度±12度/力±25%）29100 /
+       ふつうに遊ぶ人（±5度/±10%）39900 / ねらえる人（±2度/±4%）44400。
+       ぶれゼロで同じ考えかたをすると 45750 なので、
+       いちばん上の「とばしの主」は**考えかたで上を行かないと取れない**
+       （1回で2つ3つ当てる道を自分で見つける） */
+    grades: [
+      { v: 46000, name: 'とばしの主' },
+      { v: 42000, name: 'G1級' },
+      { v: 36000, name: 'オープン級' },
+      { v: 28000, name: '3勝クラス' },
+      { v: 16000, name: '1勝クラス' },
+      { v: 0,     name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 画面に合わせる ---------- */
+
+  function fit() {
+    var r = stage.getBoundingClientRect();
+    scale = Math.min(r.width / C.W, r.height / C.H);
+    ox = (r.width - C.W * scale) / 2;
+    oy = r.height - C.H * scale;        /* 下をそろえる。畑が下にあるので */
+    /* ひっぱりきる長さ。画面の短いほうの4割。
+       長すぎると指が画面の外に出る。短すぎると力の加減ができない */
+    dragMax = Math.min(r.width, r.height) * 0.40;
+    var a = C.R_A * 2.5 * scale;
+    afuwaEl.style.width = Math.round(a) + 'px';
+    afuwaEl.style.height = Math.round(a) + 'px';
+    layout();
+    stage.scrollLeft = 0; stage.scrollTop = 0;
+  }
+  addEventListener('resize', fit);
+
+  function sx(x) { return ox + x * scale; }
+  function sy(y) { return oy + y * scale; }
+
+  function layout() {
+    if (!s) { place(C.START.x, C.START.y); return; }
+    var size = Math.round(C.R_T * 2.2 * scale);
+    for (var i = 0; i < s.targets.length; i++) {
+      var t = s.targets[i];
+      if (!t.el) continue;
+      t.el.style.width = size + 'px';
+      t.el.style.height = size + 'px';
+      t.el.style.left = sx(t.x) + 'px';
+      t.el.style.top = sy(t.y) + 'px';
+    }
+    place(f && mode === 'fly' ? f.x : C.START.x, f && mode === 'fly' ? f.y : C.START.y);
+    powEl.style.left = sx(C.START.x) + 'px';
+    powEl.style.top = (sy(C.START.y) + C.R_A * scale + 6) + 'px';
+  }
+
+  function place(x, y, rot) {
+    afuwaEl.style.left = sx(x) + 'px';
+    afuwaEl.style.top = sy(y) + 'px';
+    afuwaEl.style.transform = 'translate(-50%, -50%)' + (rot ? ' rotate(' + rot + 'deg)' : '');
+  }
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms, col) {
+    cueEl.innerHTML = '<div class="acue-big"' + (col ? ' style="color:' + col + '"' : '') + '>' +
+                      big + '</div>' + (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 1000);
+  }
+
+  function face(name, ms) {
+    afuwaEl.src = '../images/tobashi/afuwa_' + name + '.webp';
+    /* **顔の時間は、止める時間と別に持つ。**
+       つみきで、90ms のヒットストップに顔を合わせたら、
+       まばたきの間に終わって誰も気づかなかった */
+    faceUntil = ms ? performance.now() + ms : 0;
+  }
+
+  function shake() {
+    stage.classList.remove('shake');
+    void stage.offsetWidth;
+    stage.classList.add('shake');
+  }
+
+  function bits(x, y, col) {
+    for (var i = 0; i < 7; i++) {
+      var b = document.createElement('i');
+      b.className = 't-bit';
+      b.style.background = col;
+      b.style.left = sx(x) + 'px';
+      b.style.top = sy(y) + 'px';
+      var a = Math.PI * 2 * i / 7 + Math.random();
+      var d = 26 + Math.random() * 22;
+      b.style.setProperty('--bx', Math.cos(a) * d + 'px');
+      b.style.setProperty('--by', Math.sin(a) * d + 'px');
+      fxEl.appendChild(b);
+      setTimeout(function (el) { return function () { if (el.parentNode) el.parentNode.removeChild(el); }; }(b), 520);
+    }
+  }
+
+  function pop(x, y, text, big) {
+    var p = document.createElement('div');
+    p.className = 't-pop' + (big ? ' big' : '');
+    p.textContent = text;
+    p.style.left = sx(x) + 'px';
+    p.style.top = sy(y) + 'px';
+    fxEl.appendChild(p);
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 820);
+  }
+
+  function paintScore() { scoreEl.textContent = st.score; }
+
+  function paintLeft() {
+    var h = '';
+    for (var i = 0; i < s.flings; i++) h += '<i class="' + (i < st.fling ? 'used' : '') + '"></i>';
+    leftEl.innerHTML = h;
+  }
+
+  function paintWind() {
+    var w = s.wind;
+    windEl.classList.toggle('on', w !== 0);
+    windEl.classList.toggle('left', w < 0);
+    var n = Math.min(3, Math.max(1, Math.round(Math.abs(w) / 26)));
+    var arrows = windEl.querySelectorAll('i');
+    for (var i = 0; i < arrows.length; i++) arrows[i].style.display = i < n ? '' : 'none';
+  }
+
+  /* ---------- 的を出す ---------- */
+
+  function buildStage() {
+    targetsEl.innerHTML = '';
+    for (var i = 0; i < s.targets.length; i++) {
+      var t = s.targets[i];
+      var el = document.createElement('i');
+      el.className = 't-obj bob';
+      el.style.backgroundImage = 'url(../images/tobashi/' + IMG[t.kind] + '.webp)';
+      /* 絵が出ないときでも場所が分かるように、うすい下地を置く */
+      el.style.animationDelay = (-i * 0.4) + 's';
+      targetsEl.appendChild(el);
+      t.el = el;
+    }
+    paintWind();
+    layout();
+  }
+
+  /* ---------- ねらい ---------- */
+
+  function showAim(dx, dy) {
+    aimV = C.vel(dx, dy, dragMax);
+    var pts = C.path(aimV.vx, aimV.vy, s.wind, 15);
+    while (dots.length < pts.length) {
+      var d = document.createElement('i');
+      d.className = 't-dot';
+      dotsEl.appendChild(d);
+      dots.push(d);
+    }
+    for (var i = 0; i < dots.length; i++) {
+      if (i < pts.length) {
+        var sz = Math.max(3, Math.round((8 - i * 0.3) * scale * 1.1));
+        dots[i].style.display = '';
+        dots[i].style.width = sz + 'px';
+        dots[i].style.height = sz + 'px';
+        dots[i].style.opacity = (0.95 - i * 0.05).toFixed(2);
+        dots[i].style.left = sx(pts[i].x) + 'px';
+        dots[i].style.top = sy(pts[i].y) + 'px';
+      } else {
+        dots[i].style.display = 'none';
+      }
+    }
+    /* ひっぱっている線。アフワから指のほうへ */
+    var len = Math.sqrt(dx * dx + dy * dy);
+    bandEl.style.display = 'block';
+    bandEl.style.left = sx(C.START.x) + 'px';
+    bandEl.style.top = sy(C.START.y) + 'px';
+    bandEl.style.width = Math.min(len, dragMax) + 'px';
+    bandEl.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)';
+    powEl.style.display = 'block';
+    powBar.style.width = Math.round(aimV.power * 100) + '%';
+    /* ためている間は、飛ぶ向きの逆へすこし下がる（ゴムが伸びて見える） */
+    var back = aimV.power * 16;
+    place(C.START.x - Math.cos(aimV.angle) * back, C.START.y + Math.sin(aimV.angle) * back);
+  }
+
+  function hideAim() {
+    for (var i = 0; i < dots.length; i++) dots[i].style.display = 'none';
+    bandEl.style.display = 'none';
+    powEl.style.display = 'none';
+  }
+
+  /* ---------- 放す ---------- */
+
+  function fling() {
+    if (!aimV || aimV.power < 0.08) { hideAim(); place(C.START.x, C.START.y); return; }
+    hideAim();
+    st.fling++;
+    paintLeft();
+    f = C.flight(aimV.vx, aimV.vy);
+    mode = 'fly';
+    stopUntil = 0;
+    face('fly');
+    if (window.Sfx) Sfx.tap();
+    last = performance.now();
+  }
+
+  /* ---------- 当たった ---------- */
+
+  function onHit(e) {
+    var t = e.target;
+    if (t.el) {
+      t.el.classList.add('gone');
+      setTimeout(function (el) { return function () { if (el.parentNode) el.parentNode.removeChild(el); }; }(t.el), 320);
+      t.el = null;
+    }
+    st.hits++;
+    st.score += e.points;
+    paintScore();
+    pop(t.x, t.y, '+' + e.points, e.chain >= 2);
+    bits(t.x, t.y, t.kind === 'carrot' ? '#ff8a1e' : t.kind === 'balloon' ? '#30b6ff'
+                 : t.kind === 'spring' ? '#cfd6dd' : '#ff3b1e');
+    shake();
+    /* ヒットストップ。**止めるのは飛ぶ計算だけ。**粒や札はそのまま動く */
+    stopUntil = performance.now() + (e.chain >= 2 ? 120 : 90);
+    face('bonk', 220);
+    if (window.Sfx) {
+      /* つながるほど音が高くなる。連鎖が気もちいいのは、ここも効いている */
+      if (e.chain >= 2) Sfx.note(520 + Math.min(6, e.chain) * 110);
+      if (t.kind === 'carrot') Sfx.good();
+      else if (t.kind === 'balloon') Sfx.hit();
+      else if (t.kind !== 'spring') Sfx.hit();
+    }
+    if (f.mult > 1) { multEl.classList.add('on'); multEl.textContent = f.mult + 'x'; }
+  }
+
+  function onBounce(e) {
+    if (window.Sfx) Sfx.up();
+    cue('バネ！', '', 600, '#4ff0d0');
+  }
+
+  /* ---------- 飛びおわり ---------- */
+
+  function endFlight() {
+    mode = 'wait';
+    multEl.classList.remove('on');
+    place(C.START.x, C.START.y);
+
+    if (C.cleared(s)) {
+      var b = C.clearBonus(st, s);
+      st.score += b;
+      st.cleared++;
+      paintScore();
+      face('cheer', 1400);
+      pop(C.W / 2, C.H * 0.45, '+' + b, true);
+      if (window.Sfx) Sfx.record();
+      cue('ぜんぶ消した！', 'のこり ' + (s.flings - st.fling) + '回ぶん +' + b, 1400, '#ffd60a');
+      setTimeout(next, 1450);
+      return;
+    }
+    if (st.fling >= s.flings) {
+      face('ready');
+      cue('つぎの面', '', 900, '#ffffff');
+      setTimeout(next, 950);
+      return;
+    }
+    face('ready');
+    mode = 'aim';
+  }
+
+  function next() {
+    if (st.stage >= C.STAGES) { finish(); return; }
+    st.stage++;
+    st.fling = 0;
+    s = C.stage(st.stage);
+    buildStage();
+    paintLeft();
+    stageEl.textContent = st.stage;
+    face('ready');
+    if (window.Sfx) Sfx.up();
+    cue(st.stage + '面', s.wind ? '風が吹いている' : '', 900, '#ffd60a');
+    mode = 'aim';
+  }
+
+  function finish() {
+    mode = 'done';
+    cancelAnimationFrame(raf);
+    if (window.Sfx) { Sfx.bgmStop(); Sfx.over(); }
+    face('cheer');
+    cue('ぜんぶ飛んだ！', '当てた的 ' + st.hits + '　消しきった面 ' + st.cleared + '/' + C.STAGES,
+        1500, '#ffd60a');
+    setTimeout(function () { AfroScore.finish(st.score); }, 1500);
+  }
+
+  /* ---------- 1こま ---------- */
+
+  function step(now) {
+    raf = requestAnimationFrame(step);
+    var dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.05) dt = 0.05;            /* 裏に回って戻ったとき、一気に飛ばさない */
+
+    if (faceUntil && now > faceUntil) {
+      faceUntil = 0;
+      face(mode === 'fly' ? 'fly' : 'ready');
+    }
+
+    if (mode !== 'fly' || !f) return;
+    if (now < stopUntil) return;         /* ヒットストップ中 */
+
+    var ev = C.advance(f, s, dt);
+    for (var i = 0; i < ev.length; i++) {
+      if (ev[i].kind === 'hit') onHit(ev[i]);
+      else if (ev[i].kind === 'bounce') onBounce(ev[i]);
+    }
+    /* 飛んでいる向きへ体を倒す。横に寝たままだと、落ちていくのが伝わらない */
+    var rot = Math.atan2(f.vy, f.vx) * 180 / Math.PI;
+    if (rot > 70) rot = 70; else if (rot < -70) rot = -70;
+    place(f.x, f.y, faceUntil ? 0 : rot);
+
+    if (!f.alive) endFlight();
+  }
+
+  /* ---------- そうさ ----------
+     **指1本だけ。** 押して、ひっぱって、放す。
+     押す場所はどこでもいい。アフワの上だけで受けると、
+     指の置き場所で効いたり効かなかったりする（2026-12-05 の「操作性がびみょう」）。
+     十字ボタンもボタンも付けない */
+
+  stage.addEventListener('pointerdown', function (e) {
+    if (mode !== 'aim') return;
+    e.preventDefault();
+    dragging = true;
+    px = e.clientX; py = e.clientY;
+    if (stage.setPointerCapture) { try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
+    face('ready');
+    showAim(0, 0);
+  });
+
+  stage.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    e.preventDefault();
+    showAim(e.clientX - px, e.clientY - py);
+  });
+
+  function release(e) {
+    if (!dragging) return;
+    dragging = false;
+    if (e) e.preventDefault();
+    fling();
+  }
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    cancelAnimationFrame(raf);
+    st = C.start();
+    s = C.stage(1);
+    f = null;
+    mode = 'aim';
+    dragging = false;
+    aimV = null;
+    fxEl.innerHTML = '';
+    multEl.classList.remove('on');
+    hideAim();
+    buildStage();
+    paintScore();
+    paintLeft();
+    stageEl.textContent = '1';
+    face('ready');
+    screen('scPlay');
+    fit();
+
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); Sfx.bgm('tobashi'); }
+    cue('よーい', 'うしろへひっぱって放す', 1200, '#ffd60a');
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', go);
+
+  var snd = document.getElementById('sndBtn');
+  if (snd) {
+    snd.classList.toggle('on', !window.Sfx || Sfx.enabled());
+    snd.addEventListener('click', function () {
+      if (!window.Sfx) return;
+      snd.classList.toggle('on', Sfx.toggle());
+    });
+  }
+
+  fit();
+})();
+</script>
+</body>
+</html>
