@@ -23,6 +23,19 @@
 
 var TICKETS = [
   {
+    race: '阪神ジュベナイルフィリーズ',
+    en: 'HANSHIN JUVENILE FILLIES',
+    grade: 'GI',
+    date: '2026-12-13',
+    place: '阪神競馬場',
+    course: '芝 1600m',
+    no: 'FHFNU8T3',
+    until: '2026-12-12 23:59',
+    paper: 'フォト用紙L・カラー',
+    qr: 'images/ticket/2026-12-13_qr.webp',
+    pics: ['images/ticket/2026-12-13.webp']
+  },
+  {
     race: 'チャンピオンズカップ',
     en: 'CHAMPIONS CUP',
     grade: 'GI',
