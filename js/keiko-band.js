@@ -2,8 +2,8 @@
    「今週の重賞分析」バナーの帯に、そのレース名を入れる。
 
    どのレースを出すかの決めかたは js/keiko.js の kotoshu() と同じ。
-   いちばん近い先の開催日と、その2日のうちに走るものをまとめる
-   （土日に2つ3つ重なるため）。全部終わっていたら最後の回。
+   いちばん近い先の開催日と、その3日のうちに走るものをまとめる
+   （土日に2つ3つ重なるため。2027年は土曜→火曜の回があるので3日）。全部終わっていたら最後の回。
 
    先に js/keiko-index.js（KEIKO_RACES）を読みこんでおくこと。
    無いページでは何もしない。HTML に書いてある既定の文字のまま出る。
@@ -27,7 +27,7 @@
   if (!saki.length) {
     list = KEIKO_RACES.slice(-1);
   } else {
-    var kagiri = tasu(saki[0].d, 2);
+    var kagiri = tasu(saki[0].d, 3);
     list = saki.filter(function (r) { return r.d <= kagiri; });
   }
 

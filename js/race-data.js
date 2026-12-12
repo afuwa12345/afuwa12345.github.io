@@ -1,6 +1,7 @@
 // ===========================================
-// AFRO Horse - 2026 JRA重賞データ
+// AFRO Horse - JRA重賞データ（2026年・2027年）
 // データ更新時はこのファイルだけ変えればOK
+// 下に RACE_DATA_2026 と RACE_DATA_2027 があり、RACE_DATA は日付で自動的にどちらかになる
 // -------------------------------------------
 // ★2026-09-16 全面更新（精査版）
 //   出典: netkeiba 重賞日程 2026年（race.netkeiba.com/top/schedule.html）
@@ -8,7 +9,7 @@
 //   （日付ズレ12件・開催場違い3件・距離違い19件・チャレンジCは全項目誤り等）
 //   障害レースの距離表記を「障」に統一（旧版は「芝」だった）
 // ===========================================
-const RACE_DATA = [
+const RACE_DATA_2026 = [
   // ===== 1月 =====
   { date: "2026-01-04", name: "中山金杯", grade: "GⅢ", course: "中山", dist: "芝2000" },
   { date: "2026-01-04", name: "京都金杯", grade: "GⅢ", course: "京都", dist: "芝1600" },
@@ -163,6 +164,186 @@ const RACE_DATA = [
   { date: "2026-12-27", name: "有馬記念", grade: "GⅠ", course: "中山", dist: "芝2500" },
 ];
 
+// ===========================================
+// 2027年 JRA重賞（2026-12-12 入力）
+//   出典: JRA「2027年度 重賞競走一覧〔関東・関西別〕」
+//         https://www.jra.go.jp/keiba/program/2027/pdf/jusyo_1.pdf
+//         と「2027年度開催日割および重賞競走」（2026-09-28 発表）
+//         https://www.jra.go.jp/news/202609/092805.html
+//   140レース。日付・格・競馬場・距離は上の一覧から1件ずつ写した。
+//   月曜・火曜の開催も公式どおり（祝日の3日開催、平日の月曜を含めた
+//   3日開催、年初1/4(月)、年末12/28(火)）。
+//   ※確認できていないこと:
+//     ・根岸S・オーシャンS・キーンランドC・武蔵野S・みやこS は GⅡ への
+//       昇格を申請中。審査は2027年1月なので、いまは GⅢ のまま入れてある。
+//       結果が出たら grade を直すこと。
+//     ・キャピタルS は GⅢ への昇格を申請中のリステッド競走なので入れていない。
+//       昇格が決まったら 11/29 東京 芝1600 で足す。
+//     ・発走時刻や、今後の番組変更（代替開催など）は反映していない。
+// ===========================================
+const RACE_DATA_2027 = [
+  // ===== 1月 =====
+  { date: "2027-01-04", name: "中山金杯", grade: "GⅢ", course: "中山", dist: "芝2000" },  // 月曜開催
+  { date: "2027-01-04", name: "京都金杯", grade: "GⅢ", course: "京都", dist: "芝1600" },  // 月曜開催
+  { date: "2027-01-10", name: "フェアリーS", grade: "GⅢ", course: "中山", dist: "芝1600" },
+  { date: "2027-01-11", name: "シンザン記念", grade: "GⅢ", course: "京都", dist: "芝1600" },  // 月曜開催
+  { date: "2027-01-17", name: "日経新春杯", grade: "GⅡ", course: "京都", dist: "芝2400" },
+  { date: "2027-01-17", name: "京成杯", grade: "GⅢ", course: "中山", dist: "芝2000" },
+  { date: "2027-01-23", name: "小倉牝馬S", grade: "GⅢ", course: "小倉", dist: "芝2000" },
+  { date: "2027-01-24", name: "アメリカJCC", grade: "GⅡ", course: "中山", dist: "芝2200" },
+  { date: "2027-01-24", name: "プロキオンS", grade: "GⅡ", course: "京都", dist: "ダ1800" },
+  { date: "2027-01-31", name: "根岸S", grade: "GⅢ", course: "東京", dist: "ダ1400" },  // GⅡへの昇格を申請中（審査は2027年1月）
+  { date: "2027-01-31", name: "シルクロードS", grade: "GⅢ", course: "京都", dist: "芝1200" },
+  // ===== 2月 =====
+  { date: "2027-02-07", name: "東京新聞杯", grade: "GⅢ", course: "東京", dist: "芝1600" },
+  { date: "2027-02-07", name: "きさらぎ賞", grade: "GⅢ", course: "京都", dist: "芝1800" },
+  { date: "2027-02-13", name: "クイーンC", grade: "GⅢ", course: "東京", dist: "芝1600" },
+  { date: "2027-02-13", name: "小倉ジャンプS", grade: "J・GⅢ", course: "小倉", dist: "障3390" },
+  { date: "2027-02-14", name: "京都記念", grade: "GⅡ", course: "京都", dist: "芝2200" },
+  { date: "2027-02-14", name: "共同通信杯", grade: "GⅢ", course: "東京", dist: "芝1800" },
+  { date: "2027-02-20", name: "ダイヤモンドS", grade: "GⅢ", course: "東京", dist: "芝3400" },
+  { date: "2027-02-20", name: "阪急杯", grade: "GⅢ", course: "阪神", dist: "芝1400" },
+  { date: "2027-02-21", name: "フェブラリーS", grade: "GⅠ", course: "東京", dist: "ダ1600" },
+  { date: "2027-02-21", name: "小倉大賞典", grade: "GⅢ", course: "小倉", dist: "芝1800" },
+  { date: "2027-02-27", name: "オーシャンS", grade: "GⅢ", course: "中山", dist: "芝1200" },  // GⅡへの昇格を申請中（審査は2027年1月）
+  { date: "2027-02-28", name: "中山記念", grade: "GⅡ", course: "中山", dist: "芝1800" },
+  { date: "2027-02-28", name: "チューリップ賞", grade: "GⅡ", course: "阪神", dist: "芝1600" },
+  // ===== 3月 =====
+  { date: "2027-03-06", name: "フィリーズレビュー", grade: "GⅡ", course: "阪神", dist: "芝1400" },
+  { date: "2027-03-07", name: "弥生賞ディープインパクト記念", grade: "GⅡ", course: "中山", dist: "芝2000" },
+  { date: "2027-03-08", name: "中山牝馬S", grade: "GⅢ", course: "中山", dist: "芝1800" },  // 月曜開催
+  { date: "2027-03-13", name: "阪神スプリングジャンプ", grade: "J・GⅡ", course: "阪神", dist: "障3900" },
+  { date: "2027-03-14", name: "スプリングS", grade: "GⅡ", course: "中山", dist: "芝1800" },
+  { date: "2027-03-14", name: "金鯱賞", grade: "GⅡ", course: "中京", dist: "芝2000" },
+  { date: "2027-03-20", name: "ファルコンS", grade: "GⅢ", course: "中京", dist: "芝1400" },
+  { date: "2027-03-21", name: "阪神大賞典", grade: "GⅡ", course: "阪神", dist: "芝3000" },
+  { date: "2027-03-21", name: "フラワーC", grade: "GⅢ", course: "中山", dist: "芝1800" },
+  { date: "2027-03-22", name: "愛知杯", grade: "GⅢ", course: "中京", dist: "芝1400" },  // 月曜開催
+  { date: "2027-03-27", name: "日経賞", grade: "GⅡ", course: "中山", dist: "芝2500" },
+  { date: "2027-03-27", name: "毎日杯", grade: "GⅢ", course: "阪神", dist: "芝1800" },
+  { date: "2027-03-28", name: "高松宮記念", grade: "GⅠ", course: "中京", dist: "芝1200" },
+  { date: "2027-03-28", name: "マーチS", grade: "GⅢ", course: "中山", dist: "ダ1800" },
+  // ===== 4月 =====
+  { date: "2027-04-03", name: "ダービー卿チャレンジT", grade: "GⅢ", course: "中山", dist: "芝1600" },
+  { date: "2027-04-03", name: "チャーチルダウンズC", grade: "GⅢ", course: "阪神", dist: "芝1600" },
+  { date: "2027-04-04", name: "大阪杯", grade: "GⅠ", course: "阪神", dist: "芝2000" },
+  { date: "2027-04-10", name: "ニュージーランドT", grade: "GⅡ", course: "中山", dist: "芝1600" },
+  { date: "2027-04-10", name: "阪神牝馬S", grade: "GⅡ", course: "阪神", dist: "芝1600" },
+  { date: "2027-04-11", name: "桜花賞", grade: "GⅠ", course: "阪神", dist: "芝1600" },
+  { date: "2027-04-17", name: "中山グランドジャンプ", grade: "J・GⅠ", course: "中山", dist: "障4260" },
+  { date: "2027-04-17", name: "アンタレスS", grade: "GⅢ", course: "阪神", dist: "ダ1800" },
+  { date: "2027-04-18", name: "皐月賞", grade: "GⅠ", course: "中山", dist: "芝2000" },
+  { date: "2027-04-18", name: "福島牝馬S", grade: "GⅢ", course: "福島", dist: "芝1800" },
+  { date: "2027-04-24", name: "青葉賞", grade: "GⅡ", course: "東京", dist: "芝2400" },
+  { date: "2027-04-25", name: "フローラS", grade: "GⅡ", course: "東京", dist: "芝2000" },
+  { date: "2027-04-25", name: "マイラーズC", grade: "GⅡ", course: "阪神", dist: "芝1600" },  // 2027年は阪神（2026年は京都）
+  // ===== 5月 =====
+  { date: "2027-05-01", name: "京王杯スプリングC", grade: "GⅡ", course: "東京", dist: "芝1400" },
+  { date: "2027-05-01", name: "ユニコーンS", grade: "GⅢ", course: "京都", dist: "ダ1900" },
+  { date: "2027-05-02", name: "天皇賞(春)", grade: "GⅠ", course: "京都", dist: "芝3200" },
+  { date: "2027-05-08", name: "京都新聞杯", grade: "GⅡ", course: "京都", dist: "芝2200" },
+  { date: "2027-05-08", name: "エプソムC", grade: "GⅢ", course: "東京", dist: "芝1800" },
+  { date: "2027-05-09", name: "NHKマイルC", grade: "GⅠ", course: "東京", dist: "芝1600" },
+  { date: "2027-05-15", name: "新潟大賞典", grade: "GⅢ", course: "新潟", dist: "芝2000" },
+  { date: "2027-05-15", name: "京都ジャンプS", grade: "J・GⅢ", course: "京都", dist: "障3170" },
+  { date: "2027-05-16", name: "ヴィクトリアマイル", grade: "GⅠ", course: "東京", dist: "芝1600" },
+  { date: "2027-05-22", name: "平安S", grade: "GⅢ", course: "京都", dist: "ダ1900" },
+  { date: "2027-05-23", name: "オークス(優駿牝馬)", grade: "GⅠ", course: "東京", dist: "芝2400" },
+  { date: "2027-05-29", name: "葵S", grade: "GⅢ", course: "京都", dist: "芝1200" },
+  { date: "2027-05-30", name: "日本ダービー(東京優駿)", grade: "GⅠ", course: "東京", dist: "芝2400" },
+  { date: "2027-05-30", name: "目黒記念", grade: "GⅡ", course: "東京", dist: "芝2500" },
+  // ===== 6月 =====
+  { date: "2027-06-05", name: "函館スプリントS", grade: "GⅢ", course: "函館", dist: "芝1200" },
+  { date: "2027-06-06", name: "安田記念", grade: "GⅠ", course: "東京", dist: "芝1600" },
+  { date: "2027-06-12", name: "東京ジャンプS", grade: "J・GⅢ", course: "東京", dist: "障3110" },
+  { date: "2027-06-13", name: "宝塚記念", grade: "GⅠ", course: "阪神", dist: "芝2200" },
+  { date: "2027-06-20", name: "府中牝馬S", grade: "GⅢ", course: "東京", dist: "芝1800" },
+  { date: "2027-06-20", name: "しらさぎS", grade: "GⅢ", course: "阪神", dist: "芝1600" },
+  { date: "2027-06-27", name: "ラジオNIKKEI賞", grade: "GⅢ", course: "福島", dist: "芝1800" },
+  { date: "2027-06-27", name: "函館記念", grade: "GⅢ", course: "函館", dist: "芝2000" },
+  // ===== 7月 =====
+  { date: "2027-07-03", name: "福島ジャンプS", grade: "J・GⅢ", course: "福島", dist: "障3350" },  // 2027年から。新潟ジャンプSを福島へ移したもの
+  { date: "2027-07-04", name: "北九州記念", grade: "GⅢ", course: "小倉", dist: "芝1200" },
+  { date: "2027-07-11", name: "七夕賞", grade: "GⅢ", course: "福島", dist: "芝2000" },
+  { date: "2027-07-18", name: "クイーンS", grade: "GⅢ", course: "札幌", dist: "芝1800" },
+  { date: "2027-07-18", name: "小倉記念", grade: "GⅢ", course: "小倉", dist: "芝2000" },
+  { date: "2027-07-25", name: "関屋記念", grade: "GⅢ", course: "新潟", dist: "芝1600" },
+  { date: "2027-07-25", name: "東海S", grade: "GⅢ", course: "中京", dist: "ダ1400" },
+  // ===== 8月 =====
+  { date: "2027-08-01", name: "アイビスサマーダッシュ", grade: "GⅢ", course: "新潟", dist: "芝1000" },
+  { date: "2027-08-01", name: "エルムS", grade: "GⅢ", course: "函館", dist: "ダ1700" },  // 2027年は函館（2026年は札幌）
+  { date: "2027-08-07", name: "函館2歳S", grade: "GⅢ", course: "函館", dist: "芝1200" },
+  { date: "2027-08-08", name: "レパードS", grade: "GⅢ", course: "新潟", dist: "ダ1800" },
+  { date: "2027-08-08", name: "CBC賞", grade: "GⅢ", course: "中京", dist: "芝1200" },
+  { date: "2027-08-15", name: "札幌記念", grade: "GⅡ", course: "札幌", dist: "芝2000" },
+  { date: "2027-08-15", name: "中京記念", grade: "GⅢ", course: "中京", dist: "芝1600" },
+  { date: "2027-08-22", name: "新潟2歳S", grade: "GⅢ", course: "新潟", dist: "芝1600" },
+  { date: "2027-08-22", name: "キーンランドC", grade: "GⅢ", course: "札幌", dist: "芝1200" },  // GⅡへの昇格を申請中（審査は2027年1月）
+  { date: "2027-08-29", name: "新潟記念", grade: "GⅢ", course: "新潟", dist: "芝2000" },
+  { date: "2027-08-29", name: "中京2歳S", grade: "GⅢ", course: "中京", dist: "芝1400" },
+  // ===== 9月 =====
+  { date: "2027-09-04", name: "京成杯オータムH", grade: "GⅢ", course: "中山", dist: "芝1600" },
+  { date: "2027-09-04", name: "札幌2歳S", grade: "GⅢ", course: "札幌", dist: "芝1800" },
+  { date: "2027-09-05", name: "紫苑S", grade: "GⅡ", course: "中山", dist: "芝2000" },
+  { date: "2027-09-05", name: "セントウルS", grade: "GⅡ", course: "阪神", dist: "芝1200" },
+  { date: "2027-09-11", name: "チャレンジC", grade: "GⅢ", course: "阪神", dist: "芝2000" },
+  { date: "2027-09-12", name: "セントライト記念", grade: "GⅡ", course: "中山", dist: "芝2200" },
+  { date: "2027-09-12", name: "ローズS", grade: "GⅡ", course: "阪神", dist: "芝1800" },
+  { date: "2027-09-18", name: "阪神ジャンプS", grade: "J・GⅢ", course: "阪神", dist: "障3140" },
+  { date: "2027-09-19", name: "オールカマー", grade: "GⅡ", course: "中山", dist: "芝2200" },
+  { date: "2027-09-20", name: "神戸新聞杯", grade: "GⅡ", course: "阪神", dist: "芝2400" },  // 月曜開催
+  { date: "2027-09-25", name: "シリウスS", grade: "GⅢ", course: "阪神", dist: "ダ2000" },
+  { date: "2027-09-26", name: "スプリンターズS", grade: "GⅠ", course: "中山", dist: "芝1200" },
+  // ===== 10月 =====
+  { date: "2027-10-03", name: "毎日王冠", grade: "GⅡ", course: "東京", dist: "芝1800" },
+  { date: "2027-10-03", name: "京都大賞典", grade: "GⅡ", course: "京都", dist: "芝2400" },
+  { date: "2027-10-09", name: "東京ハイジャンプ", grade: "J・GⅡ", course: "東京", dist: "障3110" },
+  { date: "2027-10-09", name: "サウジアラビアロイヤルC", grade: "GⅢ", course: "東京", dist: "芝1600" },
+  { date: "2027-10-10", name: "アイルランドT", grade: "GⅡ", course: "東京", dist: "芝1800" },
+  { date: "2027-10-11", name: "スワンS", grade: "GⅡ", course: "京都", dist: "芝1400" },  // 月曜開催
+  { date: "2027-10-16", name: "富士S", grade: "GⅡ", course: "東京", dist: "芝1600" },
+  { date: "2027-10-17", name: "秋華賞", grade: "GⅠ", course: "京都", dist: "芝2000" },
+  { date: "2027-10-23", name: "アルテミスS", grade: "GⅢ", course: "東京", dist: "芝1600" },
+  { date: "2027-10-24", name: "菊花賞", grade: "GⅠ", course: "京都", dist: "芝3000" },
+  { date: "2027-10-30", name: "ファンタジーS", grade: "GⅢ", course: "京都", dist: "芝1400" },
+  { date: "2027-10-31", name: "天皇賞(秋)", grade: "GⅠ", course: "東京", dist: "芝2000" },
+  // ===== 11月 =====
+  { date: "2027-11-06", name: "京王杯2歳S", grade: "GⅡ", course: "東京", dist: "芝1400" },
+  { date: "2027-11-06", name: "京都ハイジャンプ", grade: "J・GⅡ", course: "京都", dist: "障3930" },
+  { date: "2027-11-07", name: "アルゼンチン共和国杯", grade: "GⅡ", course: "東京", dist: "芝2500" },
+  { date: "2027-11-07", name: "みやこS", grade: "GⅢ", course: "京都", dist: "ダ1800" },  // GⅡへの昇格を申請中（審査は2027年1月）
+  { date: "2027-11-13", name: "デイリー杯2歳S", grade: "GⅡ", course: "京都", dist: "芝1600" },
+  { date: "2027-11-13", name: "武蔵野S", grade: "GⅢ", course: "東京", dist: "ダ1600" },  // GⅡへの昇格を申請中（審査は2027年1月）
+  { date: "2027-11-14", name: "エリザベス女王杯", grade: "GⅠ", course: "京都", dist: "芝2200" },
+  { date: "2027-11-20", name: "東京スポーツ杯2歳S", grade: "GⅡ", course: "東京", dist: "芝1800" },
+  { date: "2027-11-20", name: "福島記念", grade: "GⅢ", course: "福島", dist: "芝2000" },
+  { date: "2027-11-21", name: "マイルチャンピオンシップ", grade: "GⅠ", course: "京都", dist: "芝1600" },
+  { date: "2027-11-27", name: "京都2歳S", grade: "GⅢ", course: "京都", dist: "芝2000" },
+  { date: "2027-11-28", name: "ジャパンC", grade: "GⅠ", course: "東京", dist: "芝2400" },
+  { date: "2027-11-28", name: "京阪杯", grade: "GⅢ", course: "京都", dist: "芝1200" },
+  // ===== 12月 =====
+  { date: "2027-12-04", name: "ステイヤーズS", grade: "GⅡ", course: "中山", dist: "芝3600" },
+  { date: "2027-12-04", name: "鳴尾記念", grade: "GⅢ", course: "阪神", dist: "芝1800" },
+  { date: "2027-12-05", name: "チャンピオンズC", grade: "GⅠ", course: "中京", dist: "ダ1800" },
+  { date: "2027-12-11", name: "中日新聞杯", grade: "GⅢ", course: "中京", dist: "芝2000" },
+  { date: "2027-12-12", name: "阪神ジュベナイルフィリーズ", grade: "GⅠ", course: "阪神", dist: "芝1600" },
+  { date: "2027-12-12", name: "カペラS", grade: "GⅢ", course: "中山", dist: "ダ1200" },
+  { date: "2027-12-18", name: "ターコイズS", grade: "GⅢ", course: "中山", dist: "芝1600" },
+  { date: "2027-12-19", name: "朝日杯フューチュリティS", grade: "GⅠ", course: "阪神", dist: "芝1600" },
+  { date: "2027-12-25", name: "中山大障害", grade: "J・GⅠ", course: "中山", dist: "障4100" },
+  { date: "2027-12-25", name: "阪神C", grade: "GⅡ", course: "阪神", dist: "芝1400" },
+  { date: "2027-12-26", name: "有馬記念", grade: "GⅠ", course: "中山", dist: "芝2500" },
+  { date: "2027-12-28", name: "ホープフルS", grade: "GⅠ", course: "中山", dist: "芝2000" },  // 火曜開催
+];
+
+// ===========================================
+// どちらの年を使うか。2026年の最終日（有馬記念 12/27）が終わったら、
+// 12/28 の0時から自動で2027年に切りかわる。
+// 年間スケジュールの見出しの年も RACE_YEAR を見て変わる。
+// ===========================================
+const RACE_YEAR = (new Date() >= new Date(2026, 11, 28)) ? 2027 : 2026;
+const RACE_DATA = RACE_YEAR === 2027 ? RACE_DATA_2027 : RACE_DATA_2026;
+
 
 function getToday() {
   const d = new Date();
@@ -172,44 +353,36 @@ function getToday() {
   return `${y}-${m}-${day}`;
 }
 
-// 今週末（直近の土日）のレースを取得
+// ===========================================
+// 今週末・来週末のレース
+//   2027年は月曜・火曜の開催がある（1/4金杯、祝日の3日開催、
+//   12/28ホープフルS など）。土日だけ見ると落ちるので、
+//   「いちばん近い先の開催日から3日以内」をひとかたまりとして扱う。
+//   （土→月、土→火 までが同じかたまりに入り、翌週の土曜は入らない）
+// ===========================================
+function _raceBlock() {
+  const today = getToday();
+  const saki = RACE_DATA.filter(r => r.date >= today)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  if (!saki.length) return { first: null, races: [] };
+  const p = saki[0].date.split('-');
+  const kagiri = formatDate(new Date(+p[0], +p[1] - 1, +p[2] + 3));
+  return { first: saki[0].date, races: saki.filter(r => r.date <= kagiri) };
+}
+
+// 今週のかたまり（今日〜次の日曜の2日後まで＝月曜・火曜開催も入る）に始まる開催
 function getThisWeekendRaces() {
   const today = new Date();
   const day = today.getDay(); // 0:日 1:月 ... 6:土
-  
-  // 今日が日曜なら今日まで、それ以外なら直近の日曜まで
   const daysUntilSunday = day === 0 ? 0 : 7 - day;
-  const sunday = new Date(today);
-  sunday.setDate(today.getDate() + daysUntilSunday);
-  
-  const saturday = new Date(sunday);
-  saturday.setDate(sunday.getDate() - 1);
-  
-  const satStr = formatDate(saturday);
-  const sunStr = formatDate(sunday);
-  
-  return RACE_DATA.filter(r => r.date === satStr || r.date === sunStr);
+  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysUntilSunday + 2);
+  const b = _raceBlock();
+  return (b.first && b.first <= formatDate(end)) ? b.races : [];
 }
 
-// 来週末のレースを取得
+// 今週に開催が無いときの、その次の開催
 function getNextWeekendRaces() {
-  const today = new Date();
-  const day = today.getDay();
-  const daysUntilNextSaturday = (6 - day + 7) % 7 || 7;
-  
-  const nextSaturday = new Date(today);
-  nextSaturday.setDate(today.getDate() + daysUntilNextSaturday);
-  
-  // 既に土曜なら次の土曜
-  if (day === 6) nextSaturday.setDate(today.getDate() + 7);
-  
-  const nextSunday = new Date(nextSaturday);
-  nextSunday.setDate(nextSaturday.getDate() + 1);
-  
-  const satStr = formatDate(nextSaturday);
-  const sunStr = formatDate(nextSunday);
-  
-  return RACE_DATA.filter(r => r.date === satStr || r.date === sunStr);
+  return _raceBlock().races;
 }
 
 // Date → "YYYY-MM-DD"

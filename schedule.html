@@ -6,8 +6,8 @@
 <link rel="icon" href="favicon.ico">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2026年JRA重賞カレンダー｜AFRO Horse</title>
-<meta name="description" content="2026年のJRA中央競馬の全重賞レース日程を月別カレンダーで完全網羅。G1からG3、障害重賞まで一覧で確認できます。">
+<title>2027年JRA重賞カレンダー｜AFRO Horse</title>
+<meta name="description" content="2027年のJRA中央競馬の全重賞レース日程を月別カレンダーで完全網羅。G1からG3、障害重賞まで一覧で確認できます。">
 <link rel="canonical" href="https://afro-horse.com/schedule.html">
 
 <!-- Google tag (gtag.js) -->
@@ -580,14 +580,14 @@ main {
   </div>
 </nav>
 
-<header class="phead has-chara" data-bg="2026">
+<header class="phead has-chara" data-bg="2027">
   <div class="phead-en">RACE SCHEDULE</div>
   <div class="phead-ja">年間スケジュール</div>
-  <p class="phead-sub">2026年のJRA重賞を月別に</p>
+  <p class="phead-sub"><span class="race-year">2027</span>年のJRA重賞を月別に</p>
   <img class="phead-chara" src="images/sched_hero.webp" alt="" aria-hidden="true">
 </header>
 <main>
-  <h1 style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">2026年JRA中央競馬 重賞カレンダー｜G1・G2・G3・障害重賞 月別日程一覧</h1>
+  <h1 style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><span class="race-year">2027</span>年JRA中央競馬 重賞カレンダー｜G1・G2・G3・障害重賞 月別日程一覧</h1>
 
   <!-- ===== 今週のピック（自動更新） ===== -->
   <div class="this-week-pick" id="this-week-pick">
@@ -639,11 +639,23 @@ main {
       <a href="terms.html">利用規約</a>
       <a href="disclaimer.html">免責事項</a>
     </div>
-    <div class="f-copy">© 2026 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
+    <div class="f-copy">© 2026–2027 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
   </div>
 </footer>
 <script src="js/race-data.js"></script>
 <script>
+// ===== 見出しの年を、いま出しているデータの年（RACE_YEAR）に合わせる =====
+// 2026/12/27 までは2026年、12/28 からは2027年のデータになる（js/race-data.js）。
+(function() {
+  if (typeof RACE_YEAR === 'undefined') return;
+  var y = String(RACE_YEAR);
+  document.title = document.title.replace(/20\d\d年/, y + '年');
+  var els = document.querySelectorAll('.race-year');
+  for (var i = 0; i < els.length; i++) els[i].textContent = y;
+  var h = document.querySelector('.phead[data-bg]');
+  if (h) h.setAttribute('data-bg', y);
+})();
+
 // ===== 今週のピック自動表示 =====
 (function() {
   const pickContainer = document.getElementById('this-week-pick');

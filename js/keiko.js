@@ -37,12 +37,13 @@
     return ymd(d);
   }
   function kotoshu() {
-    /* いちばん近い先の開催日と、その2日のうちに走るものをまとめて出す。
-       土日に2つ3つ重なるため。全部終わっていたら最後の回を出す */
+    /* いちばん近い先の開催日と、その3日のうちに走るものをまとめて出す。
+       土日に2つ3つ重なるため。2027年は土曜→火曜（12/28 ホープフルS）が
+       あるので3日にしてある。全部終わっていたら最後の回を出す */
     var t = ymd(new Date());
     var saki = RACES.filter(function (r) { return r.d >= t; });
     if (!saki.length) return RACES.slice(-1);
-    var kagiri = tasu(saki[0].d, 2);
+    var kagiri = tasu(saki[0].d, 3);
     return saki.filter(function (r) { return r.d <= kagiri; });
   }
 
