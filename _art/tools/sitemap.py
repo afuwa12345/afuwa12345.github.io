@@ -15,8 +15,18 @@ u"""sitemap.xml を作りなおす。
   3. `priority` と `changefreq` は下の表。あてはまらないものは既定値
 
 新しいページを足したら、ただこれを走らせるだけでよい。
+
+**URL は `.html` を付けずに書く**（2026-12-14）。配信の Cloudflare は
+`/about.html` を `/about` へ 307 で飛ばすので、`.html` のまま載せると
+Search Console に「リダイレクトがあります」で全部はじかれた。
+各ページの canonical / og:url も同じ形（`https://afro-horse.com/about`）にしてある。
+
+**`<meta name="robots" content="noindex ...">` があるページは載せない**
+（2026-12-14）。まだ出さない馬名メーカーが載っていて「noindex で除外」と言われた。
+出すときは、そのページの noindex の1行を消してからこれを走らせる。
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -53,6 +63,25 @@ RULES = [
 DEFAULT = ('0.5', 'monthly')
 
 
+NOINDEX = re.compile(r'<meta[^>]+name=["\']robots["\'][^>]*noindex', re.I)
+
+
+def is_noindex(full):
+    u"""ページ自身が「検索に出さないで」と言っているか（先頭 8KB だけ見る）"""
+    with open(full, 'rb') as f:
+        head = f.read(8192).decode('utf-8', 'replace')
+    return bool(NOINDEX.search(head))
+
+
+def url_for(path):
+    u"""Cloudflare が実際に返す URL。index.html はフォルダ、ほかは .html を外す"""
+    if path == 'index.html':
+        return SITE
+    if path.endswith('/index.html'):
+        return SITE + path[:-len('index.html')]
+    return SITE + path[:-len('.html')]
+
+
 def pages():
     found = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
@@ -64,7 +93,10 @@ def pages():
             # 自分から検索に出してはいけない
             if dirpath == ROOT and fn == '404.html':
                 continue
-            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+            full = os.path.join(dirpath, fn)
+            if is_noindex(full):
+                continue
+            rel = os.path.relpath(full, ROOT)
             found.append(rel.replace(os.sep, '/'))
     return sorted(found)
 
@@ -95,7 +127,7 @@ def main():
     rows = []
     for p in pages():
         pri, freq = rule_for(p)
-        loc = SITE if p == 'index.html' else SITE + p
+        loc = url_for(p)
         rows.append((loc, lastmod(p), freq, pri))
 
     # priority の高い順 → パスの順。人が読んで分かる並びにする
