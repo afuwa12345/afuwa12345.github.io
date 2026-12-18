@@ -29,8 +29,8 @@ var TICKETS = [
     date: '2026-12-20',
     place: '阪神競馬場',
     course: '芝 1600m',
-    no: 'GQT4TSNK',
-    until: '2026-12-19 23:59',
+    no: 'S2LQ2K2Z',
+    until: '2026-12-20 23:59',
     paper: 'フォト用紙L・カラー',
     qr: 'images/ticket/2026-12-20_qr.webp',
     pics: ['images/ticket/2026-12-20.webp']

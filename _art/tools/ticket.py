@@ -115,6 +115,22 @@ def main():
     qr = shot.convert('RGB').crop((x0 - q, y0 - q, x1 + q + 1, y1 + q + 1))
     save(qr.resize((QR_SIZE, QR_SIZE), Image.LANCZOS), date + '_qr.webp', 90)
 
+    # 書き出したQRが、スクショと同じ中身のまま読めるか確かめる。
+    # cv2 の QRCodeDetector は細かいQRで読めたり読めなかったりするので使わない。
+    # zxing-cpp が入っていなければ確認を飛ばす（pip install zxing-cpp）
+    try:
+        import zxingcpp
+    except ImportError:
+        print(u'※ zxing-cpp が無いのでQRの読み取り確認を飛ばした（pip install zxing-cpp）')
+    else:
+        moto = zxingcpp.read_barcode(shot)
+        deki = zxingcpp.read_barcode(Image.open(os.path.join(OUT, date + '_qr.webp')))
+        if deki is None:
+            raise SystemExit(u'!! 書き出したQRが読めない。スクショを撮りなおすか QR_SIZE を上げる')
+        if moto is not None and moto.text != deki.text:
+            raise SystemExit(u'!! QRの中身が元と違う。切り出す場所がずれている')
+        print(u'QR 読み取り確認 OK（%d文字）' % len(deki.text))
+
     print(u'\nつぎ: js/afro-ticket.js の TICKETS のいちばん上に1つ足す')
 
 
