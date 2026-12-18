@@ -23,6 +23,19 @@
 
 var TICKETS = [
   {
+    race: '朝日杯フューチュリティステークス',
+    en: 'ASAHI HAI FUTURITY STAKES',
+    grade: 'GI',
+    date: '2026-12-20',
+    place: '阪神競馬場',
+    course: '芝 1600m',
+    no: 'GQT4TSNK',
+    until: '2026-12-19 23:59',
+    paper: 'フォト用紙L・カラー',
+    qr: 'images/ticket/2026-12-20_qr.webp',
+    pics: ['images/ticket/2026-12-20.webp']
+  },
+  {
     race: '阪神ジュベナイルフィリーズ',
     en: 'HANSHIN JUVENILE FILLIES',
     grade: 'GI',
