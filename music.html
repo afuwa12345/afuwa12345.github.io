@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUSIC｜アフロ馬のうた - AFRO Horse</title>
+<meta name="description" content="アフロ馬のオリジナル曲を聴けるページ。曲をえらぶと、その場で流れます。">
+<link rel="canonical" href="https://afro-horse.com/music">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico">
+<meta name="theme-color" content="#120E1C">
+
+<meta property="og:type" content="music.playlist">
+<meta property="og:url" content="https://afro-horse.com/music">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="MUSIC｜アフロ馬のうた">
+<meta property="og:description" content="アフロ馬のオリジナル曲。えらぶと、その場で流れます。">
+<meta property="og:image" content="https://afro-horse.com/images/music/regaleira.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8477162282751949"
+   crossorigin="anonymous"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
+<link rel="stylesheet" href="css/afro.css">
+
+<style>
+  /* ============================================================
+     MUSIC
+
+     曲そのものは js/afro-music.js の TRACKS に書いてある。
+     動かしているのは js/music.js。ここは見た目だけ。
+
+     ▼ 作りの考えかた
+       ・上半分が「いま流れている曲」。レコードが回り、
+         音に合わせて下のバーが動く（本物の音量をひろっている）
+       ・下半分が曲の一覧。タップするとその曲に切りかわる
+       ・操作は指だけ。十字ボタンのたぐいは置かない
+     ============================================================ */
+
+  .mu-wrap {
+    background:
+      radial-gradient(90% 60% at 50% 0%, #2A1F43 0%, rgba(42,31,67,0) 70%),
+      linear-gradient(180deg, #171226 0%, #120E1C 60%, #0D0A15 100%);
+    color: #EDE7F5;
+    padding: 0 0 30px;
+    overflow: hidden;
+  }
+  .mu { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+
+  /* ===== 見出し ===== */
+  .mu-head { text-align: center; padding: 26px 0 18px; }
+  .mu-kicker {
+    font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: .34em;
+    color: #C9A6FF; margin-bottom: 7px;
+  }
+  .mu-h1 {
+    font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+    font-size: 25px; line-height: 1.35; margin: 0 0 9px; color: #fff;
+  }
+  .mu-lead { font-size: 12.5px; line-height: 1.9; color: #A396BE; margin: 0; }
+
+  /* ===== いま流れている曲 ===== */
+  .mu-now { padding: 6px 0 2px; }
+
+  /* レコードとジャケット。再生中だけレコードが顔を出して回る */
+  .mu-stage {
+    position: relative; width: 100%; max-width: 268px; margin: 0 auto;
+    aspect-ratio: 1 / 1;
+  }
+  .mu-disc {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, #C9A6FF 0 7%, #1B1428 7.5% 13%,
+        #120D1D 13% 100%),
+      repeating-radial-gradient(circle at 50% 50%,
+        rgba(255,255,255,.055) 0 1px, rgba(255,255,255,0) 1px 5px);
+    box-shadow: 0 18px 44px rgba(0,0,0,.6);
+    animation: mu-spin 3.6s linear infinite; animation-play-state: paused;
+  }
+  .mu-now.is-play .mu-disc { animation-play-state: running; }
+  @keyframes mu-spin { to { transform: rotate(360deg); } }
+  /* 再生中だけ右へずらす。回転とずれを1つの animation でまとめると
+     止めたときに巻きもどってしまうので、ずれは親で持つ */
+  .mu-discwrap {
+    position: absolute; inset: 0; transform: translateX(0);
+    transition: transform .55s cubic-bezier(.22,.9,.3,1);
+  }
+  .mu-now.is-play .mu-discwrap { transform: translateX(23%); }
+
+  .mu-jk {
+    position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+    background: #231A38; box-shadow: 0 16px 40px rgba(0,0,0,.55);
+    border: 1px solid rgba(201,166,255,.22);
+  }
+  .mu-jk img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* 曲名 */
+  .mu-meta { text-align: center; padding: 20px 4px 2px; }
+  .mu-name {
+    font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+    font-size: 19px; line-height: 1.4; color: #fff;
+  }
+  .mu-by { font-size: 12px; font-weight: 700; color: #A396BE; margin-top: 6px; }
+  .mu-note { font-size: 11px; color: #7F7299; margin-top: 7px; line-height: 1.8; }
+
+  /* 音に合わせて動くバー */
+  .mu-viz { display: block; width: 100%; height: 54px; margin: 12px 0 2px; }
+
+  /* 送り（つまみを動かせる） */
+  .mu-seekrow { display: flex; align-items: center; gap: 10px; padding: 2px 2px 0; }
+  .mu-t {
+    font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: .06em;
+    color: #A396BE; width: 38px; flex: 0 0 auto;
+  }
+  .mu-t:last-child { text-align: right; }
+  .mu-seek {
+    flex: 1 1 auto; -webkit-appearance: none; appearance: none;
+    height: 22px; background: transparent; cursor: pointer;
+  }
+  .mu-seek::-webkit-slider-runnable-track {
+    height: 5px; border-radius: 99px;
+    background: linear-gradient(90deg, #C9A6FF var(--p, 0%), rgba(237,231,245,.14) var(--p, 0%));
+  }
+  .mu-seek::-moz-range-track { height: 5px; border-radius: 99px; background: rgba(237,231,245,.14); }
+  .mu-seek::-moz-range-progress { height: 5px; border-radius: 99px; background: #C9A6FF; }
+  .mu-seek::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 15px; height: 15px; margin-top: -5px;
+    border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(201,166,255,.28);
+  }
+  .mu-seek::-moz-range-thumb {
+    width: 15px; height: 15px; border: 0; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 4px rgba(201,166,255,.28);
+  }
+
+  /* 操作 */
+  .mu-ctrl {
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px; padding: 10px 0 4px;
+  }
+  .mu-btn, .mu-play, .mu-sub {
+    display: flex; align-items: center; justify-content: center;
+    border: 0; background: transparent; color: #EDE7F5; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; font: inherit;
+  }
+  .mu-btn { width: 52px; height: 52px; border-radius: 50%; }
+  .mu-btn:active { background: rgba(237,231,245,.1); }
+  .mu-play {
+    width: 68px; height: 68px; border-radius: 50%; margin: 0 4px;
+    background: linear-gradient(160deg, #C9A6FF, #8A5CF0);
+    color: #17102A; box-shadow: 0 10px 26px rgba(138,92,240,.45);
+    transition: transform .14s;
+  }
+  .mu-play:active { transform: scale(.94); }
+  .mu-sub {
+    min-width: 54px; height: 52px; padding: 0 4px; border-radius: 14px;
+    color: #7F7299; flex-direction: column; gap: 3px;
+    font-size: 9px; font-weight: 900; white-space: nowrap;
+  }
+  .mu-sub.is-on { color: #C9A6FF; }
+  .mu-btn svg, .mu-play svg, .mu-sub svg { display: block; }
+
+  /* ===== 曲の一覧 ===== */
+  .mu-listhead {
+    display: flex; align-items: baseline; gap: 9px;
+    padding: 26px 2px 10px; border-bottom: 1px solid rgba(237,231,245,.1);
+  }
+  .mu-listhead b {
+    font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 15px; color: #fff;
+  }
+  .mu-count { font-size: 11px; color: #7F7299; }
+
+  .mu-list { list-style: none; margin: 0; padding: 0; }
+  .mu-row {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 13px 8px; border: 0; background: transparent; color: inherit;
+    border-bottom: 1px solid rgba(237,231,245,.07);
+    text-align: left; font: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mu-row:active { background: rgba(237,231,245,.06); }
+  .mu-no {
+    width: 22px; flex: 0 0 auto; text-align: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 15px; color: #7F7299;
+  }
+  .mu-rowart {
+    width: 42px; height: 42px; flex: 0 0 auto; border-radius: 9px;
+    object-fit: cover; background: #231A38;
+  }
+  .mu-rowtxt { flex: 1 1 auto; min-width: 0; }
+  .mu-rowname {
+    display: block; font-size: 14px; font-weight: 900; color: #EDE7F5;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mu-rowby {
+    display: block; font-size: 11px; color: #7F7299; margin-top: 3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mu-rowtime {
+    flex: 0 0 auto; font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px; color: #7F7299; letter-spacing: .05em;
+  }
+  .mu-row.is-on .mu-rowname, .mu-row.is-on .mu-no { color: #C9A6FF; }
+
+  /* 流れている曲の行に出る、小さく動く3本線 */
+  .mu-eq { display: none; width: 22px; height: 14px; align-items: flex-end; gap: 2px; }
+  .mu-row.is-on .mu-eq { display: flex; }
+  .mu-row.is-on .mu-no { display: none; }
+  .mu-eq i { flex: 1 1 auto; background: #C9A6FF; border-radius: 1px; height: 30%; }
+  .mu-now-playing .mu-eq i { animation: mu-eqb .9s ease-in-out infinite; }
+  .mu-eq i:nth-child(2) { animation-delay: .25s; }
+  .mu-eq i:nth-child(3) { animation-delay: .5s; }
+  @keyframes mu-eqb { 0%,100% { height: 25%; } 50% { height: 100%; } }
+
+  .mu-empty {
+    text-align: center; padding: 56px 18px; color: #7F7299;
+    font-size: 13px; line-height: 2.1;
+  }
+  .mu-foot {
+    max-width: 600px; margin: 0 auto; padding: 22px 16px 0;
+    color: #7F7299; font-size: 11px; line-height: 1.95; text-align: center;
+  }
+
+  @media (max-width: 420px) {
+    .mu-h1 { font-size: 22px; }
+    .mu-stage { max-width: 228px; }
+    .mu-play { width: 62px; height: 62px; }
+    .mu-btn { width: 48px; height: 48px; }
+  }
+
+  /* 動きを減らす設定の人には、回転と点滅を止める */
+  @media (prefers-reduced-motion: reduce) {
+    .mu-disc, .mu-eq i { animation: none !important; }
+    .mu-discwrap, .mu-disc { transition: none; }
+  }
+</style>
+</head>
+<body class="theme-world">
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="index.html" class="nav-logo">AFRO<em>Horse</em></a>
+    <div class="nav-links">
+      <a href="keiba.html">KEIBA</a>
+      <a href="comic.html">COMIC</a>
+      <a href="game.html">GAME</a>
+      <a href="world.html">WORLD</a>
+      <a href="sns.html">SNS</a>
+    </div>
+  </div>
+</nav>
+
+<div class="mu-wrap">
+  <div class="mu">
+
+    <header class="mu-head">
+      <div class="mu-kicker">MUSIC</div>
+      <h1 class="mu-h1">アフロ馬のうた</h1>
+      <p class="mu-lead">聴きたい曲をえらぶと、その場で流れます。</p>
+    </header>
+
+    <section class="mu-now" id="muNow" hidden>
+      <div class="mu-stage">
+        <div class="mu-discwrap"><div class="mu-disc"></div></div>
+        <div class="mu-jk"><img id="muArt" src="" alt=""></div>
+      </div>
+
+      <div class="mu-meta">
+        <div class="mu-name" id="muName">—</div>
+        <div class="mu-by" id="muBy"></div>
+        <div class="mu-note" id="muNote"></div>
+      </div>
+
+      <canvas class="mu-viz" id="muViz" aria-hidden="true"></canvas>
+
+      <div class="mu-seekrow">
+        <span class="mu-t" id="muCur">0:00</span>
+        <input class="mu-seek" id="muSeek" type="range" min="0" max="1000" value="0"
+               step="1" aria-label="再生位置">
+        <span class="mu-t" id="muDur">0:00</span>
+      </div>
+
+      <div class="mu-ctrl">
+        <button type="button" class="mu-sub" id="muShuf" aria-pressed="false" aria-label="ランダム">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+          ランダム
+        </button>
+        <button type="button" class="mu-btn" id="muPrev" aria-label="前の曲">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2.5v14H7z"/><path d="M19 5.6v12.8a.6.6 0 0 1-.95.49l-8.6-6.4a.6.6 0 0 1 0-.98l8.6-6.4a.6.6 0 0 1 .95.49z"/></svg>
+        </button>
+        <button type="button" class="mu-play" id="muPlay" aria-label="再生">
+          <svg id="muPlayIcon" width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z"/></svg>
+        </button>
+        <button type="button" class="mu-btn" id="muNext" aria-label="次の曲">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 5H17v14h-2.5z"/><path d="M5 5.6v12.8a.6.6 0 0 0 .95.49l8.6-6.4a.6.6 0 0 0 0-.98l-8.6-6.4A.6.6 0 0 0 5 5.6z"/></svg>
+        </button>
+        <button type="button" class="mu-sub" id="muRep" aria-pressed="false" aria-label="くりかえし">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+          くりかえし
+        </button>
+      </div>
+    </section>
+
+    <div class="mu-listhead" id="muListHead" hidden>
+      <b>曲の一覧</b><span class="mu-count" id="muCount"></span>
+    </div>
+    <ol class="mu-list" id="muList">
+      <li class="mu-empty">読み込んでいます…</li>
+    </ol>
+  </div>
+
+  <div class="mu-foot">
+    曲はこのページで聴くだけのものです。<br>
+    無断での転載・再配布はご遠慮ください。
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <a class="backlink" href="world.html">&larr; アフロワールドにもどる</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-logo">AFRO<em>Horse</em></div>
+    <div class="f-tag">WIN WITH STYLE</div>
+    <div class="f-links">
+      <a href="keiba.html">競馬</a>
+      <a href="comic.html">マンガ</a>
+      <a href="game.html">あそぶ</a>
+      <a href="world.html">アフロワールド</a>
+      <a href="sns.html">スタンプ・グッズ</a>
+      <a href="about.html">運営者情報</a>
+      <a href="contact.html">お問い合わせ</a>
+      <a href="privacy.html">プライバシー</a>
+      <a href="terms.html">利用規約</a>
+      <a href="disclaimer.html">免責事項</a>
+    </div>
+    <div class="f-copy">© 2026–2027 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
+  </div>
+</footer>
+
+<audio id="muAudio" preload="metadata" playsinline></audio>
+
+<script src="js/afro-music.js"></script>
+<script src="js/afro-ui.js"></script>
+<script src="js/music.js"></script>
+</body>
+</html>

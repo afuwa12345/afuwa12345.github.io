@@ -1,0 +1,36 @@
+/* ============================================================
+   Music ページ（music.html）の曲リスト
+
+   ▼ 曲を足すとき
+     TRACKS のいちばん上に1つ足すだけ。上から順に並びます。
+
+       id     … 曲の見分け（英数字。一度つけたら変えない）
+       title  … 曲名
+       artist … 歌・演奏。空にすると AFRO Horse になる
+       src    … 音のファイル。audio/ に入れる
+       art    … ジャケットの絵。images/music/ に入れる。
+                空にすると既定の絵（MUSIC_ART）になる
+       note   … 曲名の下に出る一言。無くてもよい
+
+   ▼ 曲の足しかた（元のファイルの置き場所）
+     デスクトップの AFRO_HORSE_動画/名馬SONG/ の下に、曲ごとの
+     フォルダがある。そこから
+       ・走れ〇〇.mp3                → audio/ に入れる
+       ・〇〇_アルバムアート_3000.jpg → images/music/ に 900x900 で入れる
+     という形。mp3 は作りなおさず、中に埋まっているジャケットだけ
+     外して軽くしている（ffmpeg -map 0:a -c:a copy -vn）。
+   ============================================================ */
+
+/* ジャケットが無い曲に使う絵 */
+var MUSIC_ART = 'images/afuwa_radio.png';
+
+var TRACKS = [
+  {
+    id: 'regaleira',
+    title: '走れレガレイラ',
+    artist: '',
+    src: 'audio/hashire-regaleira.mp3',
+    art: 'images/music/regaleira.webp',
+    note: ''
+  }
+];
