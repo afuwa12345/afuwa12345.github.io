@@ -52,6 +52,17 @@
   var tsumami = false;   // 送りのつまみを押している間
   var rows = [];
 
+  /* ---- 曲をまるごと手元に置く ----
+     Cloudflare が「途中から配る」(Range) に対応していないので、
+     ふつうに <audio src> で鳴らすと、まだ落としていない先へは飛べない
+     （0 にもどってしまう）。
+     そこで裏で fetch して1曲まるごと受けとり、そちらに差しかえる。
+     fetch は再生と違って速度を絞られないので、たいてい数秒で終わる。
+       zenbu[id]   … まるごと読めた曲の URL
+       yomichu[id] … いま読んでいる最中 */
+  var zenbu = {};
+  var yomichu = {};
+
   var ICON_PLAY = 'M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z';
   var ICON_STOP = 'M7 5h3.2v14H7zM13.8 5H17v14h-3.2z';
 
@@ -119,14 +130,60 @@
     });
   }
 
+  /* ---------- 曲をまるごと読む ---------- */
+
+  function marugoto(t) {
+    if (zenbu[t.id] || yomichu[t.id]) { return; }
+    if (!window.fetch || !window.URL || !URL.createObjectURL) { return; }
+    yomichu[t.id] = true;
+    fetch(t.src).then(function (r) {
+      if (!r.ok) { throw new Error('よめない'); }
+      return r.blob();
+    }).then(function (b) {
+      zenbu[t.id] = URL.createObjectURL(b);
+      yomichu[t.id] = false;
+      /* 止まっているうちに差しかえておけば、音が途切れない */
+      if (ima >= 0 && tracks[ima].id === t.id && el.audio.paused) { sashikae(); }
+    })['catch'](function () {
+      yomichu[t.id] = false;      /* 読めなくても、ふつうの再生はできる */
+    });
+  }
+
+  /* まるごと読んだほうに差しかえる。鳴っていた場所と状態はそのまま。
+     tobi を渡すと、その秒数へ飛ぶ */
+  function sashikae(tobi) {
+    if (ima < 0) { return false; }
+    var u = zenbu[tracks[ima].id];
+    if (!u || el.audio.src === u) { return false; }
+    var basho = (typeof tobi === 'number') ? tobi : el.audio.currentTime;
+    var natteta = !el.audio.paused;
+    var modosu = function () {
+      el.audio.removeEventListener('loadedmetadata', modosu);
+      try { el.audio.currentTime = basho; } catch (err) { /* 無視 */ }
+      if (natteta) { narasu(); }
+    };
+    el.audio.addEventListener('loadedmetadata', modosu);
+    el.audio.src = u;
+    el.audio.load();
+    return true;
+  }
+
+  /* えらばれていない曲の分は捨てる。持ちっぱなしだと重くなる */
+  function katazuke(nokosu) {
+    Object.keys(zenbu).forEach(function (k) {
+      if (k !== nokosu) { URL.revokeObjectURL(zenbu[k]); delete zenbu[k]; }
+    });
+  }
+
   /* ---------- 曲をえらぶ・鳴らす ---------- */
 
   function erabu(i, sugu) {
     if (i < 0 || i >= tracks.length) { return; }
     var t = tracks[i];
     ima = i;
-
-    el.audio.src = t.src;
+    el.audio.src = zenbu[t.id] || t.src;
+    katazuke(t.id);      /* 差しかえた後に捨てる。先に捨てると一瞬エラーになる */
+    marugoto(t);
     el.art.src = art(t);
     el.art.alt = t.title + ' のジャケット';
     el.name.textContent = t.title;
@@ -293,13 +350,27 @@
     if (isFinite(d)) { el.cur.textContent = jikan(d * el.seek.value / 1000); }
   });
   el.seek.addEventListener('change', function () {
-    var d = el.audio.duration;
-    if (isFinite(d)) { el.audio.currentTime = d * el.seek.value / 1000; }
     tsumami = false;
+    var d = el.audio.duration;
+    if (!isFinite(d) || d <= 0) { return; }
+    var saki = d * el.seek.value / 1000;
+    var u = (ima >= 0) ? zenbu[tracks[ima].id] : null;
+
+    if (u && el.audio.src === u) { el.audio.currentTime = saki; return; }
+    if (u) { sashikae(saki); return; }
+
+    /* まだ読みおわっていない。落としたところより先へ飛ぶと
+       頭にもどされてしまうので、落ちている端で止めておく */
+    var b = el.audio.buffered;
+    var hashi = b.length ? b.end(b.length - 1) : 0;
+    el.audio.currentTime = Math.min(saki, Math.max(0, hashi - 0.3));
   });
 
   el.audio.addEventListener('play', function () { sugata(true); if (ac) { if (ac.state === 'suspended') { ac.resume(); } tomeru(); egaku(); } });
-  el.audio.addEventListener('pause', function () { sugata(false); tomeru(); });
+  el.audio.addEventListener('pause', function () {
+    sugata(false); tomeru();
+    sashikae();                 /* 止まっている間に差しかえておく */
+  });
   el.audio.addEventListener('ended', function () {
     if (kurikaesi && tracks.length === 1) { el.audio.currentTime = 0; narasu(); return; }
     tsugi(false);
