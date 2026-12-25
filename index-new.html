@@ -4,18 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFRO Horse｜競馬ツール・初心者講座・ゲームの無料サイト</title>
-<meta name="description" content="競馬の買い目点数や馬券を計算できる無料ツールに加えて、はじめての人向けの競馬初心者講座、アフロ馬たちと遊べるゲーム、マンガ、アフロ競走馬診断。登録不要、ぜんぶ無料で使えます。">
-
+<meta name="description" content="競馬の買い目点数や馬券を計算できる無料ツールに加えて、はじめての人向けの競馬初心者講座、アフロ馬たちと遊べるゲーム10本、マンガ、アフロ競走馬診断。登録不要、ぜんぶ無料で使えます。">
 <!-- ▼▼ ここは下書きページ。本番のトップと入れかえるときに消すこと ▼▼
      ・下の robots 行を消す
-     ・canonical と og:url を足す
+     ・canonical と og:url を足す（本番の index.html から持ってくる）
      ・ファイル名を index.html にする
      ▲▲ ここまで ▲▲ -->
 <meta name="robots" content="noindex,nofollow">
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico">
-<meta name="theme-color" content="#15110C">
+<meta name="theme-color" content="#14583A">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AFRO Horse">
@@ -33,349 +32,57 @@
   gtag('config', 'G-8NV6044LPZ');
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8477162282751949"
-        crossorigin="anonymous"></script>
+   crossorigin="anonymous"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
+<script>
+  /* ページを開いたら必ず一番上から表示する */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  addEventListener('load', function () {
+    if (!location.hash) window.scrollTo(0, 0);
+  });
+</script>
 
 <style>
 /* ============================================================
-   トップページ　＝　「印刷もの」の作り
-
-   決めごと（ここを守れば、あとから足すものも馴染みます）
-     ・絵の背景は使わない。紙の色・黒い罫線・大きな文字だけで組む
-     ・角は丸めない。やわらかい影もつけない。影はベタの黒いズレ影だけ
-     ・区切りは「太い黒線＋細い赤線」。これがこのページの句読点
-     ・数字と英字は Anton、日本語の見出しは Dela Gothic One、本文は Zen Kaku
-     ・色は 紙・黒・深緑・赤・金 の5色だけ。枠番の色だけ例外
+   下書きで足したぶんだけ。今のトップの作りはさわっていない。
+   使っている色・角の丸み・影は、ぜんぶ afro.css のものをそのまま。
    ============================================================ */
-:root {
-  --pb-paper:  #F3EEDD;
-  --pb-paper2: #E9E1CB;
-  --pb-ink:    #15110C;
-  --pb-ink2:   #5A5246;
-  --pb-green:  #0D3E28;
-  --pb-red:    #C9302B;
-  --pb-gold:   #D8A32A;
-}
-body { background: var(--pb-paper); color: var(--pb-ink); }
 
-.pb-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
-
-/* このページの句読点。太い黒線＋細い赤線 */
-.pb-rule   { height: 5px; background: var(--pb-ink); }
-.pb-rule-r { height: 3px; background: var(--pb-red); margin-top: 3px; }
-
-/* ---------- 上の帯（ナビ） ---------- */
-.nav { background: var(--pb-ink); border-bottom: 0; }
-.nav-logo em { color: var(--pb-gold); }
-.nav-links a { color: #E2DCCB; }
-.nav-links a:hover { color: var(--pb-gold); }
-
-/* ============================================================
-   ヒーロー
-   ============================================================ */
-.pb-hero { background: var(--pb-paper); position: relative; overflow: hidden; }
-
-/* 日付の入った黒い柱。レースプログラムの表紙の作り */
-.pb-strip {
-  background: var(--pb-ink); color: var(--pb-paper);
-  font-family: 'Anton', sans-serif; font-size: 11px; letter-spacing: .22em;
-}
-.pb-strip .pb-wrap {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-top: 6px; padding-bottom: 7px;
-}
-.pb-strip .free {
-  font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11px; letter-spacing: .06em;
-  color: #CFC9B8;
-}
-.pb-strip i { font-style: normal; color: var(--pb-gold); }
-
-.pb-hero-in { position: relative; padding-top: 13px; padding-bottom: 2px; }
-
-.pb-big {
-  margin: 9px 0 0; position: relative; z-index: 2;
-  font-family: 'Anton', sans-serif; font-weight: 400;
-  font-size: clamp(44px, 14.5vw, 84px); line-height: .82; letter-spacing: -.012em;
-  color: var(--pb-green);
-}
-.pb-big span { display: block; }
-.pb-big .r { color: var(--pb-red); }
-
-.pb-lead {
-  margin: 10px 0 0; position: relative; z-index: 2;
-  font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
-  font-size: clamp(14px, 4.2vw, 18px); line-height: 1.55;
-  max-width: 60%;
-}
-
-/* 枠番の色みほん。飾りだけど、競馬の話だと一目で伝わる */
-.pb-waku { display: flex; gap: 4px; margin: 12px 0 0; position: relative; z-index: 2; }
-.pb-waku b {
-  width: 24px; height: 24px; border: 2px solid var(--pb-ink); border-radius: 3px;
-  display: grid; place-items: center;
-  font-family: 'Anton', sans-serif; font-weight: 400; font-size: 13px;
-}
-
-.pb-stats {
-  margin: 12px 0 0; padding-top: 7px; border-top: 2px solid var(--pb-ink);
-  position: relative; z-index: 2; max-width: 60%;
-  display: flex; flex-wrap: wrap; gap: 3px 13px; align-items: baseline;
-  font-family: 'Anton', sans-serif; font-size: 12px; letter-spacing: .14em;
-  color: var(--pb-ink2);
-}
-.pb-stats b { color: var(--pb-ink); font-weight: 400; font-size: 15px; }
-.pb-stats .ja { font-family: 'Zen Kaku Gothic New', sans-serif; letter-spacing: .02em; font-size: 11.5px; }
-
-/* きょうのアフロ。角は丸めず、黒いベタ影をつける */
-.pb-day {
+/* ヒーローの下。日付と、その日の担当キャラ */
+.hero-day {
+  position: relative; z-index: 2; margin-top: 11px;
   display: inline-flex; align-items: center; gap: 8px;
-  margin: 12px 0 0; position: relative; z-index: 2;
-  background: var(--pb-ink); color: var(--pb-paper);
-  border: 2px solid var(--pb-ink); border-radius: 2px;
-  padding: 7px 12px 8px; text-decoration: none;
-  font-size: 12.5px; box-shadow: 4px 4px 0 rgba(21,17,12,.22);
+  background: rgba(0,0,0,.26); border: 1px solid rgba(232,196,104,.5); border-radius: 100px;
+  padding: 7px 15px 8px; text-decoration: none; color: var(--paper); font-size: 12.5px;
+  transition: border-color .16s, background .16s;
 }
-.pb-day b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; color: var(--pb-gold); font-size: 14px; }
-.pb-day i { font-style: normal; color: var(--pb-gold); }
-.pb-day:hover { background: var(--pb-green); border-color: var(--pb-green); }
+.hero-day i {
+  font-style: normal; font-family: 'Anton', sans-serif; font-size: 11px;
+  letter-spacing: .1em; color: var(--gold-lt);
+}
+.hero-day b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; color: var(--gold-lt); font-size: 13.5px; }
+.hero-day:hover { border-color: var(--gold-lt); background: rgba(0,0,0,.38); }
 
-/* 主役の1頭。切り抜きのまま紙の上に置く */
-.pb-chara {
-  position: absolute; z-index: 1; right: 0; bottom: 0;
-  width: 47%; max-width: 208px; height: auto; pointer-events: none;
-  animation: pb-in .6s cubic-bezier(.2,.9,.3,1) both;
+/* きょうの1本。afro.css の .tools / .trow をそのまま使って、絵だけ大きくする */
+.tools.today .trow { grid-template-columns: 56px 1fr auto; gap: 0 13px; padding: 13px 14px; }
+.tools.today .t-ico img { border-radius: 10px; }
+.tools.today .t-name { display: flex; align-items: center; gap: 7px; font-size: 16px; }
+.tools.today .t-name em {
+  font-style: normal; font-family: 'Anton', sans-serif; font-weight: 400;
+  font-size: 9.5px; letter-spacing: .12em;
+  background: #C9302B; color: #fff; border-radius: 100px; padding: 2px 7px 3px;
 }
-@keyframes pb-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .pb-chara { animation: none; } }
-
-/* ============================================================
-   きょうの1本
-   ============================================================ */
-.pb-today { padding-top: 17px; }   /* 左右は .pb-wrap の16pxをそのまま使う */
-.pb-today-tag {
-  display: flex; align-items: baseline; gap: 9px;
-  font-family: 'Anton', sans-serif; font-size: 12px; letter-spacing: .2em;
-  color: var(--pb-red); margin-bottom: 7px;
+.t-play {
+  font-family: 'Anton', sans-serif; font-size: 13px; letter-spacing: .1em;
+  background: var(--turf-2); color: #fff; border-radius: 100px; padding: 8px 15px 9px;
+  white-space: nowrap; transition: background .16s;
 }
-.pb-today-tag span { font-family: 'Dela Gothic One', sans-serif; font-size: 14px; letter-spacing: .02em; color: var(--pb-ink); }
-.pb-today-tag b {
-  font-family: 'Anton', sans-serif; font-weight: 400; font-size: 10px; letter-spacing: .14em;
-  background: var(--pb-red); color: #fff; padding: 2px 6px 3px; border-radius: 2px;
-}
-
-.pb-play {
-  display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px;
-  border: 3px solid var(--pb-ink); border-radius: 2px; background: #fff;
-  padding: 11px 12px; text-decoration: none; color: inherit;
-  box-shadow: 5px 5px 0 rgba(21,17,12,.18);
-  transition: transform .12s, box-shadow .12s;
-}
-.pb-play:hover { transform: translate(2px,2px); box-shadow: 3px 3px 0 rgba(21,17,12,.18); }
-.pb-play > img { width: 56px; height: 56px; border: 2px solid var(--pb-ink); border-radius: 2px; display: block; }
-.pb-play .nm { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 15.5px; display: block; }
-.pb-play .ds { font-style: normal; font-size: 11.5px; color: var(--pb-ink2); line-height: 1.55; display: block; margin-top: 3px; }
-.pb-play .go {
-  font-family: 'Anton', sans-serif; font-size: 13px; letter-spacing: .12em;
-  background: var(--pb-red); color: #fff; padding: 9px 13px 10px; border-radius: 2px;
-}
-.pb-allgames {
-  display: block; text-align: right; margin-top: 9px;
-  font-size: 11.5px; color: var(--pb-ink2); text-decoration: none; letter-spacing: .04em;
-}
-.pb-allgames b { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 15px; color: var(--pb-ink); margin: 0 2px; }
-
-/* ============================================================
-   見出し。どのセクションも同じ組み
-   ============================================================ */
-.pb-sec { padding: 30px 0 0; }
-.pb-head {
-  display: flex; align-items: baseline; gap: 10px;
-  padding-bottom: 7px; border-bottom: 4px solid var(--pb-ink); margin-bottom: 14px;
-}
-.pb-head h2 {
-  margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
-  font-size: 19px; letter-spacing: .02em;
-}
-.pb-head .en { font-family: 'Anton', sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--pb-red); }
-.pb-head .more {
-  margin-left: auto; font-size: 11.5px; color: var(--pb-ink2);
-  text-decoration: none; letter-spacing: .04em; white-space: nowrap;
-}
-.pb-head .more:hover { color: var(--pb-red); }
-.pb-hint { margin: 11px 0 0; font-size: 11.5px; color: var(--pb-ink2); letter-spacing: .03em; line-height: 1.7; }
-
-/* ============================================================
-   今週の競馬。帯の写真は黒枠で囲って、紙に貼ったように見せる
-   ============================================================ */
-.kkband, .tkband {
-  border: 3px solid var(--pb-ink); border-radius: 2px;
-  box-shadow: 5px 5px 0 rgba(21,17,12,.18); overflow: hidden;
-}
-.tkband { margin-top: 16px; }
-.kkband-bar, .tkband-bar { background: var(--pb-ink); border-top: 0; }
-.kkband-race, .tkband-race { color: var(--pb-paper); }
-.kkband-when, .tkband-when { color: #B9B2A2; }
-.kkband-go, .tkband-go { color: var(--pb-gold); }
-
-/* 索引のように見せる、番号つきの行 */
-.pb-list { margin-top: 18px; border-top: 2px solid var(--pb-ink); }
-.pb-list a {
-  display: grid; grid-template-columns: 26px 1fr 14px; align-items: center; gap: 11px;
-  padding: 12px 2px; border-bottom: 1px solid rgba(21,17,12,.22);
-  text-decoration: none; color: inherit;
-}
-.pb-list.ico a { grid-template-columns: 26px 34px 1fr 14px; }
-.pb-list a:hover { background: rgba(21,17,12,.045); }
-.pb-list .no { font-family: 'Anton', sans-serif; font-size: 15px; color: var(--pb-red); }
-.pb-list img { width: 34px; height: 34px; display: block; }
-.pb-list b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 14px; display: block; }
-.pb-list i { font-style: normal; font-size: 11.5px; color: var(--pb-ink2); display: block; margin-top: 2px; }
-.pb-list .go { font-family: 'Anton', sans-serif; font-size: 15px; color: var(--pb-ink2); text-align: right; }
-
-/* ============================================================
-   マンガ。白い紙に黒枠、話数は Anton の数字
-   ============================================================ */
-#comic .comic-grid { max-width: none; gap: 9px; }
-#comic .comic-card {
-  background: #fff; border: 2px solid var(--pb-ink); border-radius: 2px;
-  box-shadow: 4px 4px 0 rgba(21,17,12,.16);
-}
-#comic .comic-thumb { background: var(--pb-paper2); border-radius: 0; }
-#comic .comic-meta { border-top: 2px solid var(--pb-ink); }
-#comic .comic-no { font-family: 'Anton', sans-serif; color: var(--pb-red); letter-spacing: .1em; }
-#comic .comic-title { color: var(--pb-ink); }
-
-/* ============================================================
-   出馬表。ゲートの絵をやめて、本物の出馬表の組みにする
-   ============================================================ */
-#board .board { position: relative; border-top: 2px solid var(--pb-ink); }
-
-/* 列の見出し */
-.pb-colhead {
-  display: grid; grid-template-columns: 32px 54px 1fr 14px; gap: 10px; align-items: center;
-  background: var(--pb-ink); color: var(--pb-paper);
-  padding: 5px 8px 6px;
-  font-family: 'Anton', sans-serif; font-size: 10.5px; letter-spacing: .16em;
-}
-.pb-colhead .nm { grid-column: 2 / 4; }
-
-/* afro.css のゲート用の指定を、ここで全部うちけす */
-#board .stall {
-  all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
-  display: grid; grid-template-columns: 32px 54px 1fr 14px; gap: 10px; align-items: center;
-  padding: 9px 8px; border-bottom: 1px solid rgba(21,17,12,.22);
-  font-family: 'Zen Kaku Gothic New', sans-serif; position: relative;
-}
-#board .stall::before, #board .stall::after { content: none; }
-#board .stall + .stall { box-shadow: none; }
-#board .stall:hover { background: rgba(21,17,12,.05); }
-#board .stall.on { background: var(--pb-paper2); }
-#board .gdoor { display: none; }
-
-/* 枠番の板。本物の枠色をそのまま使う */
-#board .stall-no {
-  all: unset; box-sizing: border-box;
-  width: 32px; height: 32px; border: 2px solid var(--pb-ink); border-radius: 3px;
-  display: grid; place-items: center;
-  font-family: 'Anton', sans-serif; font-size: 16px; line-height: 1;
-  background: var(--c); color: var(--ci);
-}
-
-#board .stall-pic {
-  all: unset; box-sizing: border-box;
-  position: relative; width: 54px; height: 54px; display: block;
-  border: 2px solid var(--pb-ink); border-radius: 2px; overflow: hidden; background: #fff;
-}
-#board .stall-pic img {
-  all: unset; box-sizing: border-box;
-  position: absolute; left: 50%; top: 4px; transform: translateX(-50%);
-  width: 112%; max-width: none; height: auto; display: block;
-  transition: opacity .2s;
-}
-#board .stall-pic .back { opacity: 0; }
-#board .stall.ura .stall-pic .front { opacity: 0; }
-#board .stall.ura .stall-pic .back { opacity: 1; }
-
-#board .stall-body { display: block; min-width: 0; text-align: left; }
-#board .stall-name {
-  all: unset; box-sizing: border-box; display: flex; align-items: baseline; gap: 7px;
-  font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 15px;
-}
-#board .stall-name i {
-  font-style: normal; font-family: 'Anton', sans-serif; font-size: 9.5px;
-  letter-spacing: .18em; color: var(--pb-ink2);
-}
-#board .stall-copy {
-  font-style: normal; display: block; margin-top: 3px;
-  font-size: 11.5px; line-height: 1.55; color: var(--pb-ink2);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-#board .stall-go { font-family: 'Anton', sans-serif; font-size: 15px; color: var(--pb-ink2); text-align: right; }
-
-/* アフワだけに付く「裏」の印 */
-#board .stall-tap {
-  all: unset; box-sizing: border-box;
-  position: absolute; left: 26px; top: 4px; z-index: 3;
-  background: var(--pb-red); color: #fff; border: 1.5px solid var(--pb-ink); border-radius: 2px;
-  font-size: 9px; padding: 1px 4px 2px; line-height: 1.35;
-}
-#board .stall.ura .stall-tap { display: none; }
-
-/* 発走ボタン */
-.goBtn {
-  appearance: none; cursor: pointer; white-space: nowrap; margin-left: auto;
-  font-family: 'Anton', sans-serif; font-size: 13px; letter-spacing: .12em;
-  color: #fff; background: var(--pb-red); border: 2px solid var(--pb-ink); border-radius: 2px;
-  padding: 5px 13px 6px; box-shadow: 3px 3px 0 rgba(21,17,12,.25);
-  transition: transform .1s, box-shadow .1s;
-  align-self: center;
-}
-.goBtn:hover { background: #D8423D; }
-.goBtn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(21,17,12,.25); }
-.goBtn[disabled] { opacity: .45; cursor: default; }
-
-/* 走りぬける馬が通る道 */
-.lane { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 12; }
-.lane img { position: absolute; bottom: 4%; height: 46%; width: auto; }
-
-/* ポップアップも紙の作りに合わせる */
-.gpop-card { border: 3px solid var(--pb-ink); border-radius: 2px; background: var(--pb-paper); }
-.gpop-pic { background: #fff; border-bottom: 3px solid var(--pb-ink); }
-.pane-en { color: var(--pb-red); }
-.flip-btn { border-radius: 2px; }
-
-/* ============================================================
-   下の黒い帯
-   ============================================================ */
-footer { background: var(--pb-ink); color: var(--pb-paper); margin-top: 34px; border-top: 0; }
-footer .f-logo em { color: var(--pb-gold); }
-footer .f-tag { color: var(--pb-gold); }
-footer .f-links a { color: #CFC9B8; }
-footer .f-links a:hover { color: var(--pb-gold); }
-footer .f-copy { color: #8B8577; }
-
-/* ---------- 画面がとても狭いとき（iPhone SE など） ----------
-   数字の行が2行に折れてキャラとぶつかるので、ここだけ詰める */
-@media (max-width: 359px) {
-  .pb-stats { max-width: 54%; font-size: 11px; gap: 3px 10px; }
-  .pb-stats b { font-size: 13.5px; }
-  .pb-chara { width: 42%; }
-}
-
-/* ---------- 画面が広いとき ---------- */
-@media (min-width: 600px) {
-  .pb-lead { max-width: 52%; }
-  .pb-stats { max-width: 54%; }
-  .pb-chara { width: 40%; max-width: 270px; right: 1%; }
-  .pb-colhead, #board .stall { grid-template-columns: 36px 62px 1fr 16px; }
-  #board .stall-no { width: 36px; height: 36px; font-size: 18px; }
-  #board .stall-pic { width: 62px; height: 62px; }
-  #board .stall-tap { left: 30px; }
-}
+.trow:hover .t-play { background: var(--turf); }
+.sec-more b { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 14px; color: var(--ink); margin: 0 2px; }
 </style>
 </head>
 <body>
@@ -392,210 +99,91 @@ footer .f-copy { color: #8B8577; }
     </div>
   </div>
 </nav>
-
-<header class="pb-hero">
-
-  <!-- 黒い柱。右の日付は下のスクリプトが入れる -->
-  <div class="pb-strip">
-    <div class="pb-wrap"><span class="free">登録不要・ぜんぶ無料</span><i id="pbDate">EST. 2025</i></div>
+<header class="hero">
+  <div class="logo-wrap">
+    <div class="logo-glow"></div>
+    <div class="logo-ring"></div>
+    <div class="logo-ring2"></div>
+    <img src="images/logo.webp" alt="AFRO Horse">
   </div>
+  <div class="hero-eye">EST. 2025</div>
+  <h1 class="hero-title">AFRO<em>HORSE</em></h1>
+  <p class="hero-sub">馬って、もっと自由でいい</p>
 
-  <div class="pb-wrap pb-hero-in">
-    <div class="pb-rule"></div>
-    <div class="pb-rule-r"></div>
-
-    <h1 class="pb-big"><span>AFRO</span><span class="r">HORSE</span></h1>
-    <p class="pb-lead">馬って、もっと自由でいい</p>
-
-    <div class="pb-waku" aria-hidden="true">
-      <b style="background:#FFFFFF">1</b>
-      <b style="background:#24609E;color:#fff">2</b>
-      <b style="background:#E0AC1C">3</b>
-      <b style="background:#1A1E18;color:#fff">4</b>
-      <b style="background:#2A7C4A;color:#fff">5</b>
-    </div>
-
-    <div class="pb-stats">
-      <span>GAME <b id="pbGame">24</b></span>
-      <span>COMIC <b id="pbComic">26</b></span>
-      <span>TOOL <b id="pbTool">9</b></span>
-    </div>
-
-    <a class="pb-day" href="kyou.html">きょうのアフロは<b id="thName">アフワ</b><i>&rarr;</i></a>
-
-    <!-- 主役の1頭。曜日でかわる。すぐ下のスクリプトが src を入れる -->
-    <img class="pb-chara" id="thChara" alt="" width="941" height="941" fetchpriority="high" decoding="async">
-    <noscript>
-      <img class="pb-chara" src="images/afuwa.webp" alt="アフワ" width="941" height="941">
-    </noscript>
-  </div>
-
-  <script>
-  /* 主役の1頭を曜日で入れかえる。
-     img に src を書かずに、ここで入れる（先に別の絵を取りにいかせないため）。
-     土曜はやんちゃアフワ。 */
-  (function () {
-    var HI = [
-      { f: 'images/afuwa.webp',    n: 'アフワ' },           /* 日 */
-      { f: 'images/afuwa.webp',    n: 'アフワ' },           /* 月 */
-      { f: 'images/buruma.webp',   n: 'ブルマ' },           /* 火 */
-      { f: 'images/chafuwa.webp',  n: 'チャフワ' },         /* 水 */
-      { f: 'images/kurofuwa.webp', n: 'クロフワ' },         /* 木 */
-      { f: 'images/ginma.webp',    n: 'ギンマ' },           /* 金 */
-      { f: 'images/yancha.webp',   n: 'やんちゃアフワ' }    /* 土 */
-    ];
-    var d = new Date();
-    var k = HI[d.getDay()] || HI[0];
-    var img = document.getElementById('thChara');
-    if (img) { img.src = k.f; img.alt = k.n; }
-    var nm = document.getElementById('thName');
-    if (nm) { nm.textContent = k.n; }
-
-    /* 黒い柱の右に、今日の日付を 2026.12.25 FRI の形で出す */
-    var YOBI = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-    var two = function (n) { return (n < 10 ? '0' : '') + n; };
-    var dt = document.getElementById('pbDate');
-    if (dt) {
-      dt.textContent = d.getFullYear() + '.' + two(d.getMonth() + 1) + '.' + two(d.getDate()) +
-                       ' ' + YOBI[d.getDay()];
-    }
-  })();
-  </script>
-
-  <!-- きょうの1本。HTMLに書いてあるのは控え。
-       下のスクリプトが game.html を読んで、その日のゲームに入れかえる -->
-  <div class="pb-wrap pb-today">
-    <div class="pb-today-tag">TODAY<span>きょうの1本</span><b id="tPlayNew" hidden>NEW</b></div>
-    <a class="pb-play" id="tPlay" href="game/tobashi.html">
-      <img id="tPlayIco" src="images/icon/tobashi.webp" alt="" width="104" height="104" decoding="async">
-      <span>
-        <b class="nm" id="tPlayName">アフロとばし</b>
-        <i class="ds" id="tPlayDesc">指でうしろへひっぱって放す。空の的をねらう</i>
-      </span>
-      <span class="go">PLAY</span>
-    </a>
-    <a class="pb-allgames" href="game.html">ゲーム<b id="tCount">24</b>本ぜんぶ見る &rarr;</a>
-  </div>
+  <!-- 日付と、その日の担当キャラ。中身はページ下のスクリプトが入れる -->
+  <a class="hero-day" href="kyou.html"><i id="heroDate">12/25(金)</i>きょうのアフロは<b id="heroName">アフワ</b>&rarr;</a>
 </header>
 
-<section id="week" class="pb-sec">
-  <div class="pb-wrap">
-    <div class="pb-head">
-      <h2>今週の競馬</h2>
-      <span class="en">THIS WEEK</span>
-      <a class="more" href="keiba.html">競馬ページ &rarr;</a>
+<!-- ▼ 足したぶん：きょうの1本 ▼
+     HTMLに書いてあるのは控え。ページ下のスクリプトが game.html を読んで
+     その日のゲームに入れかえる -->
+<section id="today">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-ja">きょうの1本</h2>
+      <span class="sec-en">TODAY</span>
+      <a class="sec-more" href="game.html">ゲーム<b id="tCount">24</b>本ぜんぶ見る &rarr;</a>
     </div>
-
-    <!-- 今週の重賞分析。帯のレース名は js/keiko-band.js が入れる -->
-    <a class="kkband" href="keiko.html">
-      <img class="kkband-pic" src="images/keiko/banner.webp" alt="今週の重賞分析を見る" loading="lazy" decoding="async" width="1400" height="467">
-      <span class="kkband-bar">
-        <b class="kkband-race" id="kkBandRace">今週の重賞</b>
-        <i class="kkband-when">過去10年のデータ</i>
-        <span class="kkband-go">見る &rarr;</span>
-      </span>
-    </a>
-
-    <!-- 今週の記念チケット。受付が終わっている週は、下のスクリプトが出さない -->
-    <a class="tkband" id="tkBand" href="ticket.html" hidden>
-      <img class="tkband-pic" src="images/ticket/banner.webp" alt="今週の記念チケットはこちら" loading="lazy" decoding="async" width="1400" height="467">
-      <span class="tkband-bar">
-        <b class="tkband-race" id="tkBandRace"></b>
-        <i class="tkband-when" id="tkBandWhen"></i>
-        <span class="tkband-go">印刷する &rarr;</span>
-      </span>
-    </a>
-
-    <div class="pb-list">
-      <a href="tool/calc.html"><span class="no">01</span><span><b>買い目点数ツール</b><i>点数と金額を一瞬で計算</i></span><span class="go">&rsaquo;</span></a>
-      <a href="koza.html"><span class="no">02</span><span><b>競馬初心者講座</b><i>全4回＋用語辞典</i></span><span class="go">&rsaquo;</span></a>
-      <a href="tool/baken_sim.html"><span class="no">03</span><span><b>馬券メーカー</b><i>本物そっくりの馬券画像</i></span><span class="go">&rsaquo;</span></a>
-      <a href="schedule.html"><span class="no">04</span><span><b>年間スケジュール</b><i>重賞の日程をまとめて</i></span><span class="go">&rsaquo;</span></a>
+    <div class="tools today">
+      <a class="trow" id="tPlay" href="game/tobashi.html">
+        <span class="t-ico"><img id="tPlayIco" src="images/icon/tobashi.webp" alt="" width="104" height="104" decoding="async"></span>
+        <span class="t-body">
+          <b class="t-name" id="tPlayName">アフロとばし<em id="tPlayNew" hidden>NEW</em></b>
+          <i class="t-desc" id="tPlayDesc">指でうしろへひっぱって放す。空の的をねらう</i>
+        </span>
+        <span class="t-play">PLAY</span>
+      </a>
     </div>
   </div>
 </section>
 
-<section id="comic" class="pb-sec">
-  <div class="pb-wrap">
-    <div class="pb-head">
-      <h2>マンガ</h2>
-      <span class="en">COMIC</span>
-      <a class="more" href="comic.html">ぜんぶ読む &rarr;</a>
+<section id="board">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-ja">出馬表</h2>
+      <span class="sec-en">LINEUP</span>
     </div>
-    <div class="comic-grid" id="comicGrid" data-limit="3"></div>
-  </div>
-</section>
-
-<section id="board" class="pb-sec">
-  <div class="pb-wrap">
-    <div class="pb-head">
-      <h2>出馬表</h2>
-      <span class="en">LINEUP</span>
-      <button class="goBtn" type="button" id="goBtn">発走！</button>
-    </div>
-
     <div class="board" id="gateBoard">
-      <div class="lane" id="lane" aria-hidden="true"></div>
-      <div class="pb-colhead" aria-hidden="true"><span>枠</span><span class="nm">馬名・コメント</span><span></span></div>
+      <div class="gate">
+        <button class="stall" type="button" data-c="afuwa" aria-pressed="false">
+          <span class="stall-no">1</span>
+          <span class="stall-tap">裏</span>
+          <span class="stall-pic">
+            <img class="front" src="images/afuwa.webp" alt="アフワ">
+            <img class="back" src="images/yancha.webp" alt="やんちゃアフワ">
+          </span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">アフワ</span>
+        </button>
+        <button class="stall" type="button" data-c="buruma" aria-pressed="false">
+          <span class="stall-no">2</span>
+          <span class="stall-pic"><img src="images/buruma.webp" alt="ブルマ"></span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">ブルマ</span>
+        </button>
+        <button class="stall" type="button" data-c="chafuwa" aria-pressed="false">
+          <span class="stall-no">3</span>
+          <span class="stall-pic"><img src="images/chafuwa.webp" alt="チャフワ"></span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">チャフワ</span>
+        </button>
+        <button class="stall" type="button" data-c="kuro" aria-pressed="false">
+          <span class="stall-no">4</span>
+          <span class="stall-pic"><img src="images/kurofuwa.webp" alt="クロフワ"></span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">クロフワ</span>
+        </button>
+        <button class="stall" type="button" data-c="ginma" aria-pressed="false">
+          <span class="stall-no">5</span>
+          <span class="stall-pic"><img src="images/ginma.webp" alt="ギンマ"></span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">ギンマ</span>
+        </button>
+      </div>
 
-      <button class="stall" type="button" data-c="afuwa" aria-pressed="false">
-        <span class="stall-no">1</span>
-        <span class="stall-tap">裏</span>
-        <span class="stall-pic">
-          <img class="front" src="images/afuwa.webp" alt="アフワ">
-          <img class="back" src="images/yancha.webp" alt="やんちゃアフワ">
-        </span>
-        <span class="stall-body">
-          <b class="stall-name">アフワ<i>AFUWA</i></b>
-          <i class="stall-copy">ビビりだけど、好奇心には勝てない</i>
-        </span>
-        <span class="stall-go">&rsaquo;</span>
-      </button>
-
-      <button class="stall" type="button" data-c="buruma" aria-pressed="false">
-        <span class="stall-no">2</span>
-        <span class="stall-pic"><img class="front" src="images/buruma.webp" alt="ブルマ"></span>
-        <span class="stall-body">
-          <b class="stall-name">ブルマ<i>BURUMA</i></b>
-          <i class="stall-copy">勝負の気配に、つい乗っちゃう</i>
-        </span>
-        <span class="stall-go">&rsaquo;</span>
-      </button>
-
-      <button class="stall" type="button" data-c="chafuwa" aria-pressed="false">
-        <span class="stall-no">3</span>
-        <span class="stall-pic"><img class="front" src="images/chafuwa.webp" alt="チャフワ"></span>
-        <span class="stall-body">
-          <b class="stall-name">チャフワ<i>CHAFUWA</i></b>
-          <i class="stall-copy">楽しそう！ それだけで参加決定</i>
-        </span>
-        <span class="stall-go">&rsaquo;</span>
-      </button>
-
-      <button class="stall" type="button" data-c="kuro" aria-pressed="false">
-        <span class="stall-no">4</span>
-        <span class="stall-pic"><img class="front" src="images/kurofuwa.webp" alt="クロフワ"></span>
-        <span class="stall-body">
-          <b class="stall-name">クロフワ<i>KUROFUWA</i></b>
-          <i class="stall-copy">クールに決めたい、負けず嫌い</i>
-        </span>
-        <span class="stall-go">&rsaquo;</span>
-      </button>
-
-      <button class="stall" type="button" data-c="ginma" aria-pressed="false">
-        <span class="stall-no">5</span>
-        <span class="stall-pic"><img class="front" src="images/ginma.webp" alt="ギンマ"></span>
-        <span class="stall-body">
-          <b class="stall-name">ギンマ<i>GINMA</i></b>
-          <i class="stall-copy">ツッコミ担当。たまに張本人</i>
-        </span>
-        <span class="stall-go">&rsaquo;</span>
-      </button>
     </div>
 
-    <p class="pb-hint">押すと、くわしいプロフィールが出ます。アフワは「裏」の顔にも切りかえられます</p>
-
-    <!-- キャラを押すと出てくるプロフィール -->
+    <!-- キャラを押すと、ゲートから飛び出してくる -->
     <div class="gpop" id="gPop" hidden>
       <img class="gpop-fly" id="pFly" src="" alt="" aria-hidden="true">
       <div class="gpop-card" role="dialog" aria-modal="true" aria-labelledby="pName">
@@ -616,41 +204,46 @@ footer .f-copy { color: #8B8577; }
   </div>
 </section>
 
-<section id="world" class="pb-sec">
-  <div class="pb-wrap">
-    <div class="pb-head">
-      <h2>つくる・しらべる</h2>
-      <span class="en">AFRO WORLD</span>
-      <a class="more" href="world.html">一覧 &rarr;</a>
-    </div>
-    <div class="pb-list ico">
-      <a href="maker.html">
-        <span class="no">01</span>
-        <img src="images/tool_icon/maker.webp" alt="" loading="lazy" width="34" height="34">
-        <span><b>アフロ馬メーカー</b><i>自分だけの1頭をつくる</i></span><span class="go">&rsaquo;</span>
-      </a>
-      <a href="type16.html">
-        <span class="no">02</span>
-        <img src="images/tool_icon/type16.webp" alt="" loading="lazy" width="34" height="34">
-        <span><b>アフロ競走馬診断</b><i>30問で、あなたに似た競走馬</i></span><span class="go">&rsaquo;</span>
-      </a>
-      <a href="kyou.html">
-        <span class="no">03</span>
-        <img src="images/tool_icon/kyou.webp" alt="" loading="lazy" width="34" height="34">
-        <span><b>今日のアフロ</b><i>担当とラッキー枠番・馬番</i></span><span class="go">&rsaquo;</span>
-      </a>
-      <a href="afrohorse_characters.html">
-        <span class="no">04</span>
-        <img src="images/tool_icon/chara.webp" alt="" loading="lazy" width="34" height="34">
-        <span><b>キャラクター紹介</b><i>6頭のくわしいプロフィール</i></span><span class="go">&rsaquo;</span>
-      </a>
-      <a href="sns.html">
-        <span class="no">05</span>
-        <img src="images/sns/goods.webp" alt="" loading="lazy" width="34" height="34">
-        <span><b>スタンプ・グッズ</b><i>アフロ馬を連れて帰る</i></span><span class="go">&rsaquo;</span>
-      </a>
-    </div>
+<section id="menu">
+<div class="wrap">
+  <div class="sec-head">
+    <h2 class="sec-ja">メニュー</h2>
+    <span class="sec-en">MENU</span>
   </div>
+  <nav class="axes" aria-label="5つの入口">
+    <a class="axis ax-keiba" href="keiba.html" data-bg="01"><img class="axis-pic" src="images/axis/keiba.webp" alt="" loading="lazy">
+      <span class="axis-en">KEIBA</span>
+      <span class="axis-ja">競馬</span>
+    </a>
+    <a class="axis ax-comic" href="comic.html" data-bg="02"><img class="axis-pic" src="images/axis/comic.webp" alt="" loading="lazy">
+      <span class="axis-en">COMIC</span>
+      <span class="axis-ja">マンガ</span>
+    </a>
+    <a class="axis ax-game" href="game.html" data-bg="03"><img class="axis-pic" src="images/axis/game.webp" alt="" loading="lazy">
+      <span class="axis-en">GAME</span>
+      <span class="axis-ja">あそぶ</span>
+    </a>
+    <a class="axis ax-world" href="world.html" data-bg="04"><img class="axis-pic" src="images/axis/world.webp" alt="" loading="lazy">
+      <span class="axis-en">AFRO<br>WORLD</span>
+      <span class="axis-ja">キャラと遊び場</span>
+    </a>
+    <a class="axis ax-sns" href="sns.html" data-bg="05"><img class="axis-pic" src="images/axis/sns.webp" alt="" loading="lazy">
+      <span class="axis-en">SNS</span>
+      <span class="axis-ja">スタンプ・グッズ</span>
+    </a>
+  </nav>
+
+    <!-- 今週の記念チケットへの導線。メニューの一番下。
+         受付が終わっている週は、ページ下のスクリプトが hidden のままにする -->
+    <a class="tkband" id="tkBand" href="ticket.html" hidden>
+      <img class="tkband-pic" src="images/ticket/banner.webp" alt="今週の記念チケットはこちら" loading="lazy" decoding="async" width="1400" height="467">
+      <span class="tkband-bar">
+        <b class="tkband-race" id="tkBandRace"></b>
+        <i class="tkband-when" id="tkBandWhen"></i>
+        <span class="tkband-go">印刷する →</span>
+      </span>
+    </a>
+</div>
 </section>
 
 <footer>
@@ -674,119 +267,21 @@ footer .f-copy { color: #8B8577; }
 </footer>
 
 <script>
-/* 発走。
-   押すと、5頭が出馬表の前を右から左へ走りぬける。
-   走る絵は images/top/run_*.webp。
-   動きを減らす設定の端末では、なにもしない。 */
+/* 日付と、その日の担当キャラ。
+   日曜と月曜はアフワ。土曜はやんちゃアフワ。 */
 (function () {
-  var btn   = document.getElementById('goBtn');
-  var board = document.getElementById('gateBoard');
-  var lane  = document.getElementById('lane');
-  if (!btn || !board || !lane) { return; }
-
-  var UMA = [
-    { f: 'images/top/run_afuwa.webp',    h: 44 },
-    { f: 'images/top/run_buruma.webp',   h: 48 },
-    { f: 'images/top/run_chafuwa.webp',  h: 42 },
-    { f: 'images/top/run_kurofuwa.webp', h: 50 },
-    { f: 'images/top/run_ginma.webp',    h: 46 }
-  ];
-  var sizuka = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var hashiru = false;
-
-  btn.addEventListener('click', function () {
-    if (hashiru) { return; }
-    if (sizuka || !lane.animate) { return; }
-    hashiru = true;
-    btn.disabled = true;
-
-    var haba = board.offsetWidth;
-    var nokori = UMA.length;
-
-    UMA.forEach(function (u, i) {
-      var img = new Image();
-      img.src = u.f;
-      img.alt = '';
-      img.style.height = u.h + '%';
-      img.style.left = (haba + 20 + i * 58) + 'px';
-      img.style.bottom = (2 + (i % 3) * 7) + '%';
-      lane.appendChild(img);
-
-      var susumu = haba + 20 + i * 58 + haba;   /* 画面の外まで抜けきる距離 */
-      var a = img.animate(
-        [{ transform: 'translateX(0)' }, { transform: 'translateX(-' + susumu + 'px)' }],
-        { duration: 1500 + i * 90, delay: i * 110, easing: 'linear', fill: 'forwards' }
-      );
-      a.onfinish = function () {
-        if (img.parentNode) { img.parentNode.removeChild(img); }
-        nokori--;
-        if (nokori <= 0) { owari(); }
-      };
-    });
-  });
-
-  function owari() {
-    while (lane.firstChild) { lane.removeChild(lane.firstChild); }
-    hashiru = false;
-    btn.disabled = false;
-  }
+  var NA = ['アフワ', 'アフワ', 'ブルマ', 'チャフワ', 'クロフワ', 'ギンマ', 'やんちゃアフワ'];
+  var YO = ['日', '月', '火', '水', '木', '金', '土'];
+  var d = new Date();
+  var hi = document.getElementById('heroDate');
+  var na = document.getElementById('heroName');
+  if (hi) { hi.textContent = (d.getMonth() + 1) + '/' + d.getDate() + '(' + YO[d.getDay()] + ')'; }
+  if (na) { na.textContent = NA[d.getDay()] || NA[0]; }
 })();
 </script>
 
 <script src="js/afro-gate.js"></script>
-<script src="js/afro-comics.js"></script>
-<script src="js/keiko-index.js"></script>
-<script src="js/keiko-band.js"></script>
 <script src="js/afro-ticket.js"></script>
-
-<script>
-/* 柱の TOOL の本数。このページに並べた道具の行をそのまま数える */
-(function () {
-  var n = document.querySelectorAll('.pb-list a').length;
-  var el = document.getElementById('pbTool');
-  if (el && n) { el.textContent = n; }
-})();
-</script>
-
-<script>
-/* 柱のマンガの本数。近日公開（url が空）は数えない */
-(function () {
-  if (typeof COMICS === 'undefined' || !COMICS.length) { return; }
-  var n = 0;
-  for (var i = 0; i < COMICS.length; i++) { if (COMICS[i].url) { n++; } }
-  var el = document.getElementById('pbComic');
-  if (el && n) { el.textContent = n; }
-})();
-</script>
-
-<script>
-/* 今週の記念チケットの帯。
-   afro-ticket.js の TICKETS をそのまま読む（チケットの出し入れは1か所で済む）。
-   期限を過ぎた週や done の週は、帯ごと出さない。
-   ※ afro-ticket.js 本体は #tkNow / #tkAll が無いページでは何もしない */
-(function () {
-  var band = document.getElementById('tkBand');
-  if (!band || typeof TICKETS === 'undefined' || !TICKETS.length) { return; }
-
-  var now = TICKETS.slice().sort(function (a, b) {
-    return String(b.date).localeCompare(String(a.date));
-  })[0];
-
-  function over(s) {
-    var m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-    if (!m) { return false; }
-    return Date.now() > new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
-  }
-  if (now.done === true || over(now.until)) { return; }
-
-  var u = String(now.until || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-  document.getElementById('tkBandRace').textContent = now.race;
-  document.getElementById('tkBandWhen').textContent =
-    u ? (+u[2]) + '月' + (+u[3]) + '日 ' + u[4] + ':' + u[5] + ' まで' : '';
-  band.hidden = false;
-})();
-</script>
-
 <script>
 /* きょうの1本。
    ゲームの一覧は game.html にしか無いので、そこを読んで取り出す。
@@ -818,14 +313,15 @@ footer .f-copy { color: #8B8577; }
     var ico = document.getElementById('tPlayIco');
     if (ico && g.ico) { ico.setAttribute('src', g.ico); }
     var n = document.getElementById('tPlayName');
-    if (n && g.name) { n.textContent = g.name; }
+    var nw = document.getElementById('tPlayNew');
+    if (n && g.name) {
+      n.textContent = g.name;
+      if (nw) { n.appendChild(nw); }     /* textContent で消えるので入れなおす */
+    }
     var s = document.getElementById('tPlayDesc');
     if (s) { s.textContent = g.desc || ''; }
     var c = document.getElementById('tCount');
     if (c && g.kazu) { c.textContent = g.kazu; }
-    var c2 = document.getElementById('pbGame');          /* 上の柱の GAME の数字 */
-    if (c2 && g.kazu) { c2.textContent = g.kazu; }
-    var nw = document.getElementById('tPlayNew');
     if (nw) { nw.hidden = !g.nama; }
   }
 
@@ -876,6 +372,34 @@ footer .f-copy { color: #8B8577; }
     ireru(g);
     try { localStorage.setItem(KEY, JSON.stringify({ hi: kyou, g: g })); } catch (e) { /* 入らなくても困らない */ }
   })['catch'](function () { /* 取れなければ控えのまま */ });
+})();
+</script>
+<script>
+/* 今週の記念チケットのバナー。
+   afro-ticket.js の TICKETS をそのまま読む（チケットの出し入れは1か所で済む）。
+   期限を過ぎた週や done の週は、バナーごと出さない。
+   ※ afro-ticket.js 本体は #tkNow / #tkAll が無いページでは何もしないので、
+     ここで読み込んでも副作用は無い */
+(function () {
+  var band = document.getElementById('tkBand');
+  if (!band || typeof TICKETS === 'undefined' || !TICKETS.length) { return; }
+
+  var now = TICKETS.slice().sort(function (a, b) {
+    return String(b.date).localeCompare(String(a.date));
+  })[0];
+
+  function over(s) {
+    var m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) { return false; }
+    return Date.now() > new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+  }
+  if (now.done === true || over(now.until)) { return; }
+
+  var u = String(now.until || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  document.getElementById('tkBandRace').textContent = now.race;
+  document.getElementById('tkBandWhen').textContent =
+    u ? (+u[2]) + '月' + (+u[3]) + '日 ' + u[4] + ':' + u[5] + ' まで' : '';
+  band.hidden = false;
 })();
 </script>
 </body>
