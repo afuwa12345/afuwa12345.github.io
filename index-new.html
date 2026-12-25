@@ -207,6 +207,49 @@
 .tduo b { display: block; font-size: 14px; font-weight: 900; line-height: 1.4; }
 .tduo i { display: block; font-style: normal; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
 
+/* ---------- 暗い帯になるセクション ----------
+   紙の色と暗い面を交互にして、ページに段差をつける。
+   ずっと同じ紙の上に四角が並ぶと、どれだけ中身が良くても平たく見える */
+section.tband {
+  background: linear-gradient(180deg, #11402A 0%, #0C2E1E 100%);
+  color: var(--paper); padding: 24px 0 28px; margin-top: 26px;
+  border-top: 3px solid var(--gold); border-bottom: 3px solid var(--gold);
+}
+.tband .sec-ja { color: var(--paper); }
+.tband .sec-en { color: var(--gold-lt); }
+.tband .sec-head::after { background: rgba(247,242,227,.22); }
+.tband .sec-more { color: rgba(247,242,227,.74); }
+.tband .sec-more:hover { color: var(--gold-lt); }
+
+/* マンガの棚を、暗い面に合わせる */
+#comic .comic-grid { max-width: none; }
+#comic .comic-card {
+  background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16);
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+}
+#comic .comic-thumb { background: rgba(0,0,0,.3); }
+#comic .comic-title { color: var(--paper); }
+#comic .comic-no { color: var(--gold-lt); }
+
+/* ---------- 四角いタイル（つくる・しらべる） ---------- */
+.ttile { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.ttile a {
+  display: block; text-align: center; text-decoration: none; color: var(--ink);
+  background: var(--white); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 15px 10px 14px; box-shadow: var(--sh-sm);
+  transition: transform .16s, box-shadow .16s;
+}
+.ttile a:hover { transform: translateY(-2px); box-shadow: var(--sh-md); }
+.ttile img {
+  display: block; width: 64px; height: 64px; margin: 0 auto 8px;
+  filter: drop-shadow(0 3px 8px rgba(26,30,24,.26));
+}
+.ttile b { display: block; font-size: 13.5px; font-weight: 900; line-height: 1.4; }
+.ttile i { display: block; font-style: normal; font-size: 11px; color: var(--ink-soft); margin-top: 3px; line-height: 1.5; }
+/* 下にもう1枚、横いっぱいのやつ */
+.ttile a.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 12px; text-align: left; padding: 11px 14px; }
+.ttile a.wide img { width: 52px; height: 52px; margin: 0; }
+
 /* ---------- 出馬表。顔が柵から出るように少しだけ直す ---------- */
 #board .gate { height: clamp(210px, 57vw, 300px); }
 #board .gdoor { top: 34%; height: 40%; }
@@ -340,7 +383,7 @@
   </div>
 </section>
 
-<section id="comic">
+<section id="comic" class="tband">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="sec-ja">マンガ</h2>
@@ -425,31 +468,26 @@
       <span class="sec-en">AFRO WORLD</span>
       <a class="sec-more" href="world.html">一覧 &rarr;</a>
     </div>
-    <div class="tools icons">
-      <a class="trow" href="maker.html">
-        <span class="t-ico"><img src="images/tool_icon/maker.webp" alt="" loading="lazy"></span>
-        <span class="t-body"><span class="t-name">アフロ馬メーカー</span><span class="t-desc">色も顔も選んで、自分だけの1頭をつくる</span></span>
-        <span class="t-arrow">&rsaquo;</span>
+    <div class="ttile">
+      <a href="maker.html">
+        <img src="images/tool_icon/maker.webp" alt="" loading="lazy" width="64" height="64">
+        <b>アフロ馬メーカー</b><i>自分だけの1頭をつくる</i>
       </a>
-      <a class="trow" href="type16.html">
-        <span class="t-ico"><img src="images/tool_icon/type16.webp" alt="" loading="lazy"></span>
-        <span class="t-body"><span class="t-name">アフロ競走馬診断</span><span class="t-desc">30問でわかる、あなたに似た競走馬</span></span>
-        <span class="t-arrow">&rsaquo;</span>
+      <a href="type16.html">
+        <img src="images/tool_icon/type16.webp" alt="" loading="lazy" width="64" height="64">
+        <b>アフロ競走馬診断</b><i>30問で、あなたに似た競走馬</i>
       </a>
-      <a class="trow" href="kyou.html">
-        <span class="t-ico"><img src="images/tool_icon/kyou.webp" alt="" loading="lazy"></span>
-        <span class="t-body"><span class="t-name">今日のアフロ</span><span class="t-desc">きょうの担当と、ラッキー枠番・馬番</span></span>
-        <span class="t-arrow">&rsaquo;</span>
+      <a href="kyou.html">
+        <img src="images/tool_icon/kyou.webp" alt="" loading="lazy" width="64" height="64">
+        <b>今日のアフロ</b><i>担当とラッキー枠番・馬番</i>
       </a>
-      <a class="trow" href="afrohorse_characters.html">
-        <span class="t-ico"><img src="images/tool_icon/chara.webp" alt="" loading="lazy"></span>
-        <span class="t-body"><span class="t-name">キャラクター紹介</span><span class="t-desc">6頭のくわしいプロフィール</span></span>
-        <span class="t-arrow">&rsaquo;</span>
+      <a href="afrohorse_characters.html">
+        <img src="images/tool_icon/chara.webp" alt="" loading="lazy" width="64" height="64">
+        <b>キャラクター紹介</b><i>6頭のくわしいプロフィール</i>
       </a>
-      <a class="trow" href="sns.html">
-        <span class="t-ico"><img src="images/sns/goods.webp" alt="" loading="lazy"></span>
-        <span class="t-body"><span class="t-name">スタンプ・グッズ</span><span class="t-desc">アフロ馬を連れて帰る</span></span>
-        <span class="t-arrow">&rsaquo;</span>
+      <a class="wide" href="sns.html">
+        <img src="images/sns/goods.webp" alt="" loading="lazy" width="52" height="52">
+        <span><b>スタンプ・グッズ</b><i>アフロ馬を連れて帰る</i></span>
       </a>
     </div>
   </div>
