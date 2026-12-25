@@ -96,11 +96,15 @@ body {
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -12px 30px rgba(0,0,0,.28);
 }
-.kv-under { padding: 13px 16px 0; text-align: center; }
+.kv-under { padding: 19px 16px 4px; text-align: center; }
 .kv-sub {
-  margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: .14em;
-  color: rgba(247,242,227,.92);
+  margin: 0;
+  font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+  font-size: clamp(21px, 6.6vw, 34px); letter-spacing: .02em; line-height: 1.4;
+  color: var(--paper);
+  text-shadow: 0 3px 0 rgba(0,0,0,.26);
 }
+.kv-sub em { font-style: normal; color: var(--gold-lt); }
 .turfzone #board { padding: 18px 0 4px; }
 
 /* ===== 見えたら浮き上がってくる =====
@@ -121,6 +125,34 @@ body {
   .js-rise .rise,
   .js-rise .rise-kids > * { opacity: 1; transform: none; transition: none; }
 }
+
+/* ===== 発走 =====
+   押すと扉がいっせいに開いて、5頭が右から左へ走りぬける */
+.goBtn {
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
+  white-space: nowrap; margin-top: 5px;
+  font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 15px;
+  color: #fff; background: #C9302B;
+  border-radius: 999px; padding: 11px 30px 12px;
+  box-shadow: 0 5px 0 #8E1F1B, 0 10px 20px rgba(0,0,0,.34);
+  transition: transform .1s, box-shadow .1s, background .16s;
+}
+.goBtn:hover { background: #D8423D; }
+.goBtn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #8E1F1B, 0 4px 10px rgba(0,0,0,.3);
+}
+.goBtn[disabled] { opacity: .55; cursor: default; transform: none; }
+
+#board .board { position: relative; }
+.lane { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 12; }
+.lane img {
+  position: absolute; bottom: 4%; height: 50%; width: auto;
+  filter: drop-shadow(0 10px 16px rgba(0,0,0,.5));
+}
+/* 発走のあいだは、ぜんぶの扉が開く */
+.board.go .gdoor i:first-child { transform: translateX(-104%); }
+.board.go .gdoor i:last-child  { transform: translateX(104%); }
 
 /* ===== 芝からクリームへの波 ===== */
 .wave { display: block; width: 100%; height: 46px; margin-top: -1px; }
@@ -189,7 +221,7 @@ body {
      ここで切らないことで「画像を貼っただけ」に見えなくなる -->
 <div class="turfzone">
   <div class="kv-under rise">
-    <p class="kv-sub">馬って、もっと自由でいい</p>
+    <p class="kv-sub">馬って、もっと<em>自由</em>でいい</p>
   </div>
 
 <section id="board">
@@ -197,8 +229,11 @@ body {
     <div class="sec-head rise">
       <h2 class="sec-ja">出馬表</h2>
       <span class="sec-en">LINEUP</span>
+      <button class="goBtn" type="button" id="goBtn">発走！</button>
     </div>
     <div class="board" id="gateBoard">
+      <!-- 走りぬける馬が通る道。中身はスクリプトが入れる -->
+      <div class="lane" id="lane" aria-hidden="true"></div>
       <div class="gate rise">
         <button class="stall" type="button" data-c="afuwa" aria-pressed="false">
           <span class="stall-no">1</span>
@@ -328,6 +363,73 @@ body {
     <div class="f-copy">© 2026–2027 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
   </div>
 </footer>
+
+<script>
+/* 発走。
+   押すと、ぜんぶの扉がいっせいに開いて、5頭が右から左へ走りぬける。
+   走る絵は images/top/run_*.webp。
+   動きを減らす設定の端末では、扉を開けるだけにして走らせない。 */
+(function () {
+  var btn   = document.getElementById('goBtn');
+  var board = document.getElementById('gateBoard');
+  var lane  = document.getElementById('lane');
+  if (!btn || !board || !lane) { return; }
+
+  var UMA = [
+    { f: 'images/top/run_afuwa.webp',    h: 62 },
+    { f: 'images/top/run_buruma.webp',   h: 68 },
+    { f: 'images/top/run_chafuwa.webp',  h: 58 },
+    { f: 'images/top/run_kurofuwa.webp', h: 72 },
+    { f: 'images/top/run_ginma.webp',    h: 64 }
+  ];
+  var sizuka = window.matchMedia &&
+               window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hashiru = false;
+
+  btn.addEventListener('click', function () {
+    if (hashiru) { return; }
+    hashiru = true;
+    btn.disabled = true;
+    board.classList.add('go');
+
+    if (sizuka || !lane.animate) {
+      setTimeout(owari, 900);
+      return;
+    }
+
+    var haba = board.offsetWidth;
+    var nokori = UMA.length;
+
+    UMA.forEach(function (u, i) {
+      var img = new Image();
+      img.src = u.f;
+      img.alt = '';
+      img.style.height = u.h + '%';
+      img.style.left = (haba + 20 + i * 58) + 'px';
+      img.style.bottom = (1 + (i % 3) * 5) + '%';
+      lane.appendChild(img);
+
+      var susumu = haba + 20 + i * 58 + haba;   /* 画面の外まで抜けきる距離 */
+      var a = img.animate(
+        [{ transform: 'translateX(0)' }, { transform: 'translateX(-' + susumu + 'px)' }],
+        { duration: 1500 + i * 90, delay: i * 110, easing: 'linear', fill: 'forwards' }
+      );
+      a.onfinish = function () {
+        if (img.parentNode) { img.parentNode.removeChild(img); }
+        nokori--;
+        if (nokori <= 0) { owari(); }
+      };
+    });
+  });
+
+  function owari() {
+    board.classList.remove('go');
+    while (lane.firstChild) { lane.removeChild(lane.firstChild); }
+    hashiru = false;
+    btn.disabled = false;
+  }
+})();
+</script>
 
 <script src="js/afro-gate.js"></script>
 <script src="js/afro-ticket.js"></script>
