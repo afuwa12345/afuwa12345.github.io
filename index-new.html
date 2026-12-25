@@ -99,21 +99,6 @@ body {
 }
 .turfzone #board { padding: 18px 0 4px; }
 
-/* 日付と、その日の担当キャラ */
-.hero-day {
-  margin-top: 10px;
-  display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(0,0,0,.26); border: 1px solid rgba(232,196,104,.5); border-radius: 100px;
-  padding: 7px 15px 8px; text-decoration: none; color: var(--paper); font-size: 12.5px;
-  transition: border-color .16s, background .16s;
-}
-.hero-day i {
-  font-style: normal; font-family: 'Anton', sans-serif; font-size: 11px;
-  letter-spacing: .1em; color: var(--gold-lt);
-}
-.hero-day b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; color: var(--gold-lt); font-size: 13.5px; }
-.hero-day:hover { border-color: var(--gold-lt); background: rgba(0,0,0,.38); }
-
 /* ===== 見えたら浮き上がってくる =====
    .js-rise は <head> で付ける。JSが動かないときは、はじめから見えたまま。 */
 .js-rise .rise,
@@ -201,8 +186,6 @@ body {
 <div class="turfzone">
   <div class="kv-under rise">
     <p class="kv-sub">馬って、もっと自由でいい</p>
-    <!-- 日付と、その日の担当キャラ。中身はページ下のスクリプトが入れる -->
-    <a class="hero-day" href="kyou.html"><i id="heroDate">12/25(金)</i>きょうのアフロは<b id="heroName">アフワ</b>&rarr;</a>
   </div>
 
 <section id="board">
@@ -341,20 +324,6 @@ body {
     <div class="f-copy">© 2026–2027 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
   </div>
 </footer>
-
-<script>
-/* 日付と、その日の担当キャラ。
-   日曜と月曜はアフワ。土曜はやんちゃアフワ。 */
-(function () {
-  var NA = ['アフワ', 'アフワ', 'ブルマ', 'チャフワ', 'クロフワ', 'ギンマ', 'やんちゃアフワ'];
-  var YO = ['日', '月', '火', '水', '木', '金', '土'];
-  var d = new Date();
-  var hi = document.getElementById('heroDate');
-  var na = document.getElementById('heroName');
-  if (hi) { hi.textContent = (d.getMonth() + 1) + '/' + d.getDate() + '(' + YO[d.getDay()] + ')'; }
-  if (na) { na.textContent = NA[d.getDay()] || NA[0]; }
-})();
-</script>
 
 <script src="js/afro-gate.js"></script>
 <script src="js/afro-ticket.js"></script>
