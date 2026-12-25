@@ -181,7 +181,10 @@ body {
   border-radius: 18px; border: 3px solid rgba(247,242,227,.92);
   box-shadow: 0 6px 0 rgba(0,0,0,.13), 0 11px 22px rgba(0,0,0,.17);
 }
-#menu .axes:has(> :nth-child(5)) > .axis:first-child { min-height: 146px; }
+/* 6枚ぜんぶ同じ大きさにして 2列×3段。先頭だけ横長、はやめた */
+#menu .axes:has(> :nth-child(5)) > .axis:first-child {
+  grid-column: auto; min-height: 126px;
+}
 #menu .axis:hover {
   transform: translateY(-3px);
   box-shadow: 0 9px 0 rgba(0,0,0,.13), 0 15px 27px rgba(0,0,0,.2);
@@ -194,7 +197,13 @@ body {
   filter: drop-shadow(0 4px 9px rgba(0,0,0,.33));
 }
 #menu .axes > .axis:first-child > .axis-pic {
-  height: 84%; max-width: 70%; opacity: 1; right: -4px; bottom: -4px;
+  height: 80%; max-width: 51%; opacity: 1; right: -7px; bottom: -7px;
+}
+/* 競馬の絵は 420x127 の横長（5頭の列）。たてで合わせるとつぶれるので、
+   よこ幅で合わせて、まんなかより少し上に置く */
+#menu .axes > .axis.ax-keiba > .axis-pic {
+  width: 78%; max-width: 78%; height: auto;
+  right: -8px; top: 17px; bottom: auto; transform: none;
 }
 
 /* 番号は金の丸にする。ゴーストの数字はやめ */
@@ -234,12 +243,11 @@ body {
    せまい画面では横長にして、下の段にひとつだけ残らないようにする。
    広い画面（900px〜）は afro.css が5列にしているので、ここで3列×2段に直す */
 .ax-music { --ax: linear-gradient(135deg, #D14E86, #9A2A5C); }
-#menu .axes > .axis.ax-music { grid-column: 1 / -1; min-height: 146px; }
-#menu .axes > .axis.ax-music > .axis-pic { height: 84%; max-width: 44%; }
-#menu .axes > .axis.ax-music .axis-en,
-#menu .axes > .axis.ax-music .axis-ja { max-width: 100%; }
+#menu .axes > .axis.ax-music { grid-column: auto; min-height: 126px; }
+#menu .axes > .axis.ax-music > .axis-pic { max-width: 47%; }
 @media (min-width: 620px) {
-  #menu .axes > .axis.ax-music { min-height: 168px; }
+  #menu .axes:has(> :nth-child(5)) > .axis:first-child,
+  #menu .axes > .axis.ax-music { min-height: 150px; }
 }
 @media (min-width: 900px) {
   #menu .axes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
