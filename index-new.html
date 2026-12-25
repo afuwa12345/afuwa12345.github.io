@@ -41,6 +41,8 @@
 <script>
   /* ページを開いたら必ず一番上から表示する */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  /* 浮き上がる動きの目印。描く前に付けないと、一瞬見えてから消える */
+  document.documentElement.classList.add('js-rise');
   addEventListener('load', function () {
     if (!location.hash) window.scrollTo(0, 0);
   });
@@ -72,13 +74,24 @@ body {
 .kv-pic img {
   display: block; width: 100%; height: auto;
   max-height: 92vh; object-fit: cover; object-position: 50% 28%;
-  border-bottom: 5px solid var(--gold);
 }
 
 /* ===== 芝のゾーン =====
    絵の下端の芝から、そのまま出馬表までつづく一枚の緑。
    ここで切らないから「画像を貼っただけ」に見えない */
-.turfzone { background: var(--turf); color: var(--paper); }
+/* ===== スクロールの動き =====
+   絵はその場に残して、芝ごと下のページが上からかぶさってくる。
+   かぶさるにつれて絵は暗く沈む（下のスクリプトが濃さを変える）。 */
+.top-stage { position: relative; }
+.kv { position: sticky; top: var(--navh, 53px); z-index: 0; background: var(--turf-dk); }
+
+.turfzone {
+  position: relative; z-index: 1;
+  background: var(--turf); color: var(--paper);
+  border-top: 5px solid var(--gold);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -12px 30px rgba(0,0,0,.28);
+}
 .kv-under { padding: 13px 16px 0; text-align: center; }
 .kv-sub {
   margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: .14em;
@@ -100,6 +113,25 @@ body {
 }
 .hero-day b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; color: var(--gold-lt); font-size: 13.5px; }
 .hero-day:hover { border-color: var(--gold-lt); background: rgba(0,0,0,.38); }
+
+/* ===== 見えたら浮き上がってくる =====
+   .js-rise は <head> で付ける。JSが動かないときは、はじめから見えたまま。 */
+.js-rise .rise,
+.js-rise .rise-kids > * { opacity: 0; transform: translateY(22px); }
+.js-rise .is-in {
+  opacity: 1; transform: none;
+  transition: opacity .5s ease, transform .55s cubic-bezier(.2,.8,.3,1);
+}
+.js-rise .rise-kids > *:nth-child(2).is-in { transition-delay: .06s; }
+.js-rise .rise-kids > *:nth-child(3).is-in { transition-delay: .12s; }
+.js-rise .rise-kids > *:nth-child(4).is-in { transition-delay: .18s; }
+.js-rise .rise-kids > *:nth-child(5).is-in { transition-delay: .24s; }
+
+/* 動きが苦手な人の設定では、ぜんぶ止める */
+@media (prefers-reduced-motion: reduce) {
+  .js-rise .rise,
+  .js-rise .rise-kids > * { opacity: 1; transform: none; transition: none; }
+}
 
 /* ===== 芝からクリームへの波 ===== */
 .wave { display: block; width: 100%; height: 46px; margin-top: -1px; }
@@ -153,6 +185,8 @@ body {
     </div>
   </div>
 </nav>
+<!-- ここから下は、絵をその場に貼りつけておく範囲 -->
+<div class="top-stage">
 <header class="kv">
   <h1 class="kv-h1">AFRO Horse｜競馬ツール・初心者講座・アフロ馬のゲーム</h1>
   <picture class="kv-pic">
@@ -165,7 +199,7 @@ body {
 <!-- 絵の下から出馬表までを、ひとつづきの芝にする。
      ここで切らないことで「画像を貼っただけ」に見えなくなる -->
 <div class="turfzone">
-  <div class="kv-under">
+  <div class="kv-under rise">
     <p class="kv-sub">馬って、もっと自由でいい</p>
     <!-- 日付と、その日の担当キャラ。中身はページ下のスクリプトが入れる -->
     <a class="hero-day" href="kyou.html"><i id="heroDate">12/25(金)</i>きょうのアフロは<b id="heroName">アフワ</b>&rarr;</a>
@@ -173,12 +207,12 @@ body {
 
 <section id="board">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head rise">
       <h2 class="sec-ja">出馬表</h2>
       <span class="sec-en">LINEUP</span>
     </div>
     <div class="board" id="gateBoard">
-      <div class="gate">
+      <div class="gate rise">
         <button class="stall" type="button" data-c="afuwa" aria-pressed="false">
           <span class="stall-no">1</span>
           <span class="stall-tap">裏</span>
@@ -238,6 +272,7 @@ body {
   </div>
 </section>
 </div><!-- /turfzone -->
+</div><!-- /top-stage -->
 
 <!-- 芝からクリームの地へ、まるくつなぐ -->
 <svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -247,11 +282,11 @@ body {
 
 <section id="menu">
 <div class="wrap">
-  <div class="sec-head">
+  <div class="sec-head rise">
     <h2 class="sec-ja">メニュー</h2>
     <span class="sec-en">MENU</span>
   </div>
-  <nav class="axes" aria-label="5つの入口">
+  <nav class="axes rise-kids" aria-label="5つの入口">
     <a class="axis ax-keiba" href="keiba.html" data-bg="01"><img class="axis-pic" src="images/axis/keiba.webp" alt="" loading="lazy">
       <span class="axis-en">KEIBA</span>
       <span class="axis-ja">競馬</span>
@@ -351,5 +386,71 @@ body {
   band.hidden = false;
 })();
 </script>
+
+<script>
+/* ===== スクロールの動き ===== */
+(function () {
+  var yowai = window.matchMedia &&
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- 見えたら浮き上がる ---
+     IntersectionObserver は、タブが裏にいるときなどに呼ばれないことがあり、
+     出てこないまま残る事故があった。位置を自分でくらべる。 */
+  var mato = [].slice.call(document.querySelectorAll('.rise, .rise-kids > *'));
+  function dasu(el) { el.classList.add('is-in'); }
+
+  if (yowai) {
+    mato.forEach(dasu);
+    mato = [];
+  }
+
+  function miru() {
+    var takasa = window.innerHeight || document.documentElement.clientHeight;
+    for (var i = mato.length - 1; i >= 0; i--) {
+      var w = mato[i].getBoundingClientRect();
+      if (w.bottom > 0 && w.top < takasa - 40) { dasu(mato[i]); mato.splice(i, 1); }
+    }
+  }
+  var matiB = false;
+  function yobu() {
+    if (matiB) { return; }
+    matiB = true;
+    requestAnimationFrame(function () { matiB = false; miru(); });
+  }
+  window.addEventListener('scroll', yobu, { passive: true });
+  window.addEventListener('resize', yobu);
+  window.addEventListener('load', function () { miru(); setTimeout(miru, 400); });
+  miru();
+
+  /* --- 上の帯のぶんだけ、絵を下げて貼りつける（帯に隠れないように） --- */
+  var obi = document.querySelector('.nav');
+  function obiTakasa() {
+    if (obi) {
+      document.documentElement.style.setProperty('--navh', obi.offsetHeight + 'px');
+    }
+  }
+  obiTakasa();
+  window.addEventListener('resize', obiTakasa);
+
+  /* --- 絵が芝にかぶされるにつれて、暗く沈ませる --- */
+  var e = document.querySelector('.kv-pic img');
+  var waku = document.querySelector('.kv');
+  if (!e || !waku || yowai) { return; }
+  var machi = false;
+  function kaku() {
+    machi = false;
+    var h = waku.offsetHeight || 1;
+    var p = window.pageYOffset / h;
+    if (p < 0) { p = 0; } else if (p > 1) { p = 1; }
+    e.style.opacity = (1 - p * 0.55).toFixed(3);
+  }
+  window.addEventListener('scroll', function () {
+    if (!machi) { machi = true; requestAnimationFrame(kaku); }
+  }, { passive: true });
+  window.addEventListener('resize', kaku);
+  kaku();
+})();
+</script>
+
 </body>
 </html>
