@@ -48,13 +48,44 @@
 
 <style>
 /* ============================================================
-   下書きで足したぶんだけ。今のトップの作りはさわっていない。
+   下書きで足したぶんだけ。出馬表やメニューの作りはさわっていない。
    使っている色・角の丸み・影は、ぜんぶ afro.css のものをそのまま。
    ============================================================ */
 
-/* ヒーローの下。日付と、その日の担当キャラ */
+/* 地を無地にしない。うすい蹄鉄＋アフロ＋星の柄をしきつめる */
+body {
+  background-color: var(--paper);
+  background-image: url('images/top/pattern.webp');
+  background-repeat: repeat;
+  background-size: 152px 152px;
+}
+
+/* ===== キービジュアル =====
+   題字は画像の中に描いてある。コードで文字を乗せない。 */
+.kv { position: relative; }
+.kv-h1 {                     /* 検索向けの見出し。画面には出さない */
+  position: absolute; width: 1px; height: 1px;
+  margin: 0; padding: 0; overflow: hidden; white-space: nowrap;
+  clip-path: inset(50%);
+}
+.kv-pic { display: block; }
+.kv-pic img { display: block; width: 100%; height: auto; }
+
+/* 絵のすぐ下の帯。絵の下端が芝なので、同じ緑でつなぐ */
+.kv-under {
+  background: var(--turf);
+  border-bottom: 5px solid var(--gold);
+  padding: 12px 16px 14px;
+  text-align: center;
+}
+.kv-sub {
+  margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: .14em;
+  color: rgba(247,242,227,.92);
+}
+
+/* 日付と、その日の担当キャラ */
 .hero-day {
-  position: relative; z-index: 2; margin-top: 11px;
+  margin-top: 10px;
   display: inline-flex; align-items: center; gap: 8px;
   background: rgba(0,0,0,.26); border: 1px solid rgba(232,196,104,.5); border-radius: 100px;
   padding: 7px 15px 8px; text-decoration: none; color: var(--paper); font-size: 12.5px;
@@ -67,6 +98,14 @@
 .hero-day b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; color: var(--gold-lt); font-size: 13.5px; }
 .hero-day:hover { border-color: var(--gold-lt); background: rgba(0,0,0,.38); }
 
+/* 広い画面では、絵を中央に置いて、左右に柄を見せる。
+   画面の高さに合わせて幅を抑える（絵を切らずに、たて幅を出しすぎない） */
+@media (min-width: 760px) {
+  .kv { padding: 18px 16px 24px; }
+  .kv-pic, .kv-under { max-width: min(980px, 86vh); margin-left: auto; margin-right: auto; }
+  .kv-pic img { border-radius: 16px 16px 0 0; }
+  .kv-under { border-radius: 0 0 16px 16px; border-bottom: none; box-shadow: var(--sh-md); }
+}
 </style>
 </head>
 <body>
@@ -83,19 +122,18 @@
     </div>
   </div>
 </nav>
-<header class="hero">
-  <div class="logo-wrap">
-    <div class="logo-glow"></div>
-    <div class="logo-ring"></div>
-    <div class="logo-ring2"></div>
-    <img src="images/logo.webp" alt="AFRO Horse">
+<header class="kv">
+  <h1 class="kv-h1">AFRO Horse｜競馬ツール・初心者講座・アフロ馬のゲーム</h1>
+  <picture class="kv-pic">
+    <source media="(min-width: 760px)" srcset="images/top/kv_pc.webp" width="1536" height="1024">
+    <img src="images/top/kv_sp.webp" alt="AFRO HORSE アフロ馬たちが芝を走ってくるところ"
+         width="1024" height="1536" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="kv-under">
+    <p class="kv-sub">馬って、もっと自由でいい</p>
+    <!-- 日付と、その日の担当キャラ。中身はページ下のスクリプトが入れる -->
+    <a class="hero-day" href="kyou.html"><i id="heroDate">12/25(金)</i>きょうのアフロは<b id="heroName">アフワ</b>&rarr;</a>
   </div>
-  <div class="hero-eye">EST. 2025</div>
-  <h1 class="hero-title">AFRO<em>HORSE</em></h1>
-  <p class="hero-sub">馬って、もっと自由でいい</p>
-
-  <!-- 日付と、その日の担当キャラ。中身はページ下のスクリプトが入れる -->
-  <a class="hero-day" href="kyou.html"><i id="heroDate">12/25(金)</i>きょうのアフロは<b id="heroName">アフワ</b>&rarr;</a>
 </header>
 
 <section id="board">
