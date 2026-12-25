@@ -128,13 +128,20 @@ body {
 
 /* ===== 発走 =====
    押すと扉がいっせいに開いて、5頭が右から左へ走りぬける */
+/* 出馬表の見出しだけ、横ならびにして右に発走ボタンを置く。
+   かたまりごと中央にそろえるので、せまい画面でもぶつからない */
+#board .sec-head { flex-direction: row; justify-content: center; align-items: center; gap: 13px; }
+.sec-head-t { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
 .goBtn {
   appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
-  white-space: nowrap; margin-top: 5px;
-  font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 15px;
+  white-space: nowrap; flex: 0 0 auto;
+  font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900;
+  font-size: 15px; letter-spacing: .18em; text-indent: .18em;
   color: #fff; background: #C9302B;
-  border-radius: 999px; padding: 11px 30px 12px;
-  box-shadow: 0 5px 0 #8E1F1B, 0 10px 20px rgba(0,0,0,.34);
+  border-radius: 999px; padding: 11px 20px 12px;
+  text-shadow: 0 1px 0 rgba(0,0,0,.28);
+  box-shadow: 0 5px 0 #8E1F1B, 0 9px 18px rgba(0,0,0,.34);
   transition: transform .1s, box-shadow .1s, background .16s;
 }
 .goBtn:hover { background: #D8423D; }
@@ -143,6 +150,12 @@ body {
   box-shadow: 0 1px 0 #8E1F1B, 0 4px 10px rgba(0,0,0,.3);
 }
 .goBtn[disabled] { opacity: .55; cursor: default; transform: none; }
+
+@media (max-width: 359px) {
+  #board .sec-head { gap: 9px; }
+  #board .sec-ja::before, #board .sec-ja::after { width: 16px; }
+  .goBtn { font-size: 13.5px; padding: 9px 15px 10px; }
+}
 
 #board .board { position: relative; }
 .lane { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 12; }
@@ -153,6 +166,45 @@ body {
 /* 発走のあいだは、ぜんぶの扉が開く */
 .board.go .gdoor i:first-child { transform: translateX(-104%); }
 .board.go .gdoor i:last-child  { transform: translateX(104%); }
+
+/* ===== 暗い帯になるセクション =====
+   紙の色と暗い面を交互にして、ページに段差をつける。
+   ずっと同じ紙の上に四角が並ぶと、中身が良くても平たく見える */
+section.tband {
+  background: linear-gradient(180deg, #11402A 0%, #0C2E1E 100%);
+  color: var(--paper); padding: 26px 0 30px; margin-top: 28px;
+  border-top: 4px solid var(--gold); border-bottom: 4px solid var(--gold);
+}
+.tband .sec-ja { color: var(--paper); }
+.tband .sec-ja::before, .tband .sec-ja::after { border-top-color: var(--gold-lt); }
+.tband .sec-en { background: var(--gold-lt); color: #0C2E1E; }
+
+/* マンガの棚を、暗い面に合わせる */
+#comic .comic-grid { max-width: 460px; margin-left: auto; margin-right: auto; }
+#comic .comic-card {
+  background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16);
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+}
+#comic .comic-thumb { background: rgba(0,0,0,.3); }
+#comic .comic-title { color: var(--paper); }
+#comic .comic-no { color: var(--gold-lt); }
+
+/* 大きい丸ボタン */
+.moreBtn {
+  display: block; width: -moz-fit-content; width: fit-content;
+  margin: 19px auto 0; text-decoration: none;
+  font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900;
+  font-size: 14px; letter-spacing: .08em;
+  color: #0C2E1E; background: var(--gold-lt);
+  border-radius: 999px; padding: 12px 28px 13px;
+  box-shadow: 0 5px 0 #8A6A12, 0 9px 18px rgba(0,0,0,.34);
+  transition: transform .1s, box-shadow .1s, background .16s;
+}
+.moreBtn:hover { background: #F2D485; }
+.moreBtn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #8A6A12, 0 4px 10px rgba(0,0,0,.3);
+}
 
 /* ===== 芝からクリームへの波 ===== */
 .wave { display: block; width: 100%; height: 46px; margin-top: -1px; }
@@ -227,9 +279,11 @@ body {
 <section id="board">
   <div class="wrap">
     <div class="sec-head rise">
-      <h2 class="sec-ja">出馬表</h2>
-      <span class="sec-en">LINEUP</span>
-      <button class="goBtn" type="button" id="goBtn">発走！</button>
+      <span class="sec-head-t">
+        <h2 class="sec-ja">出馬表</h2>
+        <span class="sec-en">LINEUP</span>
+      </span>
+      <button class="goBtn" type="button" id="goBtn">発走</button>
     </div>
     <div class="board" id="gateBoard">
       <!-- 走りぬける馬が通る道。中身はスクリプトが入れる -->
@@ -344,6 +398,19 @@ body {
 </div>
 </section>
 
+<!-- マンガ。暗い帯にして、紙の地とのあいだに段差をつける -->
+<section id="comic" class="tband">
+  <div class="wrap">
+    <div class="sec-head rise">
+      <h2 class="sec-ja">マンガ</h2>
+      <span class="sec-en">COMIC</span>
+    </div>
+    <!-- 中身は js/afro-comics.js が入れる。data-limit="3" で新しい3話だけ -->
+    <div class="comic-grid rise" id="comicGrid" data-limit="3"></div>
+    <a class="moreBtn rise" href="comic.html">ぜんぶ読む &rarr;</a>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <div class="f-logo">AFRO<em>Horse</em></div>
@@ -432,6 +499,7 @@ body {
 </script>
 
 <script src="js/afro-gate.js"></script>
+<script src="js/afro-comics.js"></script>
 <script src="js/afro-ticket.js"></script>
 <script>
 /* 今週の記念チケットのバナー。
