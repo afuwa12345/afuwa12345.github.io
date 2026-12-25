@@ -132,6 +132,9 @@ body {
    かたまりごと中央にそろえるので、せまい画面でもぶつからない */
 #board .sec-head { flex-direction: row; justify-content: center; align-items: center; gap: 13px; }
 .sec-head-t { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+/* 左右の点線は飾りなので幅を持たない。そのぶんを余白で確保しないと、
+   横に置いたボタンが点線の上に重なる */
+#board .sec-head-t { padding: 0 45px; }
 
 .goBtn {
   appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
@@ -154,6 +157,7 @@ body {
 @media (max-width: 359px) {
   #board .sec-head { gap: 9px; }
   #board .sec-ja::before, #board .sec-ja::after { width: 16px; }
+  #board .sec-head-t { padding: 0 31px; }
   .goBtn { font-size: 13.5px; padding: 9px 15px 10px; }
 }
 
