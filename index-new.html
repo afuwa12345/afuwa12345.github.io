@@ -57,21 +57,25 @@
 /* ---------- ヒーロー ---------- */
 .th {
   position: relative; overflow: hidden;
-  background:
-    radial-gradient(135% 95% at 74% 18%, #1E7E52 0%, rgba(30,126,82,0) 58%),
-    linear-gradient(168deg, #135136 0%, #0D3E28 54%, #082619 100%);
+  /* このCSSはHTMLの中なので、パスはページから見た形で書く */
+  background: #0D3E28 url(images/top/hero_bg.webp) 58% 56% / cover no-repeat;
   color: var(--paper);
 }
-/* 芝の筋。うっすらだけ入れて、平たさを消す */
+/* 文字を読ませるための影。左から濃く、右はうすく残して絵を見せる。
+   下は「きょうの1本」の帯へつなげる */
 .th::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(101deg,
-    rgba(255,255,255,.042) 0 26px, rgba(255,255,255,0) 26px 52px);
+  background:
+    linear-gradient(96deg,
+      rgba(4,22,14,.78) 0%, rgba(4,22,14,.50) 38%,
+      rgba(4,22,14,.12) 66%, rgba(4,22,14,0) 88%),
+    linear-gradient(180deg, rgba(4,22,14,.40) 0%, rgba(4,22,14,0) 24%),
+    linear-gradient(0deg, rgba(4,20,13,.72) 0%, rgba(4,20,13,0) 20%);
 }
 .th-in {
   position: relative; z-index: 1;
   max-width: 760px; margin: 0 auto; padding: 22px 16px 20px;
-  min-height: 368px;
+  min-height: 418px;
   display: flex; flex-direction: column; justify-content: flex-end;
 }
 
@@ -84,12 +88,14 @@
 .th-big {
   position: relative; z-index: 1; margin: 0;
   font-family: 'Anton', sans-serif; font-weight: 400;
-  font-size: clamp(58px, 21.5vw, 120px); line-height: .84; letter-spacing: .005em;
+  font-size: clamp(54px, 19vw, 112px); line-height: .84; letter-spacing: .005em;
+  text-shadow: 0 3px 18px rgba(0,0,0,.5);
 }
 .th-big span { display: block; }
 .th-big .o {
   color: transparent;
-  -webkit-text-stroke: 2px rgba(247,242,227,.92);
+  -webkit-text-stroke: 2px rgba(247,242,227,.95);
+  text-shadow: none;
 }
 /* 赤い線。読みこみのときに1回だけ左から走る */
 .th-slash {
@@ -123,18 +129,18 @@
 .th-day i { font-style: normal; color: var(--gold-lt); }
 .th-day:hover { background: rgba(0,0,0,.5); border-color: var(--gold-lt); }
 
-/* 主役の1頭。文字に重なるくらい大きく出す */
+/* 主役の1頭。走っているところを、文字に重なるくらい大きく出す */
 .th-chara {
-  position: absolute; z-index: 2; right: -5%; bottom: 0;
-  width: 60%; max-width: 330px; pointer-events: none;
-  animation: th-come .8s cubic-bezier(.2,.9,.3,1) both;
+  position: absolute; z-index: 2; right: -11%; bottom: 36px;
+  width: 65%; max-width: 360px; pointer-events: none;
+  animation: th-come .85s cubic-bezier(.2,.9,.3,1) both;
 }
 .th-chara img {
   display: block; width: 100%; height: auto;
-  filter: drop-shadow(0 16px 24px rgba(0,0,0,.52));
+  filter: drop-shadow(0 18px 26px rgba(0,0,0,.55));
 }
 @keyframes th-come {
-  from { opacity: 0; transform: translateX(28px); }
+  from { opacity: 0; transform: translateX(72px); }
   to   { opacity: 1; transform: none; }
 }
 
@@ -250,10 +256,40 @@ section.tband {
 .ttile a.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 12px; text-align: left; padding: 11px 14px; }
 .ttile a.wide img { width: 52px; height: 52px; margin: 0; }
 
-/* ---------- 出馬表。顔が柵から出るように少しだけ直す ---------- */
-#board .gate { height: clamp(210px, 57vw, 300px); }
+/* ---------- 出馬表 ----------
+   ・暗い帯に乗せて、ゲートを浮かせる
+   ・柵の位置を下げて、顔が見えるようにする
+   ・「発走」を押すと、扉がいっせいに開いて5頭が走りぬける */
+#board .gate { height: clamp(214px, 58vw, 304px); }
 #board .gdoor { top: 34%; height: 40%; }
 #board .stall-name { font-size: 10.5px; }
+#board .board { position: relative; }
+#board .gate { box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+#board .sec-hint { color: rgba(247,242,227,.62); }
+
+/* 発走ボタン */
+.goBtn {
+  appearance: none; border: 0; cursor: pointer; white-space: nowrap;
+  font-family: 'Dela Gothic One', sans-serif; font-size: 13px;
+  color: #fff; background: #C9302B; border-radius: 999px;
+  padding: 7px 17px 8px; box-shadow: 0 3px 12px rgba(201,48,43,.5);
+  transition: transform .1s, background .16s;
+}
+/* 見出しの線より後ろに回して、右はしに置く */
+.sec-head .goBtn { order: 9; }
+.goBtn:hover { background: #D8423D; }
+.goBtn:active { transform: translateY(1px); }
+.goBtn[disabled] { opacity: .5; cursor: default; }
+
+/* 走りぬける馬が通る道。ゲートの手前 */
+.lane { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 12; }
+.lane img {
+  position: absolute; bottom: 4%; height: 50%; width: auto;
+  filter: drop-shadow(0 10px 16px rgba(0,0,0,.5));
+}
+/* 発走のあいだは、ぜんぶの扉が開く */
+.board.go .gdoor i:first-child { transform: translateX(-104%); }
+.board.go .gdoor i:last-child  { transform: translateX(104%); }
 
 /* ---------- 読みやすさ ---------- */
 .tnote { font-size: 11.5px; color: var(--ink-dim); margin: 8px 0 0; }
@@ -299,10 +335,10 @@ section.tband {
 
     <!-- 主役の1頭。曜日でかわる。すぐ下のスクリプトが src を入れる -->
     <span class="th-chara">
-      <img id="thChara" alt="" width="941" height="941" fetchpriority="high" decoding="async">
+      <img id="thChara" alt="" width="760" height="722" fetchpriority="high" decoding="async">
     </span>
     <noscript>
-      <span class="th-chara"><img src="images/afuwa.webp" alt="アフワ" width="941" height="941"></span>
+      <span class="th-chara"><img src="images/top/run_afuwa.webp" alt="アフワ" width="760" height="722"></span>
     </noscript>
   </div>
 
@@ -312,13 +348,13 @@ section.tband {
      日曜はアフワ。土曜はやんちゃアフワ。 */
   (function () {
     var HI = [
-      { f: 'images/afuwa.webp',    n: 'アフワ' },           /* 日 */
-      { f: 'images/afuwa.webp',    n: 'アフワ' },           /* 月 */
-      { f: 'images/buruma.webp',   n: 'ブルマ' },           /* 火 */
-      { f: 'images/chafuwa.webp',  n: 'チャフワ' },         /* 水 */
-      { f: 'images/kurofuwa.webp', n: 'クロフワ' },         /* 木 */
-      { f: 'images/ginma.webp',    n: 'ギンマ' },           /* 金 */
-      { f: 'images/yancha.webp',   n: 'やんちゃアフワ' }    /* 土 */
+      { f: 'images/top/run_afuwa.webp',    n: 'アフワ' },           /* 日 */
+      { f: 'images/top/run_afuwa.webp',    n: 'アフワ' },           /* 月 */
+      { f: 'images/top/run_buruma.webp',   n: 'ブルマ' },           /* 火 */
+      { f: 'images/top/run_chafuwa.webp',  n: 'チャフワ' },         /* 水 */
+      { f: 'images/top/run_kurofuwa.webp', n: 'クロフワ' },         /* 木 */
+      { f: 'images/top/run_ginma.webp',    n: 'ギンマ' },           /* 金 */
+      { f: 'images/top/run_yancha.webp',   n: 'やんちゃアフワ' }    /* 土 */
     ];
     var k = HI[new Date().getDay()] || HI[0];
     var img = document.getElementById('thChara');
@@ -394,13 +430,15 @@ section.tband {
   </div>
 </section>
 
-<section id="board">
+<section id="board" class="tband">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="sec-ja">出馬表</h2>
       <span class="sec-en">LINEUP</span>
+      <button class="goBtn" type="button" id="goBtn">発走！</button>
     </div>
     <div class="board" id="gateBoard">
+      <div class="lane" id="lane" aria-hidden="true"></div>
       <div class="gate">
         <button class="stall" type="button" data-c="afuwa" aria-pressed="false">
           <span class="stall-no">1</span>
@@ -513,6 +551,71 @@ section.tband {
   </div>
 </footer>
 
+<script>
+/* 発走。
+   押すと、ぜんぶの扉がいっせいに開いて、5頭が右から左へ走りぬける。
+   走る絵は images/top/run_*.webp（ヒーローと同じもの）。
+   動きを減らす設定の端末では、扉を開けるだけにして走らせない。 */
+(function () {
+  var btn   = document.getElementById('goBtn');
+  var board = document.getElementById('gateBoard');
+  var lane  = document.getElementById('lane');
+  if (!btn || !board || !lane) { return; }
+
+  var UMA = [
+    { f: 'images/top/run_afuwa.webp',    h: 62 },
+    { f: 'images/top/run_buruma.webp',   h: 68 },
+    { f: 'images/top/run_chafuwa.webp',  h: 58 },
+    { f: 'images/top/run_kurofuwa.webp', h: 72 },
+    { f: 'images/top/run_ginma.webp',    h: 64 }
+  ];
+  var sizuka = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hashiru = false;
+
+  btn.addEventListener('click', function () {
+    if (hashiru) { return; }
+    hashiru = true;
+    btn.disabled = true;
+    board.classList.add('go');
+
+    if (sizuka || !lane.animate) {
+      setTimeout(owari, 900);
+      return;
+    }
+
+    var haba = board.offsetWidth;
+    var nokori = UMA.length;
+
+    UMA.forEach(function (u, i) {
+      var img = new Image();
+      img.src = u.f;
+      img.alt = '';
+      img.style.height = u.h + '%';
+      img.style.left = (haba + 20 + i * 58) + 'px';
+      img.style.bottom = (1 + (i % 3) * 5) + '%';
+      lane.appendChild(img);
+
+      var susumu = haba + 20 + i * 58 + haba;   /* 画面の外まで抜けきる距離 */
+      var a = img.animate(
+        [{ transform: 'translateX(0)' }, { transform: 'translateX(-' + susumu + 'px)' }],
+        { duration: 1500 + i * 90, delay: i * 110, easing: 'linear', fill: 'forwards' }
+      );
+      a.onfinish = function () {
+        if (img.parentNode) { img.parentNode.removeChild(img); }
+        nokori--;
+        if (nokori <= 0) { owari(); }
+      };
+    });
+  });
+
+  function owari() {
+    board.classList.remove('go');
+    while (lane.firstChild) { lane.removeChild(lane.firstChild); }
+    hashiru = false;
+    btn.disabled = false;
+  }
+})();
+</script>
 <script src="js/afro-gate.js"></script>
 <script src="js/afro-comics.js"></script>
 <script src="js/keiko-index.js"></script>

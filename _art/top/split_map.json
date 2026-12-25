@@ -1,0 +1,25 @@
+{
+  "sheets_dir": "_art/top/sheets",
+  "out_dir": "_art/top/cut",
+  "padding": 8,
+  "sheets": [
+    {
+      "file": "TOP_RUN_A.png",
+      "names": [
+        "run_afuwa",
+        "run_buruma",
+        "run_chafuwa",
+        "run_kurofuwa"
+      ]
+    },
+    {
+      "file": "TOP_RUN_B.png",
+      "names": [
+        "run_ginma",
+        "run_yancha",
+        "win_afuwa",
+        "win_kurofuwa"
+      ]
+    }
+  ]
+}
