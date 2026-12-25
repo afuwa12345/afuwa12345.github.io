@@ -171,6 +171,65 @@ body {
 .board.go .gdoor i:first-child { transform: translateX(-104%); }
 .board.go .gdoor i:last-child  { transform: translateX(104%); }
 
+/* ===== メニューの5枚 =====
+   トップのメニューだけ作りなおす。他のページのタイルはそのまま。
+   ねらい：絵をうすい透かしではなく、はっきり大きく出す。
+   角を丸く、ふちを付けて「カード」にする */
+#menu .axes { gap: 11px; margin-top: 18px; }
+#menu .axis {
+  min-height: 126px; padding: 12px 14px 13px;
+  border-radius: 18px; border: 3px solid rgba(247,242,227,.92);
+  box-shadow: 0 6px 0 rgba(0,0,0,.13), 0 11px 22px rgba(0,0,0,.17);
+}
+#menu .axes:has(> :nth-child(5)) > .axis:first-child { min-height: 146px; }
+#menu .axis:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 0 rgba(0,0,0,.13), 0 15px 27px rgba(0,0,0,.2);
+}
+
+/* 絵。うすくせず、はみ出すくらい大きく */
+#menu .axis-pic {
+  right: -7px; bottom: -7px; top: auto; transform: none;
+  height: 80%; max-width: 51%; opacity: 1;
+  filter: drop-shadow(0 4px 9px rgba(0,0,0,.33));
+}
+#menu .axes > .axis:first-child > .axis-pic {
+  height: 84%; max-width: 70%; opacity: 1; right: -4px; bottom: -4px;
+}
+
+/* 番号は金の丸にする。ゴーストの数字はやめ */
+#menu .axis::after {
+  content: attr(data-bg);
+  left: 11px; top: 10px; right: auto; bottom: auto;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--gold-lt); color: #1A1E18;
+  font-family: 'Bebas Neue', sans-serif; font-size: 16px; line-height: 1;
+  padding-top: 2px; letter-spacing: 0;
+}
+#menu .axes > .axis:first-child::after {
+  left: 11px; top: 10px; right: auto; bottom: auto;
+  width: 26px; height: 26px; font-size: 16px; line-height: 1;
+}
+
+#menu .axis-en {
+  font-size: 20px; letter-spacing: .07em;
+  text-shadow: 0 2px 0 rgba(0,0,0,.26), 0 0 9px rgba(0,0,0,.45);
+}
+#menu .axis-ja {
+  font-size: 12px; font-weight: 700; opacity: 1; margin-top: 3px;
+  text-shadow: 0 1px 0 rgba(0,0,0,.3), 0 0 8px rgba(0,0,0,.5);
+}
+/* 字が絵とぶつからないように、はばを決めて折りかえさせる */
+#menu .axis-en, #menu .axis-ja { max-width: 64%; }
+#menu .axes > .axis:first-child .axis-en,
+#menu .axes > .axis:first-child .axis-ja { max-width: 100%; }
+@media (min-width: 620px) {
+  #menu .axis { min-height: 150px; }
+  #menu .axes:has(> :nth-child(5)) > .axis:first-child { min-height: 168px; }
+  #menu .axis-en { font-size: 23px; }
+}
+
 /* ===== 暗い帯になるセクション =====
    紙の色と暗い面を交互にして、ページに段差をつける。
    ずっと同じ紙の上に四角が並ぶと、中身が良くても平たく見える */
