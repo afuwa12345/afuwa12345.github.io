@@ -177,7 +177,7 @@ body {
    角を丸く、ふちを付けて「カード」にする */
 #menu .axes { gap: 11px; margin-top: 18px; }
 #menu .axis {
-  min-height: 126px; padding: 12px 14px 13px;
+  min-height: 126px; padding: 44px 14px 13px;
   border-radius: 18px; border: 3px solid rgba(247,242,227,.92);
   box-shadow: 0 6px 0 rgba(0,0,0,.13), 0 11px 22px rgba(0,0,0,.17);
 }
@@ -221,13 +221,25 @@ body {
   text-shadow: 0 1px 0 rgba(0,0,0,.3), 0 0 8px rgba(0,0,0,.5);
 }
 /* 字が絵とぶつからないように、はばを決めて折りかえさせる */
-#menu .axis-en, #menu .axis-ja { max-width: 64%; }
+#menu .axis-en, #menu .axis-ja { max-width: 72%; }
 #menu .axes > .axis:first-child .axis-en,
 #menu .axes > .axis:first-child .axis-ja { max-width: 100%; }
 @media (min-width: 620px) {
   #menu .axis { min-height: 150px; }
   #menu .axes:has(> :nth-child(5)) > .axis:first-child { min-height: 168px; }
   #menu .axis-en { font-size: 23px; }
+}
+
+/* ===== 今週のレース =====
+   ふだんは2枚たてにならぶ。広い画面では横にならべる */
+#week { padding-top: 30px; }
+#week .week-duo > a { margin-top: 18px; }
+@media (min-width: 900px) {
+  #week .week-duo {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    align-items: start; max-width: 1080px; margin: 18px auto 0;
+  }
+  #week .week-duo > a { margin-top: 0; max-width: none; }
 }
 
 /* ===== 暗い帯になるセクション =====
@@ -450,15 +462,38 @@ section.tband {
 
     <!-- 今週の記念チケットへの導線。メニューの一番下。
          受付が終わっている週は、ページ下のスクリプトが hidden のままにする -->
-    <a class="tkband" id="tkBand" href="ticket.html" hidden>
-      <img class="tkband-pic" src="images/ticket/banner.webp" alt="今週の記念チケットはこちら" loading="lazy" decoding="async" width="1400" height="467">
-      <span class="tkband-bar">
-        <b class="tkband-race" id="tkBandRace"></b>
-        <i class="tkband-when" id="tkBandWhen"></i>
-        <span class="tkband-go">印刷する →</span>
-      </span>
-    </a>
 </div>
+</section>
+
+<!-- 今週のレース。重賞分析と記念チケットは、どちらも同じGIにひもづく
+     週ごとのものなので、ひとまとめにする -->
+<section id="week">
+  <div class="wrap">
+    <div class="sec-head rise">
+      <h2 class="sec-ja">今週のレース</h2>
+      <span class="sec-en">THIS WEEK</span>
+    </div>
+    <div class="week-duo">
+      <!-- 帯のレース名は js/keiko-band.js が KEIKO_RACES から入れる -->
+      <a class="kkband rise" href="keiko.html">
+        <img class="kkband-pic" src="images/keiko/banner.webp" alt="今週の重賞分析を見る" loading="lazy" decoding="async" width="1400" height="467">
+        <span class="kkband-bar">
+          <b class="kkband-race" id="kkBandRace">今週の重賞</b>
+          <i class="kkband-when">過去10年のデータ</i>
+          <span class="kkband-go">見る →</span>
+        </span>
+      </a>
+      <!-- 期限切れのときは、下のスクリプトが出さない -->
+      <a class="tkband" id="tkBand" href="ticket.html" hidden>
+        <img class="tkband-pic" src="images/ticket/banner.webp" alt="今週の記念チケットはこちら" loading="lazy" decoding="async" width="1400" height="467">
+        <span class="tkband-bar">
+          <b class="tkband-race" id="tkBandRace"></b>
+          <i class="tkband-when" id="tkBandWhen"></i>
+          <span class="tkband-go">印刷する →</span>
+        </span>
+      </a>
+    </div>
+  </div>
 </section>
 
 <!-- マンガ。暗い帯にして、紙の地とのあいだに段差をつける -->
@@ -563,6 +598,8 @@ section.tband {
 
 <script src="js/afro-gate.js"></script>
 <script src="js/afro-comics.js"></script>
+<script src="js/keiko-index.js"></script>
+<script src="js/keiko-band.js"></script>
 <script src="js/afro-ticket.js"></script>
 <script>
 /* 今週の記念チケットのバナー。
