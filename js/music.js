@@ -79,6 +79,9 @@
   var yomichu = {};
 
   var ICON_PLAY = 'M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z';
+  /* 一覧のジャケットにのせる小さな▶ */
+  var SANKAKU = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">'
+              + '<path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z"/></svg>';
   var ICON_STOP = 'M7 5h3.2v14H7zM13.8 5H17v14h-3.2z';
 
   /* ---------- 細かい道具 ---------- */
@@ -104,16 +107,23 @@
     var h = '';
     for (var i = 0; i < tracks.length; i++) {
       var t = tracks[i];
+      var a = e(art(t));
       h += '<li>'
         +  '<button type="button" class="mu-row" data-i="' + i + '">'
-        +    '<span class="mu-no">' + (i + 1) + '</span>'
-        +    '<span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
-        +    '<img class="mu-rowart" src="' + e(art(t)) + '" alt="" loading="lazy" decoding="async">'
+        /* うしろに敷くジャケット（ぼかし用）と、その上の暗い幕 */
+        +    '<span class="mu-rowbg" aria-hidden="true" style="background-image:url(&#39;' + a + '&#39;)"></span>'
+        +    '<span class="mu-rowveil" aria-hidden="true"></span>'
+        +    '<span class="mu-rowjk">'
+        +      '<img class="mu-rowart" src="' + a + '" alt="" loading="lazy" decoding="async">'
+        +      '<span class="mu-rowplay" aria-hidden="true"><i>' + SANKAKU + '</i></span>'
+        +      '<span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+        +    '</span>'
         +    '<span class="mu-rowtxt">'
+        +      '<span class="mu-rowno">' + (i < 9 ? '0' : '') + (i + 1) + '</span>'
         +      '<span class="mu-rowname">' + e(t.title) + '</span>'
         +      '<span class="mu-rowby">' + e(by(t)) + '</span>'
+        +      '<span class="mu-rowtime" data-t="' + i + '">–:––</span>'
         +    '</span>'
-        +    '<span class="mu-rowtime" data-t="' + i + '">–:––</span>'
         +  '</button>'
         +  '</li>';
     }
@@ -385,40 +395,78 @@
     setTimeout(owari, 430);  /* transitionend が来ない端末のため */
   }
 
-  /* つまみを下にはらってとじる。操作は指だけ */
+  /* 下にはらってとじる。つまみだけでなく、カードのどこからでも。
+     ただし中身を上までスクロールしているときだけ。でないと、
+     ふつうに中を下へスクロールできなくなる。操作は指だけ */
   (function () {
-    var hajime = 0, saigo = 0, oshiteru = false;
+    var hajimeY = 0, hajimeX = 0, saigoY = 0;
+    var oshiteru = false, kimatta = false, ue = false;
 
-    function y(ev) { return ev.touches ? ev.touches[0].clientY : ev.clientY; }
+    function yy(ev) { return ev.touches ? ev.touches[0].clientY : ev.clientY; }
+    function xx(ev) { return ev.touches ? ev.touches[0].clientX : ev.clientX; }
+
+    function naka(ev, sagasu) {
+      var t = ev.target;
+      return !!(t && t.closest && t.closest(sagasu));
+    }
 
     function sawaru(ev) {
       if (!aita) { return; }
-      oshiteru = true;
-      hajime = saigo = y(ev);
-      el.pop.classList.add('is-drag');
+      if (naka(ev, '.mu-seek')) { return; }   /* 送りのつまみの上では拾わない */
+      oshiteru = true; kimatta = false;
+      hajimeY = saigoY = yy(ev);
+      hajimeX = xx(ev);
+      /* つまみからなら、いつでも。それ以外は いちばん上にいるときだけ */
+      ue = naka(ev, '.mu-grab') || el.card.scrollTop <= 0;
     }
+
     function ugoku(ev) {
       if (!oshiteru) { return; }
-      saigo = y(ev);
-      var d = Math.max(0, saigo - hajime);
+      saigoY = yy(ev);
+      var dy = saigoY - hajimeY;
+      var dx = Math.abs(xx(ev) - hajimeX);
+
+      if (!kimatta) {
+        if (Math.abs(dy) < 8 && dx < 8) { return; }   /* まだ向きが決まらない */
+        if (dy > 0 && dy > dx && ue) {
+          kimatta = true;
+          el.pop.classList.add('is-drag');
+        } else {
+          oshiteru = false;        /* 上むき・横むきは、ふつうのスクロールに任せる */
+          return;
+        }
+      }
+
+      var d = Math.max(0, dy);
       el.card.style.transform = 'translateY(' + d + 'px)';
+      el.pop.style.setProperty('--d', String(Math.max(0, 1 - d / 420)));
       if (ev.cancelable) { ev.preventDefault(); }
     }
+
     function hanasu() {
       if (!oshiteru) { return; }
       oshiteru = false;
+      var susunda = saigoY - hajimeY;
       el.pop.classList.remove('is-drag');
       el.card.style.transform = '';
-      if (saigo - hajime > 90) { tojiru(); }
+      el.pop.style.removeProperty('--d');
+      if (kimatta && susunda > 86) { tojiru(); }
+      kimatta = false;
     }
 
-    el.grab.addEventListener('touchstart', sawaru, { passive: true });
-    el.grab.addEventListener('touchmove', ugoku, { passive: false });
-    el.grab.addEventListener('touchend', hanasu);
-    el.grab.addEventListener('touchcancel', hanasu);
-    el.grab.addEventListener('mousedown', sawaru);
+    el.card.addEventListener('touchstart', sawaru, { passive: true });
+    el.card.addEventListener('touchmove', ugoku, { passive: false });
+    el.card.addEventListener('touchend', hanasu);
+    el.card.addEventListener('touchcancel', hanasu);
+    el.card.addEventListener('mousedown', sawaru);
     document.addEventListener('mousemove', ugoku);
     document.addEventListener('mouseup', hanasu);
+    /* 指やマウスを はなしたことを取りこぼすと、画面が
+       中とちゅうで止まったままになる。拾える合図は全部拾う */
+    document.addEventListener('pointerup', hanasu);
+    document.addEventListener('pointercancel', hanasu);
+    window.addEventListener('blur', hanasu);
+    el.card.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
   })();
 
   /* ---------- つなぐ ---------- */

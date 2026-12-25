@@ -182,42 +182,101 @@
   }
   .mu-count { font-size: 11px; color: #7F7299; }
 
-  .mu-list { list-style: none; margin: 0; padding: 0; }
+  /* 1曲ぶんのカード。ジャケットが主役。
+     うしろに同じ絵をぼかして敷いてあるので、曲ごとに色が変わって見える */
+  .mu-list { list-style: none; margin: 0; padding: 14px 0 4px; }
+  .mu-list > li { margin-bottom: 12px; }
+
   .mu-row {
-    display: flex; align-items: center; gap: 12px; width: 100%;
-    padding: 13px 8px; border: 0; background: transparent; color: inherit;
-    border-bottom: 1px solid rgba(237,231,245,.07);
-    text-align: left; font: inherit; cursor: pointer;
+    position: relative; display: flex; align-items: center; gap: 14px;
+    width: 100%; padding: 11px; border: 0; border-radius: 20px;
+    background: #1B1430; color: inherit; font: inherit; text-align: left;
+    cursor: pointer; overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0,0,0,.42);
     -webkit-tap-highlight-color: transparent;
+    transition: transform .16s, box-shadow .16s, background .2s;
   }
-  .mu-row:active { background: rgba(237,231,245,.06); }
-  .mu-no {
-    width: 22px; flex: 0 0 auto; text-align: center;
-    font-family: 'Bebas Neue', sans-serif; font-size: 15px; color: #7F7299;
+  .mu-row::after {                       /* ふちの光。中身の上にのせる */
+    content: ''; position: absolute; inset: 0; border-radius: 20px;
+    border: 1px solid rgba(201,166,255,.18); pointer-events: none;
   }
-  .mu-rowart {
-    width: 42px; height: 42px; flex: 0 0 auto; border-radius: 9px;
-    object-fit: cover; background: #231A38;
+  .mu-row:active { transform: scale(.985); }
+  @media (hover: hover) {
+    .mu-row:hover { transform: translateY(-2px); box-shadow: 0 15px 34px rgba(0,0,0,.52); }
   }
-  .mu-rowtxt { flex: 1 1 auto; min-width: 0; }
+
+  /* うしろに敷いたジャケット */
+  .mu-rowbg {
+    position: absolute; inset: 0; background-size: cover; background-position: center;
+    filter: blur(22px) saturate(1.5); transform: scale(1.4); opacity: .55;
+  }
+  .mu-rowveil {
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg,
+      rgba(16,11,28,.5) 0%, rgba(16,11,28,.86) 56%, rgba(16,11,28,.94) 100%);
+  }
+
+  /* ジャケット本体 */
+  .mu-rowjk {
+    position: relative; flex: 0 0 auto; width: 104px; height: 104px;
+    border-radius: 15px; overflow: hidden; background: #231A38;
+    box-shadow: 0 8px 20px rgba(0,0,0,.55);
+  }
+  .mu-rowart { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mu-rowjk::after {
+    content: ''; position: absolute; inset: 0; border-radius: 15px;
+    border: 1px solid rgba(255,255,255,.15); pointer-events: none;
+  }
+  /* ジャケットの上にのる▶。その曲が流れている間は消える */
+  .mu-rowplay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(12,8,22,.26); color: #fff; transition: opacity .18s;
+  }
+  .mu-rowplay i {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(18,12,30,.55); border: 1.5px solid rgba(255,255,255,.72);
+  }
+  .mu-rowplay svg { margin-left: 2px; }
+  .mu-row.is-on .mu-rowplay { opacity: 0; }
+
+  /* 文字 */
+  .mu-rowtxt { position: relative; flex: 1 1 auto; min-width: 0; }
+  .mu-rowno {
+    display: block; font-family: 'Bebas Neue', sans-serif; font-size: 13px;
+    letter-spacing: .22em; color: #9E8BC4; margin-bottom: 3px;
+  }
   .mu-rowname {
-    display: block; font-size: 14px; font-weight: 900; color: #EDE7F5;
+    display: block; font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+    font-size: 16px; line-height: 1.35; color: #fff;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .mu-rowby {
-    display: block; font-size: 11px; color: #7F7299; margin-top: 3px;
+    display: block; font-size: 11.5px; font-weight: 700; color: #B3A4CE; margin-top: 5px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .mu-rowtime {
-    flex: 0 0 auto; font-family: 'Bebas Neue', sans-serif;
-    font-size: 14px; color: #7F7299; letter-spacing: .05em;
+    display: inline-block; margin-top: 8px; padding: 2px 9px 3px;
+    border-radius: 99px; background: rgba(237,231,245,.11);
+    font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: .07em;
+    color: #C9BDE4;
   }
-  .mu-row.is-on .mu-rowname, .mu-row.is-on .mu-no { color: #C9A6FF; }
 
-  /* 流れている曲の行に出る、小さく動く3本線 */
-  .mu-eq { display: none; width: 22px; height: 14px; align-items: flex-end; gap: 2px; }
+  /* 流れている曲 */
+  .mu-row.is-on { background: #26194A; }
+  .mu-row.is-on::after { border-color: rgba(201,166,255,.6); }
+  .mu-row.is-on .mu-rowbg { opacity: .78; }
+  .mu-row.is-on .mu-rowname { color: #EBDEFF; }
+  .mu-row.is-on .mu-rowno { color: #C9A6FF; }
+  .mu-row.is-on .mu-rowtime { background: rgba(201,166,255,.2); color: #E6D8FF; }
+
+  /* 流れている曲のジャケットに出る、小さく動く3本線 */
+  .mu-eq {
+    display: none; position: absolute; left: 7px; bottom: 7px;
+    width: 26px; height: 15px; align-items: flex-end; gap: 2.5px;
+    padding: 5px 6px; border-radius: 8px; background: rgba(10,6,20,.7);
+  }
   .mu-row.is-on .mu-eq { display: flex; }
-  .mu-row.is-on .mu-no { display: none; }
   .mu-eq i { flex: 1 1 auto; background: #C9A6FF; border-radius: 1px; height: 30%; }
   .mu-now-playing .mu-eq i { animation: mu-eqb .9s ease-in-out infinite; }
   .mu-eq i:nth-child(2) { animation-delay: .25s; }
@@ -248,6 +307,8 @@
     opacity: 0; transition: opacity .28s;
   }
   .mu-pop.is-open .mu-pop-bg { opacity: 1; }
+  /* 指でひっぱっている間は、下げたぶんだけ薄くする */
+  .mu-pop.is-drag .mu-pop-bg { transition: none; opacity: var(--d, 1); }
 
   .mu-pop-card {
     position: relative; width: 100%; max-width: 440px;
@@ -270,6 +331,15 @@
     position: relative; z-index: 3;
     display: flex; justify-content: center; padding: 10px 0 4px;
     cursor: grab; touch-action: none;
+  }
+  /* カードの中は たてにしか動かさない。
+     ここを pan-y にしておかないと、はらう動きの途中でブラウザが
+     ページごと動かしてしまう */
+  .mu-pop-card { touch-action: pan-y; }
+  /* 絵をつかむと、ブラウザが「画像をドラッグ」を始めてしまい、
+     指をはなしたことに気づけなくなる。つかめなくしておく */
+  .mu-pop-card img, .mu-row img {
+    -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none;
   }
   .mu-pop-card .mu-stage { margin-top: 8px; }
   .mu-grab i { width: 44px; height: 5px; border-radius: 99px; background: rgba(237,231,245,.28); }
@@ -338,6 +408,12 @@
   body.has-mini { padding-bottom: 74px; }
   /* ポップが出ている間、うしろは動かさない */
   body.mu-lock { overflow: hidden; }
+
+  @media (max-width: 380px) {
+    .mu-rowjk { width: 90px; height: 90px; }
+    .mu-rowname { font-size: 14.5px; }
+    .mu-row { gap: 12px; }
+  }
 
   @media (max-width: 420px) {
     .mu-h1 { font-size: 22px; }
