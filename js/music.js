@@ -43,7 +43,22 @@
     next:  document.getElementById('muNext'),
     shuf:  document.getElementById('muShuf'),
     rep:   document.getElementById('muRep'),
-    audio: document.getElementById('muAudio')
+    audio: document.getElementById('muAudio'),
+
+    /* 再生画面（ポップ）と、下の小さい帯 */
+    pop:      document.getElementById('muPop'),
+    popBg:    document.getElementById('muPopBg'),
+    close:    document.getElementById('muClose'),
+    grab:     document.getElementById('muGrab'),
+    card:     document.getElementById('muNow'),
+    mini:     document.getElementById('muMini'),
+    miniOpen: document.getElementById('muMiniOpen'),
+    miniArt:  document.getElementById('muMiniArt'),
+    miniName: document.getElementById('muMiniName'),
+    miniBy:   document.getElementById('muMiniBy'),
+    miniPlay: document.getElementById('muMiniPlay'),
+    miniIcon: document.getElementById('muMiniIcon'),
+    miniProg: document.getElementById('muMiniProg')
   };
 
   var ima = -1;          // いま選ばれている曲の番号。まだなら -1
@@ -107,12 +122,12 @@
 
     el.count.textContent = tracks.length + '曲';
     el.head.hidden = false;
-    el.now.hidden = false;
 
     rows.forEach(function (r) {
       r.addEventListener('click', function () {
         var i = Number(r.getAttribute('data-i'));
-        if (i === ima) { kiru(); } else { erabu(i, true); }
+        /* 同じ曲をもう一度おしたら、止めずに再生画面をひらく */
+        if (i === ima) { hiraku(); } else { erabu(i, true); }
       });
     });
   }
@@ -194,10 +209,17 @@
     el.cur.textContent = '0:00';
     el.dur.textContent = '0:00';
 
+    el.miniArt.src = art(t);
+    el.miniName.textContent = t.title;
+    el.miniBy.textContent = by(t);
+    el.miniProg.style.width = '0%';
+    el.mini.hidden = false;
+    document.body.classList.add('has-mini');
+
     rows.forEach(function (r, n) { r.classList.toggle('is-on', n === i); });
     shirase(t);
 
-    if (sugu) { narasu(); }
+    if (sugu) { hiraku(); narasu(); }
   }
 
   function narasu() {
@@ -322,9 +344,94 @@
     var michi = el.icon.querySelector('path');
     if (michi) { michi.setAttribute('d', nagareteru ? ICON_STOP : ICON_PLAY); }
     el.play.setAttribute('aria-label', nagareteru ? '一時停止' : '再生');
+    el.miniIcon.setAttribute('d', nagareteru ? ICON_STOP : ICON_PLAY);
+    el.miniPlay.setAttribute('aria-label', nagareteru ? '一時停止' : '再生');
   }
 
+  /* ---------- 再生画面（ポップ）の出し入れ ----------
+     とじても音は止めない。下の小さい帯から、またひらける。 */
+
+  var aita = false;
+
+  function hiraku() {
+    if (aita) { return; }
+    aita = true;
+    el.pop.hidden = false;
+    document.body.classList.add('mu-lock');
+    /* hidden を外したそのフレームで class を足すと、せり上がりが出ない */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (!aita) { return; }
+        el.pop.classList.add('is-open');
+        el.mini.classList.add('is-away');
+        habawo();            /* 見えるようになってから、バーの幅をはかる */
+      });
+    });
+  }
+
+  function tojiru() {
+    if (!aita) { return; }
+    aita = false;
+    el.pop.classList.remove('is-open', 'is-drag');
+    el.card.style.transform = '';
+    el.mini.classList.remove('is-away');
+    document.body.classList.remove('mu-lock');
+
+    var owari = function () {
+      el.card.removeEventListener('transitionend', owari);
+      if (!aita) { el.pop.hidden = true; }
+    };
+    el.card.addEventListener('transitionend', owari);
+    setTimeout(owari, 430);  /* transitionend が来ない端末のため */
+  }
+
+  /* つまみを下にはらってとじる。操作は指だけ */
+  (function () {
+    var hajime = 0, saigo = 0, oshiteru = false;
+
+    function y(ev) { return ev.touches ? ev.touches[0].clientY : ev.clientY; }
+
+    function sawaru(ev) {
+      if (!aita) { return; }
+      oshiteru = true;
+      hajime = saigo = y(ev);
+      el.pop.classList.add('is-drag');
+    }
+    function ugoku(ev) {
+      if (!oshiteru) { return; }
+      saigo = y(ev);
+      var d = Math.max(0, saigo - hajime);
+      el.card.style.transform = 'translateY(' + d + 'px)';
+      if (ev.cancelable) { ev.preventDefault(); }
+    }
+    function hanasu() {
+      if (!oshiteru) { return; }
+      oshiteru = false;
+      el.pop.classList.remove('is-drag');
+      el.card.style.transform = '';
+      if (saigo - hajime > 90) { tojiru(); }
+    }
+
+    el.grab.addEventListener('touchstart', sawaru, { passive: true });
+    el.grab.addEventListener('touchmove', ugoku, { passive: false });
+    el.grab.addEventListener('touchend', hanasu);
+    el.grab.addEventListener('touchcancel', hanasu);
+    el.grab.addEventListener('mousedown', sawaru);
+    document.addEventListener('mousemove', ugoku);
+    document.addEventListener('mouseup', hanasu);
+  })();
+
   /* ---------- つなぐ ---------- */
+
+  el.close.addEventListener('click', tojiru);
+  el.popBg.addEventListener('click', tojiru);
+  el.miniOpen.addEventListener('click', hiraku);
+  el.miniPlay.addEventListener('click', function () {
+    if (el.audio.paused) { narasu(); } else { kiru(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (aita && (ev.key === 'Escape' || ev.key === 'Esc')) { tojiru(); }
+  });
 
   el.play.addEventListener('click', function () {
     if (el.audio.paused) { narasu(); } else { kiru(); }
@@ -386,6 +493,7 @@
       var p = el.audio.currentTime / d * 1000;
       el.seek.value = p;
       el.seek.style.setProperty('--p', (p / 10) + '%');
+      el.miniProg.style.width = (p / 10) + '%';
     }
   });
   el.audio.addEventListener('error', function () {
@@ -398,5 +506,5 @@
 
   tsukuru();
   nagasa();
-  erabu(0, false);     // 1曲目を出しておくだけ。鳴らすのはタップしてから
+  /* はじめは一覧だけ。曲をえらんで、はじめて再生画面が出る */
 })();

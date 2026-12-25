@@ -72,6 +72,7 @@
 
   /* ===== いま流れている曲 ===== */
   .mu-now { padding: 6px 0 2px; }
+  .mu-pop-card.mu-now { padding: 2px 18px 26px; }
 
   /* レコードとジャケット。再生中だけレコードが顔を出して回る */
   .mu-stage {
@@ -232,6 +233,112 @@
     color: #7F7299; font-size: 11px; line-height: 1.95; text-align: center;
   }
 
+  /* ===== 再生画面（ポップ） =====
+     一覧で曲をえらぶと、下からせり上がってくる。
+     とじても音は止まらない。下の小さい帯から、またひらける。
+     とじかた … つまみを下にはらう／×／うしろをタップ／Esc */
+  .mu-pop {
+    position: fixed; inset: 0; z-index: 400;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .mu-pop[hidden] { display: none; }
+  .mu-pop-bg {
+    position: absolute; inset: 0; background: rgba(8,5,14,.74);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity .28s;
+  }
+  .mu-pop.is-open .mu-pop-bg { opacity: 1; }
+
+  .mu-pop-card {
+    position: relative; width: 100%; max-width: 440px;
+    max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 2px 18px 26px;
+    border-radius: 24px 24px 0 0;
+    background: linear-gradient(180deg, #2A2048 0%, #171226 54%, #120E1C 100%);
+    box-shadow: 0 -16px 50px rgba(0,0,0,.62);
+    transform: translateY(102%);
+    transition: transform .34s cubic-bezier(.22,.9,.3,1);
+  }
+  .mu-pop.is-open .mu-pop-card { transform: translateY(0); }
+  /* 指でひっぱっている間は、指についてこさせる */
+  .mu-pop.is-drag .mu-pop-card { transition: none; }
+
+  /* つまみ。ここを下にはらうと閉じる */
+  /* レコードが右にずれて出てくると、つまみと × の上にかぶさる。
+     どちらも位置ぎめしてあるので、順番をはっきりさせておく */
+  .mu-grab {
+    position: relative; z-index: 3;
+    display: flex; justify-content: center; padding: 10px 0 4px;
+    cursor: grab; touch-action: none;
+  }
+  .mu-pop-card .mu-stage { margin-top: 8px; }
+  .mu-grab i { width: 44px; height: 5px; border-radius: 99px; background: rgba(237,231,245,.28); }
+
+  .mu-close {
+    position: absolute; top: 9px; right: 9px; width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 50%; background: rgba(23,16,42,.72);
+    color: #EDE7F5; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    z-index: 4;
+  }
+  .mu-close:active { background: rgba(237,231,245,.2); }
+
+  @media (min-width: 560px) {
+    .mu-pop { align-items: center; }
+    .mu-pop-card { border-radius: 24px; max-height: 92vh; }
+  }
+
+  /* ===== 下にずっと出ている小さい帯 ===== */
+  .mu-mini {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 320;
+    display: flex; align-items: center; gap: 4px;
+    padding: 8px 10px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    background: rgba(32,24,54,.94);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(201,166,255,.18);
+    box-shadow: 0 -8px 26px rgba(0,0,0,.42);
+    transition: transform .3s cubic-bezier(.22,.9,.3,1);
+  }
+  .mu-mini[hidden] { display: none; }
+  .mu-mini.is-away { transform: translateY(130%); }   /* ポップが出ている間は引っこむ */
+  .mu-mini-open {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
+    border: 0; background: transparent; color: inherit; font: inherit;
+    padding: 2px; cursor: pointer; text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mu-mini-art {
+    width: 40px; height: 40px; flex: 0 0 auto; border-radius: 8px;
+    object-fit: cover; background: #231A38;
+  }
+  .mu-mini-txt { min-width: 0; }
+  .mu-mini-name {
+    display: block; font-size: 13px; font-weight: 900; color: #EDE7F5;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mu-mini-by {
+    display: block; font-size: 10.5px; color: #A396BE; margin-top: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mu-mini-play {
+    width: 44px; height: 44px; flex: 0 0 auto; border: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #C9A6FF, #8A5CF0); color: #17102A;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .14s;
+  }
+  .mu-mini-play:active { transform: scale(.94); }
+  .mu-mini-bar {
+    position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: rgba(237,231,245,.12);
+  }
+  .mu-mini-bar i { display: block; height: 100%; width: 0; background: #C9A6FF; }
+
+  /* 帯にかくれないように、下を空ける */
+  body.has-mini { padding-bottom: 74px; }
+  /* ポップが出ている間、うしろは動かさない */
+  body.mu-lock { overflow: hidden; }
+
   @media (max-width: 420px) {
     .mu-h1 { font-size: 22px; }
     .mu-stage { max-width: 228px; }
@@ -269,48 +376,6 @@
       <h1 class="mu-h1">アフロ馬のうた</h1>
       <p class="mu-lead">聴きたい曲をえらぶと、その場で流れます。</p>
     </header>
-
-    <section class="mu-now" id="muNow" hidden>
-      <div class="mu-stage">
-        <div class="mu-discwrap"><div class="mu-disc"></div></div>
-        <div class="mu-jk"><img id="muArt" src="" alt=""></div>
-      </div>
-
-      <div class="mu-meta">
-        <div class="mu-name" id="muName">—</div>
-        <div class="mu-by" id="muBy"></div>
-        <div class="mu-note" id="muNote"></div>
-      </div>
-
-      <canvas class="mu-viz" id="muViz" aria-hidden="true"></canvas>
-
-      <div class="mu-seekrow">
-        <span class="mu-t" id="muCur">0:00</span>
-        <input class="mu-seek" id="muSeek" type="range" min="0" max="1000" value="0"
-               step="1" aria-label="再生位置">
-        <span class="mu-t" id="muDur">0:00</span>
-      </div>
-
-      <div class="mu-ctrl">
-        <button type="button" class="mu-sub" id="muShuf" aria-pressed="false" aria-label="ランダム">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
-          ランダム
-        </button>
-        <button type="button" class="mu-btn" id="muPrev" aria-label="前の曲">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2.5v14H7z"/><path d="M19 5.6v12.8a.6.6 0 0 1-.95.49l-8.6-6.4a.6.6 0 0 1 0-.98l8.6-6.4a.6.6 0 0 1 .95.49z"/></svg>
-        </button>
-        <button type="button" class="mu-play" id="muPlay" aria-label="再生">
-          <svg id="muPlayIcon" width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z"/></svg>
-        </button>
-        <button type="button" class="mu-btn" id="muNext" aria-label="次の曲">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 5H17v14h-2.5z"/><path d="M5 5.6v12.8a.6.6 0 0 0 .95.49l8.6-6.4a.6.6 0 0 0 0-.98l-8.6-6.4A.6.6 0 0 0 5 5.6z"/></svg>
-        </button>
-        <button type="button" class="mu-sub" id="muRep" aria-pressed="false" aria-label="くりかえし">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-          くりかえし
-        </button>
-      </div>
-    </section>
 
     <div class="mu-listhead" id="muListHead" hidden>
       <b>曲の一覧</b><span class="mu-count" id="muCount"></span>
@@ -351,6 +416,71 @@
     <div class="f-copy">© 2026–2027 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
   </div>
 </footer>
+
+<!-- いま流れている曲。一覧の上にずっと出ている小さい帯 -->
+<div class="mu-mini" id="muMini" hidden>
+  <div class="mu-mini-bar" aria-hidden="true"><i id="muMiniProg"></i></div>
+  <button type="button" class="mu-mini-open" id="muMiniOpen" aria-label="再生画面をひらく">
+    <img class="mu-mini-art" id="muMiniArt" src="" alt="">
+    <span class="mu-mini-txt">
+      <span class="mu-mini-name" id="muMiniName"></span>
+      <span class="mu-mini-by" id="muMiniBy"></span>
+    </span>
+  </button>
+  <button type="button" class="mu-mini-play" id="muMiniPlay" aria-label="再生">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path id="muMiniIcon" d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z"/></svg>
+  </button>
+</div>
+
+<!-- 再生画面。曲をえらぶと、下からせり上がってくる -->
+<div class="mu-pop" id="muPop" hidden>
+  <div class="mu-pop-bg" id="muPopBg"></div>
+  <section class="mu-pop-card mu-now" id="muNow" role="dialog" aria-modal="true" aria-label="再生中">
+    <div class="mu-grab" id="muGrab" aria-hidden="true"><i></i></div>
+    <button type="button" class="mu-close" id="muClose" aria-label="とじる">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+        <div class="mu-stage">
+          <div class="mu-discwrap"><div class="mu-disc"></div></div>
+          <div class="mu-jk"><img id="muArt" src="" alt=""></div>
+        </div>
+
+        <div class="mu-meta">
+          <div class="mu-name" id="muName">—</div>
+          <div class="mu-by" id="muBy"></div>
+          <div class="mu-note" id="muNote"></div>
+        </div>
+
+        <canvas class="mu-viz" id="muViz" aria-hidden="true"></canvas>
+
+        <div class="mu-seekrow">
+          <span class="mu-t" id="muCur">0:00</span>
+          <input class="mu-seek" id="muSeek" type="range" min="0" max="1000" value="0"
+                 step="1" aria-label="再生位置">
+          <span class="mu-t" id="muDur">0:00</span>
+        </div>
+
+        <div class="mu-ctrl">
+          <button type="button" class="mu-sub" id="muShuf" aria-pressed="false" aria-label="ランダム">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+            ランダム
+          </button>
+          <button type="button" class="mu-btn" id="muPrev" aria-label="前の曲">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2.5v14H7z"/><path d="M19 5.6v12.8a.6.6 0 0 1-.95.49l-8.6-6.4a.6.6 0 0 1 0-.98l8.6-6.4a.6.6 0 0 1 .95.49z"/></svg>
+          </button>
+          <button type="button" class="mu-play" id="muPlay" aria-label="再生">
+            <svg id="muPlayIcon" width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z"/></svg>
+          </button>
+          <button type="button" class="mu-btn" id="muNext" aria-label="次の曲">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 5H17v14h-2.5z"/><path d="M5 5.6v12.8a.6.6 0 0 0 .95.49l8.6-6.4a.6.6 0 0 0 0-.98l-8.6-6.4A.6.6 0 0 0 5 5.6z"/></svg>
+          </button>
+          <button type="button" class="mu-sub" id="muRep" aria-pressed="false" aria-label="くりかえし">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+            くりかえし
+          </button>
+        </div>
+  </section>
+</div>
 
 <audio id="muAudio" preload="metadata" playsinline></audio>
 
