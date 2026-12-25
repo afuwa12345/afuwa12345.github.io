@@ -67,22 +67,6 @@
 .hero-day b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; color: var(--gold-lt); font-size: 13.5px; }
 .hero-day:hover { border-color: var(--gold-lt); background: rgba(0,0,0,.38); }
 
-/* きょうの1本。afro.css の .tools / .trow をそのまま使って、絵だけ大きくする */
-.tools.today .trow { grid-template-columns: 56px 1fr auto; gap: 0 13px; padding: 13px 14px; }
-.tools.today .t-ico img { border-radius: 10px; }
-.tools.today .t-name { display: flex; align-items: center; gap: 7px; font-size: 16px; }
-.tools.today .t-name em {
-  font-style: normal; font-family: 'Anton', sans-serif; font-weight: 400;
-  font-size: 9.5px; letter-spacing: .12em;
-  background: #C9302B; color: #fff; border-radius: 100px; padding: 2px 7px 3px;
-}
-.t-play {
-  font-family: 'Anton', sans-serif; font-size: 13px; letter-spacing: .1em;
-  background: var(--turf-2); color: #fff; border-radius: 100px; padding: 8px 15px 9px;
-  white-space: nowrap; transition: background .16s;
-}
-.trow:hover .t-play { background: var(--turf); }
-.sec-more b { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 14px; color: var(--ink); margin: 0 2px; }
 </style>
 </head>
 <body>
@@ -113,29 +97,6 @@
   <!-- 日付と、その日の担当キャラ。中身はページ下のスクリプトが入れる -->
   <a class="hero-day" href="kyou.html"><i id="heroDate">12/25(金)</i>きょうのアフロは<b id="heroName">アフワ</b>&rarr;</a>
 </header>
-
-<!-- ▼ 足したぶん：きょうの1本 ▼
-     HTMLに書いてあるのは控え。ページ下のスクリプトが game.html を読んで
-     その日のゲームに入れかえる -->
-<section id="today">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 class="sec-ja">きょうの1本</h2>
-      <span class="sec-en">TODAY</span>
-      <a class="sec-more" href="game.html">ゲーム<b id="tCount">24</b>本ぜんぶ見る &rarr;</a>
-    </div>
-    <div class="tools today">
-      <a class="trow" id="tPlay" href="game/tobashi.html">
-        <span class="t-ico"><img id="tPlayIco" src="images/icon/tobashi.webp" alt="" width="104" height="104" decoding="async"></span>
-        <span class="t-body">
-          <b class="t-name" id="tPlayName">アフロとばし<em id="tPlayNew" hidden>NEW</em></b>
-          <i class="t-desc" id="tPlayDesc">指でうしろへひっぱって放す。空の的をねらう</i>
-        </span>
-        <span class="t-play">PLAY</span>
-      </a>
-    </div>
-  </div>
-</section>
 
 <section id="board">
   <div class="wrap">
@@ -282,98 +243,6 @@
 
 <script src="js/afro-gate.js"></script>
 <script src="js/afro-ticket.js"></script>
-<script>
-/* きょうの1本。
-   ゲームの一覧は game.html にしか無いので、そこを読んで取り出す。
-
-   ▼ どれを出すか
-     ・今日が公開日のゲームがあれば、それ（NEW が付く）
-     ・無ければ、公開ずみのゲームを日付で順ぐりに回す。
-       毎日ゲームが増えるわけではないので、新しい順だと何日も同じ1本に
-       なってしまう。ここは「今日のおすすめ」として毎日かわるようにする。
-
-   ・1日1回だけ game.html を読む。2回目からは localStorage に覚えたもの
-   ・読めなかったときは、HTMLに書いてある控えのまま出る */
-(function () {
-  var box = document.getElementById('tPlay');
-  if (!box || !window.fetch || !window.DOMParser) { return; }
-
-  var d = new Date();
-  var kyou = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) +
-             '-' + ('0' + d.getDate()).slice(-2);
-  /* 1970年から数えた日数。これを本数で割った余りで、毎日ちがう1本になる */
-  var nissu = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-  /* 選びかたを変えたら、ここの数字を上げる。
-     前の決めかたで覚えたぶんが、その日いっぱい残ってしまうため */
-  var KEY = 'afro.kyouNoIppon2';
-
-  function ireru(g) {
-    if (!g || !g.href) { return; }
-    box.setAttribute('href', g.href);
-    var ico = document.getElementById('tPlayIco');
-    if (ico && g.ico) { ico.setAttribute('src', g.ico); }
-    var n = document.getElementById('tPlayName');
-    var nw = document.getElementById('tPlayNew');
-    if (n && g.name) {
-      n.textContent = g.name;
-      if (nw) { n.appendChild(nw); }     /* textContent で消えるので入れなおす */
-    }
-    var s = document.getElementById('tPlayDesc');
-    if (s) { s.textContent = g.desc || ''; }
-    var c = document.getElementById('tCount');
-    if (c && g.kazu) { c.textContent = g.kazu; }
-    if (nw) { nw.hidden = !g.nama; }
-  }
-
-  var oboe = null;
-  try { oboe = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { oboe = null; }
-  if (oboe && oboe.hi === kyou) { ireru(oboe.g); return; }
-
-  fetch('game.html').then(function (r) {
-    if (!r.ok) { throw new Error('よめない'); }
-    return r.text();
-  }).then(function (t) {
-    var doc = new DOMParser().parseFromString(t, 'text/html');
-    var cards = doc.querySelectorAll('.game-card[data-date]');
-    var dete = [];                          /* もう公開されているぶん */
-    for (var i = 0; i < cards.length; i++) {
-      if (cards[i].getAttribute('data-date') > kyou) { continue; }
-      dete.push(cards[i]);
-    }
-    if (!dete.length) { return; }
-
-    /* 並びを固定する。ここが日によってブレると、回す順もブレる */
-    dete.sort(function (a, b) {
-      var x = a.getAttribute('data-date'), y = b.getAttribute('data-date');
-      if (x !== y) { return x < y ? -1 : 1; }
-      var p = a.getAttribute('href'), q = b.getAttribute('href');
-      return p < q ? -1 : (p > q ? 1 : 0);
-    });
-
-    /* 今日が公開日のものがあれば、それを出す。無ければ順ぐりに回す */
-    var best = null;
-    for (var j = dete.length - 1; j >= 0; j--) {
-      if (dete[j].getAttribute('data-date') === kyou) { best = dete[j]; break; }
-    }
-    var nama = best ? 1 : 0;
-    if (!best) { best = dete[nissu % dete.length]; }
-
-    var img = best.querySelector('.game-shot img');
-    var nm  = best.querySelector('.game-name');
-    var ds  = best.querySelector('.game-desc');
-    var g = {
-      href: best.getAttribute('href'),
-      ico:  img ? img.getAttribute('src') : '',
-      name: nm ? nm.textContent : '',
-      desc: ds ? ds.textContent : '',
-      kazu: dete.length,
-      nama: nama
-    };
-    ireru(g);
-    try { localStorage.setItem(KEY, JSON.stringify({ hi: kyou, g: g })); } catch (e) { /* 入らなくても困らない */ }
-  })['catch'](function () { /* 取れなければ控えのまま */ });
-})();
-</script>
 <script>
 /* 今週の記念チケットのバナー。
    afro-ticket.js の TICKETS をそのまま読む（チケットの出し入れは1か所で済む）。
