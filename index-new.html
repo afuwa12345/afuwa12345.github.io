@@ -199,12 +199,6 @@ body {
 #menu .axes > .axis:first-child > .axis-pic {
   height: 80%; max-width: 51%; opacity: 1; right: -7px; bottom: -7px;
 }
-/* 競馬の絵は 420x127 の横長（5頭の列）。たてで合わせるとつぶれるので、
-   よこ幅で合わせて、まんなかより少し上に置く */
-#menu .axes > .axis.ax-keiba > .axis-pic {
-  width: 78%; max-width: 78%; height: auto;
-  right: -8px; top: 17px; bottom: auto; transform: none;
-}
 
 /* 番号は金の丸にする。ゴーストの数字はやめ */
 #menu .axis::after {
@@ -245,6 +239,10 @@ body {
 .ax-music { --ax: linear-gradient(135deg, #D14E86, #9A2A5C); }
 #menu .axes > .axis.ax-music { grid-column: auto; min-height: 126px; }
 #menu .axes > .axis.ax-music > .axis-pic { max-width: 47%; }
+/* 競馬の絵だけ たて長（騎手が乗っているので）。たてで合わせて大きく出す */
+#menu .axes > .axis.ax-keiba > .axis-pic {
+  height: 92%; max-width: 56%; right: -3px; bottom: -3px;
+}
 @media (min-width: 620px) {
   #menu .axes:has(> :nth-child(5)) > .axis:first-child,
   #menu .axes > .axis.ax-music { min-height: 150px; }
@@ -427,7 +425,7 @@ body {
     <span class="sec-en">MENU</span>
   </div>
   <nav class="axes rise-kids" aria-label="5つの入口">
-    <a class="axis ax-keiba" href="keiba.html" data-bg="01"><img class="axis-pic" src="images/axis/keiba.webp" alt="" loading="lazy">
+    <a class="axis ax-keiba" href="keiba.html" data-bg="01"><img class="axis-pic" src="images/axis/keiba2.webp" alt="" loading="lazy">
       <span class="axis-en">KEIBA</span>
       <span class="axis-ja">競馬</span>
     </a>
