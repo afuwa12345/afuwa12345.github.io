@@ -23,6 +23,32 @@
 
 var TICKETS = [
   {
+    race: '有馬記念',
+    en: 'ARIMA KINEN',
+    grade: 'GI',
+    date: '2026-12-27',
+    place: '中山競馬場',
+    course: '芝 2500m',
+    no: 'K4253ULB',
+    until: '2026-12-26 23:59',
+    paper: 'フォト用紙L・カラー',
+    qr: 'images/ticket/2026-12-27_qr.webp',
+    pics: ['images/ticket/2026-12-27.webp']
+  },
+  {
+    race: 'ホープフルステークス',
+    en: 'HOPEFUL STAKES',
+    grade: 'GI',
+    date: '2026-12-26',
+    place: '中山競馬場',
+    course: '芝 2000m',
+    no: 'R757NGGY',
+    until: '2026-12-26 23:59',
+    paper: 'フォト用紙L・カラー',
+    qr: 'images/ticket/2026-12-26_qr.webp',
+    pics: ['images/ticket/2026-12-26.webp']
+  },
+  {
     race: '朝日杯フューチュリティステークス',
     en: 'ASAHI HAI FUTURITY STAKES',
     grade: 'GI',
@@ -130,45 +156,55 @@ var TICKETS = [
     return String(b.date).localeCompare(String(a.date));
   });
 
-  var now = list[0];
-  var done = over(now.until) || now.done === true;
+  /* 期限内のものは全部ならべる。年末のように2日つづけてGIがある週は2枚出る。
+     ぜんぶ期限切れなら、いちばん新しい1枚を「受付終了」の形で出す */
+  var ima = list.filter(function (t) { return !(over(t.until) || t.done === true); });
+  var deru = ima.length
+    ? ima.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); })
+    : [list[0]];
+
+  /* 1枚ぶん。ticket.html の上に出すほう */
+  function omote(t) {
+    var done = over(t.until) || t.done === true;
+
+    /* 絵はそのまま持っていかれないように、原寸へのリンクを張らず、
+       上に透明のふたを重ねる（長押しの「画像を保存」を出させない） */
+    var pics = (t.pics || []).map(function (p) {
+      return '<span class="tk-pic">' +
+               '<img src="' + esc(p) + '" alt="' + esc(t.race) + ' の記念チケット">' +
+               '<span class="tk-guard"></span>' +
+             '</span>';
+    }).join('');
+
+    return '<div class="tk-one">' +
+      '<div class="tk-head">' +
+        '<span class="tk-grade">' + esc(t.grade) + '</span>' +
+        '<div>' +
+          '<h2 class="tk-race">' + esc(t.race) + '</h2>' +
+          (t.en ? '<p class="tk-en">' + esc(t.en) + '</p>' : '') +
+        '</div>' +
+      '</div>' +
+      '<p class="tk-when">' + wareki(t.date) + '　' + esc(t.place) + '　' + esc(t.course) + '</p>' +
+      '<div class="tk-pics">' + pics + '</div>' +
+      '<div class="tk-print' + (done ? ' is-done' : '') + '">' +
+        (done
+          ? '<p class="tk-done">この回の受付は終わりました</p>' +
+            '<p class="tk-note">つぎの開催までお待ちください。絵は上で見られます。</p>'
+          : '<p class="tk-sub">セブン‐イレブンでプリントできます</p>' +
+            '<div class="tk-no-row">' +
+              '<span class="tk-no">' + esc(t.no) + '</span>' +
+              '<button type="button" class="tk-copy" data-no="' + esc(t.no) + '">番号をコピー</button>' +
+            '</div>' +
+            (t.qr ? '<img class="tk-qr" src="' + esc(t.qr) + '" alt="プリント予約のQRコード">' : '') +
+            '<p class="tk-until">' + until(t.until) + '</p>' +
+            '<p class="tk-paper">' + esc(t.paper) + '</p>'
+        ) +
+      '</div>' +
+    '</div>';
+  }
 
   if (box) {
-
-  /* 絵はそのまま持っていかれないように、原寸へのリンクを張らず、
-     上に透明のふたを重ねる（長押しの「画像を保存」を出させない） */
-  var pics = (now.pics || []).map(function (p, i) {
-    return '<span class="tk-pic">' +
-             '<img src="' + esc(p) + '" alt="' + esc(now.race) + ' の記念チケット">' +
-             '<span class="tk-guard"></span>' +
-           '</span>';
-  }).join('');
-
-  box.innerHTML =
-    '<div class="tk-head">' +
-      '<span class="tk-grade">' + esc(now.grade) + '</span>' +
-      '<div>' +
-        '<h2 class="tk-race">' + esc(now.race) + '</h2>' +
-        (now.en ? '<p class="tk-en">' + esc(now.en) + '</p>' : '') +
-      '</div>' +
-    '</div>' +
-    '<p class="tk-when">' + wareki(now.date) + '　' + esc(now.place) + '　' + esc(now.course) + '</p>' +
-    '<div class="tk-pics">' + pics + '</div>' +
-    '<div class="tk-print' + (done ? ' is-done' : '') + '">' +
-      (done
-        ? '<p class="tk-done">この回の受付は終わりました</p>' +
-          '<p class="tk-note">つぎの開催までお待ちください。絵は上で見られます。</p>'
-        : '<p class="tk-sub">セブン‐イレブンでプリントできます</p>' +
-          '<div class="tk-no-row">' +
-            '<span class="tk-no" id="tkNo">' + esc(now.no) + '</span>' +
-            '<button type="button" class="tk-copy" id="tkCopy">番号をコピー</button>' +
-          '</div>' +
-          (now.qr ? '<img class="tk-qr" src="' + esc(now.qr) + '" alt="プリント予約のQRコード">' : '') +
-          '<p class="tk-until">' + until(now.until) + '</p>' +
-          '<p class="tk-paper">' + esc(now.paper) + '</p>'
-      ) +
-    '</div>';
-
+    box.innerHTML = deru.map(omote).join('');
   }  /* ← 今週のぶん、ここまで */
 
   /* 右クリックと引っぱり出しを止める（絵のあるところ全部） */
@@ -184,31 +220,33 @@ var TICKETS = [
   mamoru(box);
   mamoru(all);
 
-  /* 番号をコピー */
-  var btn = document.getElementById('tkCopy');
-  if (btn) {
-    btn.addEventListener('click', function () {
-      var v = now.no;
-      var ok = function () {
-        btn.textContent = 'コピーしました';
-        setTimeout(function () { btn.textContent = '番号をコピー'; }, 1800);
-      };
-      var ng = function () {
-        /* 新しいやり方が断られたときは、古いやり方でもう一度 */
-        var ta = document.createElement('textarea');
-        ta.value = v; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-        document.body.appendChild(ta); ta.focus(); ta.select();
-        var done2 = false;
-        try { done2 = document.execCommand('copy'); } catch (e) { done2 = false; }
-        document.body.removeChild(ta);
-        btn.textContent = done2 ? 'コピーしました' : 'コピーできません';
-        setTimeout(function () { btn.textContent = '番号をコピー'; }, 1800);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(v).then(ok, ng);
-      } else { ng(); }
-    });
-  }
+  /* 番号をコピー。札が2枚ならぶ週もあるので、ボタンは全部につなぐ */
+  Array.prototype.forEach.call(
+    (box || document).querySelectorAll('.tk-copy'),
+    function (btn) {
+      btn.addEventListener('click', function () {
+        var v = btn.getAttribute('data-no') || '';
+        var modosu = function () {
+          setTimeout(function () { btn.textContent = '番号をコピー'; }, 1800);
+        };
+        var ok = function () { btn.textContent = 'コピーしました'; modosu(); };
+        var ng = function () {
+          /* 新しいやり方が断られたときは、古いやり方でもう一度 */
+          var ta = document.createElement('textarea');
+          ta.value = v; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          var done2 = false;
+          try { done2 = document.execCommand('copy'); } catch (e) { done2 = false; }
+          document.body.removeChild(ta);
+          btn.textContent = done2 ? 'コピーしました' : 'コピーできません';
+          modosu();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(v).then(ok, ng);
+        } else { ng(); }
+      });
+    }
+  );
 
   /* 「2026-12-06」→「12/6(日)」。コレクションは枚数が増えるので、
      札の中では日付をできるだけ短くする */

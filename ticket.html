@@ -55,7 +55,9 @@
   }
 
   /* ===== 今週のぶん ===== */
-  .tk-now {
+  /* 期限内のものを全部ならべる。ふだんは1枚、年末など2日つづけてGIがある週は2枚 */
+  .tk-now { display: grid; gap: 16px; }
+  .tk-one {
     background: var(--white); border: 1px solid var(--rule); border-radius: 18px;
     box-shadow: var(--sh-md); padding: 18px 16px 20px;
   }
