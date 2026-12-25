@@ -230,6 +230,26 @@ body {
   #menu .axis-en { font-size: 23px; }
 }
 
+/* ===== 6枚目：MUSIC =====
+   せまい画面では横長にして、下の段にひとつだけ残らないようにする。
+   広い画面（900px〜）は afro.css が5列にしているので、ここで3列×2段に直す */
+.ax-music { --ax: linear-gradient(135deg, #D14E86, #9A2A5C); }
+#menu .axes > .axis.ax-music { grid-column: 1 / -1; min-height: 146px; }
+#menu .axes > .axis.ax-music > .axis-pic { height: 84%; max-width: 44%; }
+#menu .axes > .axis.ax-music .axis-en,
+#menu .axes > .axis.ax-music .axis-ja { max-width: 100%; }
+@media (min-width: 620px) {
+  #menu .axes > .axis.ax-music { min-height: 168px; }
+}
+@media (min-width: 900px) {
+  #menu .axes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #menu .axes > .axis,
+  #menu .axes > .axis.ax-music,
+  #menu .axes:has(> :nth-child(5)) > .axis:first-child { min-height: 150px; }
+  #menu .axes > .axis.ax-music { grid-column: auto; }
+  #menu .axes > .axis.ax-music > .axis-pic { max-width: 51%; height: 80%; }
+}
+
 /* ===== 今週のレース =====
    ふだんは2枚たてにならぶ。広い画面では横にならべる */
 #week { padding-top: 30px; }
@@ -240,45 +260,6 @@ body {
     align-items: start; max-width: 1080px; margin: 18px auto 0;
   }
   #week .week-duo > a { margin-top: 0; max-width: none; }
-}
-
-/* ===== 暗い帯になるセクション =====
-   紙の色と暗い面を交互にして、ページに段差をつける。
-   ずっと同じ紙の上に四角が並ぶと、中身が良くても平たく見える */
-section.tband {
-  background: linear-gradient(180deg, #11402A 0%, #0C2E1E 100%);
-  color: var(--paper); padding: 26px 0 30px; margin-top: 28px;
-  border-top: 4px solid var(--gold); border-bottom: 4px solid var(--gold);
-}
-.tband .sec-ja { color: var(--paper); }
-.tband .sec-ja::before, .tband .sec-ja::after { border-top-color: var(--gold-lt); }
-.tband .sec-en { background: var(--gold-lt); color: #0C2E1E; }
-
-/* マンガの棚を、暗い面に合わせる */
-#comic .comic-grid { max-width: 460px; margin-left: auto; margin-right: auto; }
-#comic .comic-card {
-  background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16);
-  box-shadow: 0 6px 18px rgba(0,0,0,.35);
-}
-#comic .comic-thumb { background: rgba(0,0,0,.3); }
-#comic .comic-title { color: var(--paper); }
-#comic .comic-no { color: var(--gold-lt); }
-
-/* 大きい丸ボタン */
-.moreBtn {
-  display: block; width: -moz-fit-content; width: fit-content;
-  margin: 19px auto 0; text-decoration: none;
-  font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900;
-  font-size: 14px; letter-spacing: .08em;
-  color: #0C2E1E; background: var(--gold-lt);
-  border-radius: 999px; padding: 12px 28px 13px;
-  box-shadow: 0 5px 0 #8A6A12, 0 9px 18px rgba(0,0,0,.34);
-  transition: transform .1s, box-shadow .1s, background .16s;
-}
-.moreBtn:hover { background: #F2D485; }
-.moreBtn:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 #8A6A12, 0 4px 10px rgba(0,0,0,.3);
 }
 
 /* ===== 芝からクリームへの波 ===== */
@@ -458,6 +439,10 @@ section.tband {
       <span class="axis-en">SNS</span>
       <span class="axis-ja">スタンプ・グッズ</span>
     </a>
+    <a class="axis ax-music" href="music.html" data-bg="06"><img class="axis-pic" src="images/axis/music.webp" alt="" loading="lazy">
+      <span class="axis-en">MUSIC</span>
+      <span class="axis-ja">アフロ馬のうた</span>
+    </a>
   </nav>
 
     <!-- 今週の記念チケットへの導線。メニューの一番下。
@@ -493,19 +478,6 @@ section.tband {
         </span>
       </a>
     </div>
-  </div>
-</section>
-
-<!-- マンガ。暗い帯にして、紙の地とのあいだに段差をつける -->
-<section id="comic" class="tband">
-  <div class="wrap">
-    <div class="sec-head rise">
-      <h2 class="sec-ja">マンガ</h2>
-      <span class="sec-en">COMIC</span>
-    </div>
-    <!-- 中身は js/afro-comics.js が入れる。data-limit="3" で新しい3話だけ -->
-    <div class="comic-grid rise" id="comicGrid" data-limit="3"></div>
-    <a class="moreBtn rise" href="comic.html">ぜんぶ読む &rarr;</a>
   </div>
 </section>
 
@@ -597,7 +569,6 @@ section.tband {
 </script>
 
 <script src="js/afro-gate.js"></script>
-<script src="js/afro-comics.js"></script>
 <script src="js/keiko-index.js"></script>
 <script src="js/keiko-band.js"></script>
 <script src="js/afro-ticket.js"></script>
