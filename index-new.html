@@ -83,10 +83,14 @@ body {
    絵はその場に残して、芝ごと下のページが上からかぶさってくる。
    かぶさるにつれて絵は暗く沈む（下のスクリプトが濃さを変える）。 */
 .top-stage { position: relative; }
-.kv { position: sticky; top: var(--navh, 53px); z-index: 0; background: var(--turf-dk); }
+.kv { position: sticky; top: var(--navh, 53px); background: var(--turf-dk); }
 
 .turfzone {
-  position: relative; z-index: 1;
+  /* z-index は付けないこと。ここで重ね順の仕切りを作ると、
+     中にある出馬表のポップアップ（.gpop）が外に出られなくなり、
+     下のメニューの字がポップアップの上に乗ってしまう。
+     位置だけ relative にしておけば、絵より後ろの要素として上にかぶさる。 */
+  position: relative;
   background: var(--turf); color: var(--paper);
   border-top: 5px solid var(--gold);
   border-radius: 22px 22px 0 0;
