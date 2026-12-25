@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFRO Horse｜競馬ツール・初心者講座・ゲームの無料サイト</title>
+<meta name="description" content="競馬の買い目点数や馬券を計算できる無料ツールに加えて、はじめての人向けの競馬初心者講座、アフロ馬たちと遊べるゲーム、マンガ、アフロ競走馬診断。登録不要、ぜんぶ無料で使えます。">
+
+<!-- ▼▼ ここは下書きページ。本番のトップと入れかえるときに消すこと ▼▼
+     ・robots の noindex        … 検索に出さない
+     ・canonical と og:url を入れる
+     ・ファイル名を index.html にする
+     ▲▲ ここまで ▲▲ -->
+<meta name="robots" content="noindex,nofollow">
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico">
+<meta name="theme-color" content="#0D3E28">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="AFRO Horse｜競馬ツール・初心者講座・ゲームの無料サイト">
+<meta property="og:description" content="無料の競馬ツールと初心者講座、アフロ馬のゲームとマンガ。登録不要です。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8477162282751949"
+   crossorigin="anonymous"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
+<link rel="stylesheet" href="css/afro.css">
+<script>
+  /* ページを開いたら必ず一番上から表示する */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  addEventListener('load', function () {
+    if (!location.hash) window.scrollTo(0, 0);
+  });
+</script>
+
+<style>
+/* =========================================================
+   トップページだけのスタイル（ポスター型）
+   色は afro.css の変数をそのまま使う。
+   ここに書いたものは、このページにしか効かない。
+   ========================================================= */
+
+/* ---------- ヒーロー ---------- */
+.th {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(135% 95% at 74% 18%, #1E7E52 0%, rgba(30,126,82,0) 58%),
+    linear-gradient(168deg, #135136 0%, #0D3E28 54%, #082619 100%);
+  color: var(--paper);
+}
+/* 芝の筋。うっすらだけ入れて、平たさを消す */
+.th::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(101deg,
+    rgba(255,255,255,.042) 0 26px, rgba(255,255,255,0) 26px 52px);
+}
+.th-in {
+  position: relative; z-index: 1;
+  max-width: 760px; margin: 0 auto; padding: 22px 16px 20px;
+  min-height: 368px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+
+.th-eye {
+  position: relative; z-index: 3; align-self: flex-start;
+  font-family: 'Anton', sans-serif; font-size: 10.5px; letter-spacing: .26em;
+  color: var(--gold-lt); margin-bottom: 9px;
+}
+/* 題字。1行目は塗り、2行目は白フチだけ。ポスターの見出しの作り */
+.th-big {
+  position: relative; z-index: 1; margin: 0;
+  font-family: 'Anton', sans-serif; font-weight: 400;
+  font-size: clamp(58px, 21.5vw, 120px); line-height: .84; letter-spacing: .005em;
+}
+.th-big span { display: block; }
+.th-big .o {
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(247,242,227,.92);
+}
+/* 赤い線。読みこみのときに1回だけ左から走る */
+.th-slash {
+  position: absolute; z-index: 0; left: -8%; width: 116%; height: 7px;
+  top: 44%; background: #C9302B;
+  box-shadow: 0 0 20px rgba(201,48,43,.5);
+  transform-origin: left center;
+  animation: th-run .72s cubic-bezier(.2,.9,.3,1) .12s both;
+}
+@keyframes th-run {
+  from { transform: rotate(-6deg) scaleX(0); }
+  to   { transform: rotate(-6deg) scaleX(1); }
+}
+
+.th-lead {
+  position: relative; z-index: 3; margin: 15px 0 0;
+  font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+  font-size: clamp(15px, 4.5vw, 21px); line-height: 1.5;
+  text-shadow: 0 2px 12px rgba(0,0,0,.6);
+}
+/* 「きょうのアフロ」。曜日で主役が変わることの合図もかねる */
+.th-day {
+  position: relative; z-index: 3; align-self: flex-start;
+  margin-top: 13px; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; text-decoration: none;
+  color: var(--paper); background: rgba(0,0,0,.34);
+  border: 1px solid rgba(232,196,104,.45); border-radius: 999px;
+  padding: 6px 13px 7px; -webkit-tap-highlight-color: transparent;
+}
+.th-day b { font-weight: 900; color: var(--gold-lt); }
+.th-day i { font-style: normal; color: var(--gold-lt); }
+.th-day:hover { background: rgba(0,0,0,.5); border-color: var(--gold-lt); }
+
+/* 主役の1頭。文字に重なるくらい大きく出す */
+.th-chara {
+  position: absolute; z-index: 2; right: -5%; bottom: 0;
+  width: 60%; max-width: 330px; pointer-events: none;
+  animation: th-come .8s cubic-bezier(.2,.9,.3,1) both;
+}
+.th-chara img {
+  display: block; width: 100%; height: auto;
+  filter: drop-shadow(0 16px 24px rgba(0,0,0,.52));
+}
+@keyframes th-come {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- きょうの1本（ヒーローの足もと） ---------- */
+.tplay-wrap {
+  position: relative; z-index: 5;
+  background: rgba(4,20,13,.62);
+  border-top: 1px solid rgba(232,196,104,.38);
+}
+.tplay-in { max-width: 760px; margin: 0 auto; padding: 11px 16px 13px; }
+.tplay-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'Anton', sans-serif; font-size: 11px; letter-spacing: .14em;
+  color: var(--gold-lt);
+}
+.tplay-tag::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: #C9302B; box-shadow: 0 0 0 3px rgba(201,48,43,.28);
+}
+.tplay {
+  display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 11px;
+  margin-top: 8px; padding: 9px 11px; text-decoration: none; color: var(--paper);
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.14); border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .18s, border-color .18s, transform .1s;
+}
+.tplay:hover { background: rgba(255,255,255,.13); border-color: rgba(232,196,104,.5); }
+.tplay:active { transform: translateY(1px); }
+.tplay-ico { display: block; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.3); }
+.tplay-ico img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tplay-body { min-width: 0; }
+.tplay-name {
+  display: block; font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
+  font-size: 16px; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tplay-desc {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  font-style: normal; font-size: 11.5px; line-height: 1.45;
+  color: rgba(247,242,227,.76); margin-top: 2px; overflow: hidden;
+}
+.tplay-go {
+  font-family: 'Anton', sans-serif; font-size: 14px; letter-spacing: .1em;
+  color: #fff; background: #C9302B; border-radius: 999px;
+  padding: 9px 16px; white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(201,48,43,.45);
+}
+.tplay-all {
+  display: block; margin-top: 9px; text-align: right;
+  font-size: 12px; font-weight: 700; text-decoration: none;
+  color: rgba(247,242,227,.76);
+}
+.tplay-all b { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 14px; color: var(--gold-lt); margin: 0 3px; }
+.tplay-all:hover { color: var(--gold-lt); }
+
+/* ---------- 四角いボタンを2つ並べる（ツールなど） ---------- */
+.tduo { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+.tduo a {
+  display: block; padding: 13px 14px; text-decoration: none; color: var(--ink);
+  background: var(--white); border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: var(--sh-sm); transition: transform .14s, box-shadow .14s;
+}
+.tduo a:hover { transform: translateY(-2px); box-shadow: var(--sh-md); }
+.tduo b { display: block; font-size: 14px; font-weight: 900; line-height: 1.4; }
+.tduo i { display: block; font-style: normal; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+/* ---------- 出馬表。顔が柵から出るように少しだけ直す ---------- */
+#board .gate { height: clamp(210px, 57vw, 300px); }
+#board .gdoor { top: 34%; height: 40%; }
+#board .stall-name { font-size: 10.5px; }
+
+/* ---------- 読みやすさ ---------- */
+.tnote { font-size: 11.5px; color: var(--ink-dim); margin: 8px 0 0; }
+
+/* ---------- 画面が広いとき ---------- */
+@media (min-width: 720px) {
+  .th-in { min-height: 420px; padding: 30px 16px 26px; }
+  .th-chara { width: 44%; max-width: 380px; right: 0; }
+  .tplay-ico { width: 60px; height: 60px; }
+  .tplay { grid-template-columns: 60px 1fr auto; }
+}
+
+/* ---------- 動きを減らす設定の端末 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .th-slash, .th-chara { animation: none; }
+  .th-slash { transform: rotate(-6deg); }
+}
+</style>
+
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="index.html" class="nav-logo">AFRO<em>Horse</em></a>
+    <div class="nav-links">
+      <a href="keiba.html">KEIBA</a>
+      <a href="comic.html">COMIC</a>
+      <a href="game.html">GAME</a>
+      <a href="world.html">WORLD</a>
+      <a href="sns.html">SNS</a>
+    </div>
+  </div>
+</nav>
+
+<header class="th">
+  <div class="th-in">
+    <span class="th-slash" aria-hidden="true"></span>
+    <span class="th-eye">EST. 2025</span>
+    <h1 class="th-big"><span>AFRO</span><span class="o">HORSE</span></h1>
+    <p class="th-lead">馬って、<br>もっと自由でいい</p>
+    <a class="th-day" href="kyou.html">きょうのアフロは<b id="thName">アフワ</b><i>&rsaquo;</i></a>
+
+    <!-- 主役の1頭。曜日でかわる。すぐ下のスクリプトが src を入れる -->
+    <span class="th-chara">
+      <img id="thChara" alt="" width="941" height="941" fetchpriority="high" decoding="async">
+    </span>
+    <noscript>
+      <span class="th-chara"><img src="images/afuwa.webp" alt="アフワ" width="941" height="941"></span>
+    </noscript>
+  </div>
+
+  <script>
+  /* 主役の1頭を曜日で入れかえる。
+     img に src を書かずに、ここで入れる（先に別の絵を取りにいかせないため）。
+     日曜はアフワ。土曜はやんちゃアフワ。 */
+  (function () {
+    var HI = [
+      { f: 'images/afuwa.webp',    n: 'アフワ' },           /* 日 */
+      { f: 'images/afuwa.webp',    n: 'アフワ' },           /* 月 */
+      { f: 'images/buruma.webp',   n: 'ブルマ' },           /* 火 */
+      { f: 'images/chafuwa.webp',  n: 'チャフワ' },         /* 水 */
+      { f: 'images/kurofuwa.webp', n: 'クロフワ' },         /* 木 */
+      { f: 'images/ginma.webp',    n: 'ギンマ' },           /* 金 */
+      { f: 'images/yancha.webp',   n: 'やんちゃアフワ' }    /* 土 */
+    ];
+    var k = HI[new Date().getDay()] || HI[0];
+    var img = document.getElementById('thChara');
+    if (img) { img.src = k.f; img.alt = k.n; }
+    var nm = document.getElementById('thName');
+    if (nm) { nm.textContent = k.n; }
+  })();
+  </script>
+
+  <!-- きょうの1本。HTMLに書いてあるのは控え。
+       下のスクリプトが game.html を読んで、その日のゲームに入れかえる -->
+  <div class="tplay-wrap">
+    <div class="tplay-in">
+      <span class="tplay-tag">きょうの1本</span>
+      <a class="tplay" id="tPlay" href="game/tobashi.html">
+        <span class="tplay-ico"><img id="tPlayIco" src="images/icon/tobashi.webp" alt="" width="104" height="104" decoding="async"></span>
+        <span class="tplay-body">
+          <b class="tplay-name" id="tPlayName">アフロとばし</b>
+          <i class="tplay-desc" id="tPlayDesc">指でうしろへひっぱって放す。空の的をねらう</i>
+        </span>
+        <span class="tplay-go">PLAY</span>
+      </a>
+      <a class="tplay-all" href="game.html">ゲーム<b id="tCount">23</b>本ぜんぶ見る &rarr;</a>
+    </div>
+  </div>
+</header>
+
+<section id="week">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-ja">今週の競馬</h2>
+      <span class="sec-en">THIS WEEK</span>
+      <a class="sec-more" href="keiba.html">競馬ページ &rarr;</a>
+    </div>
+
+    <!-- 今週の重賞分析。帯のレース名は js/keiko-band.js が入れる -->
+    <a class="kkband" href="keiko.html">
+      <img class="kkband-pic" src="images/keiko/banner.webp" alt="今週の重賞分析を見る" loading="lazy" decoding="async" width="1400" height="467">
+      <span class="kkband-bar">
+        <b class="kkband-race" id="kkBandRace">今週の重賞</b>
+        <i class="kkband-when">過去10年のデータ</i>
+        <span class="kkband-go">見る &rarr;</span>
+      </span>
+    </a>
+
+    <!-- 今週の記念チケット。受付が終わっている週は、下のスクリプトが出さない -->
+    <a class="tkband" id="tkBand" href="ticket.html" hidden>
+      <img class="tkband-pic" src="images/ticket/banner.webp" alt="今週の記念チケットはこちら" loading="lazy" decoding="async" width="1400" height="467">
+      <span class="tkband-bar">
+        <b class="tkband-race" id="tkBandRace"></b>
+        <i class="tkband-when" id="tkBandWhen"></i>
+        <span class="tkband-go">印刷する &rarr;</span>
+      </span>
+    </a>
+
+    <div class="tduo">
+      <a href="tool/calc.html"><b>買い目点数ツール</b><i>点数と金額を一瞬で計算</i></a>
+      <a href="koza.html"><b>競馬初心者講座</b><i>全4回＋用語辞典</i></a>
+      <a href="tool/baken_sim.html"><b>馬券メーカー</b><i>本物そっくりの馬券画像</i></a>
+      <a href="schedule.html"><b>年間スケジュール</b><i>重賞の日程をまとめて</i></a>
+    </div>
+  </div>
+</section>
+
+<section id="comic">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-ja">マンガ</h2>
+      <span class="sec-en">COMIC</span>
+      <a class="sec-more" href="comic.html">ぜんぶ読む &rarr;</a>
+    </div>
+    <div class="comic-grid" id="comicGrid" data-limit="3"></div>
+  </div>
+</section>
+
+<section id="board">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-ja">出馬表</h2>
+      <span class="sec-en">LINEUP</span>
+    </div>
+    <div class="board" id="gateBoard">
+      <div class="gate">
+        <button class="stall" type="button" data-c="afuwa" aria-pressed="false">
+          <span class="stall-no">1</span>
+          <span class="stall-tap">裏</span>
+          <span class="stall-pic">
+            <img class="front" src="images/afuwa.webp" alt="アフワ">
+            <img class="back" src="images/yancha.webp" alt="やんちゃアフワ">
+          </span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">アフワ</span>
+        </button>
+        <button class="stall" type="button" data-c="buruma" aria-pressed="false">
+          <span class="stall-no">2</span>
+          <span class="stall-pic"><img src="images/buruma.webp" alt="ブルマ"></span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">ブルマ</span>
+        </button>
+        <button class="stall" type="button" data-c="chafuwa" aria-pressed="false">
+          <span class="stall-no">3</span>
+          <span class="stall-pic"><img src="images/chafuwa.webp" alt="チャフワ"></span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">チャフワ</span>
+        </button>
+        <button class="stall" type="button" data-c="kuro" aria-pressed="false">
+          <span class="stall-no">4</span>
+          <span class="stall-pic"><img src="images/kurofuwa.webp" alt="クロフワ"></span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">クロフワ</span>
+        </button>
+        <button class="stall" type="button" data-c="ginma" aria-pressed="false">
+          <span class="stall-no">5</span>
+          <span class="stall-pic"><img src="images/ginma.webp" alt="ギンマ"></span>
+          <span class="gdoor"><i></i><i></i></span>
+          <span class="stall-name">ギンマ</span>
+        </button>
+      </div>
+    </div>
+    <p class="sec-hint">押すと、その馬がゲートから飛び出します</p>
+
+    <!-- キャラを押すと、ゲートから飛び出してくる -->
+    <div class="gpop" id="gPop" hidden>
+      <img class="gpop-fly" id="pFly" src="" alt="" aria-hidden="true">
+      <div class="gpop-card" role="dialog" aria-modal="true" aria-labelledby="pName">
+        <button class="gpop-x" type="button" id="gPopX" aria-label="とじる">&times;</button>
+        <div class="gpop-pic"><img id="pPic" src="" alt=""></div>
+        <div class="gpop-body">
+          <div class="pane-head">
+            <span class="pane-name" id="pName">アフワ</span>
+            <span class="pane-en" id="pEn">AFUWA</span>
+          </div>
+          <div class="pane-tags" id="pTags"></div>
+          <p class="pane-copy" id="pCopy"></p>
+          <p class="pane-desc" id="pDesc"></p>
+          <button class="flip-btn" type="button" id="flipBtn" aria-pressed="false">⚡ 裏の顔に切り替える</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="world">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-ja">つくる・しらべる</h2>
+      <span class="sec-en">AFRO WORLD</span>
+      <a class="sec-more" href="world.html">一覧 &rarr;</a>
+    </div>
+    <div class="tools icons">
+      <a class="trow" href="maker.html">
+        <span class="t-ico"><img src="images/tool_icon/maker.webp" alt="" loading="lazy"></span>
+        <span class="t-body"><span class="t-name">アフロ馬メーカー</span><span class="t-desc">色も顔も選んで、自分だけの1頭をつくる</span></span>
+        <span class="t-arrow">&rsaquo;</span>
+      </a>
+      <a class="trow" href="type16.html">
+        <span class="t-ico"><img src="images/tool_icon/type16.webp" alt="" loading="lazy"></span>
+        <span class="t-body"><span class="t-name">アフロ競走馬診断</span><span class="t-desc">30問でわかる、あなたに似た競走馬</span></span>
+        <span class="t-arrow">&rsaquo;</span>
+      </a>
+      <a class="trow" href="kyou.html">
+        <span class="t-ico"><img src="images/tool_icon/kyou.webp" alt="" loading="lazy"></span>
+        <span class="t-body"><span class="t-name">今日のアフロ</span><span class="t-desc">きょうの担当と、ラッキー枠番・馬番</span></span>
+        <span class="t-arrow">&rsaquo;</span>
+      </a>
+      <a class="trow" href="afrohorse_characters.html">
+        <span class="t-ico"><img src="images/tool_icon/chara.webp" alt="" loading="lazy"></span>
+        <span class="t-body"><span class="t-name">キャラクター紹介</span><span class="t-desc">6頭のくわしいプロフィール</span></span>
+        <span class="t-arrow">&rsaquo;</span>
+      </a>
+      <a class="trow" href="sns.html">
+        <span class="t-ico"><img src="images/sns/goods.webp" alt="" loading="lazy"></span>
+        <span class="t-body"><span class="t-name">スタンプ・グッズ</span><span class="t-desc">アフロ馬を連れて帰る</span></span>
+        <span class="t-arrow">&rsaquo;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-logo">AFRO<em>Horse</em></div>
+    <div class="f-tag">WIN WITH STYLE</div>
+    <div class="f-links">
+      <a href="keiba.html">競馬</a>
+      <a href="comic.html">マンガ</a>
+      <a href="game.html">あそぶ</a>
+      <a href="world.html">アフロワールド</a>
+      <a href="sns.html">スタンプ・グッズ</a>
+      <a href="about.html">運営者情報</a>
+      <a href="contact.html">お問い合わせ</a>
+      <a href="privacy.html">プライバシー</a>
+      <a href="terms.html">利用規約</a>
+      <a href="disclaimer.html">免責事項</a>
+    </div>
+    <div class="f-copy">© 2026–2027 AFRO Horse.　※エンタメ目的のサイトです。馬券の購入は自己責任でお願いします。</div>
+  </div>
+</footer>
+
+<script src="js/afro-gate.js"></script>
+<script src="js/afro-comics.js"></script>
+<script src="js/keiko-index.js"></script>
+<script src="js/keiko-band.js"></script>
+<script src="js/afro-ticket.js"></script>
+<script>
+/* 今週の記念チケットの帯。
+   afro-ticket.js の TICKETS をそのまま読む（チケットの出し入れは1か所で済む）。
+   期限を過ぎた週や done の週は、帯ごと出さない。
+   ※ afro-ticket.js 本体は #tkNow / #tkAll が無いページでは何もしない */
+(function () {
+  var band = document.getElementById('tkBand');
+  if (!band || typeof TICKETS === 'undefined' || !TICKETS.length) { return; }
+
+  var now = TICKETS.slice().sort(function (a, b) {
+    return String(b.date).localeCompare(String(a.date));
+  })[0];
+
+  function over(s) {
+    var m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) { return false; }
+    return Date.now() > new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+  }
+  if (now.done === true || over(now.until)) { return; }
+
+  var u = String(now.until || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  document.getElementById('tkBandRace').textContent = now.race;
+  document.getElementById('tkBandWhen').textContent =
+    u ? (+u[2]) + '月' + (+u[3]) + '日 ' + u[4] + ':' + u[5] + ' まで' : '';
+  band.hidden = false;
+})();
+</script>
+<script>
+/* きょうの1本。
+   ゲームの一覧は game.html にしか無いので、そこを読んで取り出す。
+   ・公開日(data-date)が今日までのうち、いちばん新しいものを選ぶ
+     （game.html の「きょうの1本」と同じ決めかた）
+   ・1日1回だけ読む。2回目からは localStorage に覚えたものを使う
+   ・読めなかったときは、HTMLに書いてある控えのまま出る */
+(function () {
+  var box = document.getElementById('tPlay');
+  if (!box || !window.fetch || !window.DOMParser) { return; }
+
+  var d = new Date();
+  var kyou = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) +
+             '-' + ('0' + d.getDate()).slice(-2);
+  var KEY = 'afro.kyouNoIppon';
+
+  function ireru(g) {
+    if (!g || !g.href) { return; }
+    box.setAttribute('href', g.href);
+    var ico = document.getElementById('tPlayIco');
+    if (ico && g.ico) { ico.setAttribute('src', g.ico); }
+    var n = document.getElementById('tPlayName');
+    if (n && g.name) { n.textContent = g.name; }
+    var s = document.getElementById('tPlayDesc');
+    if (s) { s.textContent = g.desc || ''; }
+    var c = document.getElementById('tCount');
+    if (c && g.kazu) { c.textContent = g.kazu; }
+  }
+
+  var oboe = null;
+  try { oboe = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { oboe = null; }
+  if (oboe && oboe.hi === kyou) { ireru(oboe.g); return; }
+
+  fetch('game.html').then(function (r) {
+    if (!r.ok) { throw new Error('よめない'); }
+    return r.text();
+  }).then(function (t) {
+    var doc = new DOMParser().parseFromString(t, 'text/html');
+    var cards = doc.querySelectorAll('.game-card[data-date]');
+    var best = null, kazu = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var hi = cards[i].getAttribute('data-date');
+      if (hi > kyou) { continue; }          /* まだ公開日が来ていない分 */
+      kazu++;
+      if (!best || hi > best.getAttribute('data-date')) { best = cards[i]; }
+    }
+    if (!best) { return; }
+    var img = best.querySelector('.game-shot img');
+    var nm  = best.querySelector('.game-name');
+    var ds  = best.querySelector('.game-desc');
+    var g = {
+      href: best.getAttribute('href'),
+      ico:  img ? img.getAttribute('src') : '',
+      name: nm ? nm.textContent : '',
+      desc: ds ? ds.textContent : '',
+      kazu: kazu
+    };
+    ireru(g);
+    try { localStorage.setItem(KEY, JSON.stringify({ hi: kyou, g: g })); } catch (e) { /* 入らなくても困らない */ }
+  })['catch'](function () { /* 取れなければ控えのまま */ });
+})();
+</script>
+</body>
+</html>
