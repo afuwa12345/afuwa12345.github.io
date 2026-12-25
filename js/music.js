@@ -362,12 +362,33 @@
      とじても音は止めない。下の小さい帯から、またひらける。 */
 
   var aita = false;
+  var modorisaki = 0;   /* ポップを出したときの、ページの位置 */
+
+  /* うしろを動かなくする。body ごと貼りつけてしまう */
+  function tometeoku() {
+    modorisaki = window.pageYOffset || document.documentElement.scrollTop || 0;
+    document.body.style.top = (-modorisaki) + 'px';
+    /* パソコンでは、スクロールバーが消えたぶん中身が右にずれる。
+       同じはばを足して、ずれないようにしておく */
+    var sukima = window.innerWidth - document.documentElement.clientWidth;
+    if (sukima > 0) { document.body.style.paddingRight = sukima + 'px'; }
+    document.documentElement.classList.add('mu-lock');
+    document.body.classList.add('mu-lock');
+  }
+
+  function modosu() {
+    document.documentElement.classList.remove('mu-lock');
+    document.body.classList.remove('mu-lock');
+    document.body.style.top = '';
+    document.body.style.paddingRight = '';
+    window.scrollTo(0, modorisaki);
+  }
 
   function hiraku() {
     if (aita) { return; }
     aita = true;
     el.pop.hidden = false;
-    document.body.classList.add('mu-lock');
+    tometeoku();
     /* hidden を外したそのフレームで class を足すと、せり上がりが出ない */
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -385,7 +406,7 @@
     el.pop.classList.remove('is-open', 'is-drag');
     el.card.style.transform = '';
     el.mini.classList.remove('is-away');
-    document.body.classList.remove('mu-lock');
+    modosu();
 
     var owari = function () {
       el.card.removeEventListener('transitionend', owari);

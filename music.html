@@ -303,6 +303,7 @@
   .mu-pop[hidden] { display: none; }
   .mu-pop-bg {
     position: absolute; inset: 0; background: rgba(8,5,14,.74);
+    touch-action: none;
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     opacity: 0; transition: opacity .28s;
   }
@@ -406,8 +407,15 @@
 
   /* 帯にかくれないように、下を空ける */
   body.has-mini { padding-bottom: 74px; }
-  /* ポップが出ている間、うしろは動かさない */
-  body.mu-lock { overflow: hidden; }
+  /* ポップが出ている間、うしろは動かさない。
+     ページを動かしているのは body ではなく html なので、
+     body だけ overflow:hidden にしても うしろがスクロールしてしまう。
+     body ごと貼りつけて（position:fixed）止める。もどすときの
+     位置は、js が top に入れておいた分で合わせる */
+  html.mu-lock { overflow: hidden; }
+  body.mu-lock {
+    position: fixed; left: 0; right: 0; width: 100%; overflow: hidden;
+  }
 
   @media (max-width: 380px) {
     .mu-rowjk { width: 90px; height: 90px; }
