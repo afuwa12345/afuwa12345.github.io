@@ -154,6 +154,11 @@
   content: ''; width: 7px; height: 7px; border-radius: 50%;
   background: #C9302B; box-shadow: 0 0 0 3px rgba(201,48,43,.28);
 }
+/* 今日が公開日のゲームのときだけ出る */
+.tplay-tag b {
+  font-family: 'Anton', sans-serif; font-weight: 400; font-size: 10px; letter-spacing: .12em;
+  color: #fff; background: #C9302B; border-radius: 3px; padding: 2px 6px 3px; margin-left: 3px;
+}
 .tplay {
   display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 11px;
   margin-top: 8px; padding: 9px 11px; text-decoration: none; color: var(--paper);
@@ -284,7 +289,7 @@
        下のスクリプトが game.html を読んで、その日のゲームに入れかえる -->
   <div class="tplay-wrap">
     <div class="tplay-in">
-      <span class="tplay-tag">きょうの1本</span>
+      <span class="tplay-tag">きょうの1本<b id="tPlayNew" hidden>NEW</b></span>
       <a class="tplay" id="tPlay" href="game/tobashi.html">
         <span class="tplay-ico"><img id="tPlayIco" src="images/icon/tobashi.webp" alt="" width="104" height="104" decoding="async"></span>
         <span class="tplay-body">
@@ -505,9 +510,14 @@
 <script>
 /* きょうの1本。
    ゲームの一覧は game.html にしか無いので、そこを読んで取り出す。
-   ・公開日(data-date)が今日までのうち、いちばん新しいものを選ぶ
-     （game.html の「きょうの1本」と同じ決めかた）
-   ・1日1回だけ読む。2回目からは localStorage に覚えたものを使う
+
+   ▼ どれを出すか
+     ・今日が公開日のゲームがあれば、それ（NEW が付く）
+     ・無ければ、公開ずみのゲームを日付で順ぐりに回す。
+       毎日ゲームが増えるわけではないので、新しい順だと何日も同じ1本に
+       なってしまう。ここは「今日のおすすめ」として毎日かわるようにする。
+
+   ・1日1回だけ game.html を読む。2回目からは localStorage に覚えたもの
    ・読めなかったときは、HTMLに書いてある控えのまま出る */
 (function () {
   var box = document.getElementById('tPlay');
@@ -516,6 +526,8 @@
   var d = new Date();
   var kyou = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) +
              '-' + ('0' + d.getDate()).slice(-2);
+  /* 1970年から数えた日数。これを本数で割った余りで、毎日ちがう1本になる */
+  var nissu = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   var KEY = 'afro.kyouNoIppon';
 
   function ireru(g) {
@@ -529,6 +541,8 @@
     if (s) { s.textContent = g.desc || ''; }
     var c = document.getElementById('tCount');
     if (c && g.kazu) { c.textContent = g.kazu; }
+    var nw = document.getElementById('tPlayNew');
+    if (nw) { nw.hidden = !g.nama; }
   }
 
   var oboe = null;
@@ -541,14 +555,29 @@
   }).then(function (t) {
     var doc = new DOMParser().parseFromString(t, 'text/html');
     var cards = doc.querySelectorAll('.game-card[data-date]');
-    var best = null, kazu = 0;
+    var dete = [];                          /* もう公開されているぶん */
     for (var i = 0; i < cards.length; i++) {
-      var hi = cards[i].getAttribute('data-date');
-      if (hi > kyou) { continue; }          /* まだ公開日が来ていない分 */
-      kazu++;
-      if (!best || hi > best.getAttribute('data-date')) { best = cards[i]; }
+      if (cards[i].getAttribute('data-date') > kyou) { continue; }
+      dete.push(cards[i]);
     }
-    if (!best) { return; }
+    if (!dete.length) { return; }
+
+    /* 並びを固定する。ここが日によってブレると、回す順もブレる */
+    dete.sort(function (a, b) {
+      var x = a.getAttribute('data-date'), y = b.getAttribute('data-date');
+      if (x !== y) { return x < y ? -1 : 1; }
+      var p = a.getAttribute('href'), q = b.getAttribute('href');
+      return p < q ? -1 : (p > q ? 1 : 0);
+    });
+
+    /* 今日が公開日のものがあれば、それを出す。無ければ順ぐりに回す */
+    var best = null;
+    for (var j = dete.length - 1; j >= 0; j--) {
+      if (dete[j].getAttribute('data-date') === kyou) { best = dete[j]; break; }
+    }
+    var nama = best ? 1 : 0;
+    if (!best) { best = dete[nissu % dete.length]; }
+
     var img = best.querySelector('.game-shot img');
     var nm  = best.querySelector('.game-name');
     var ds  = best.querySelector('.game-desc');
@@ -557,7 +586,8 @@
       ico:  img ? img.getAttribute('src') : '',
       name: nm ? nm.textContent : '',
       desc: ds ? ds.textContent : '',
-      kazu: kazu
+      kazu: dete.length,
+      nama: nama
     };
     ireru(g);
     try { localStorage.setItem(KEY, JSON.stringify({ hi: kyou, g: g })); } catch (e) { /* 入らなくても困らない */ }
