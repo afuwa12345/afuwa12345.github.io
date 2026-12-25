@@ -48,8 +48,8 @@
 
 <style>
 /* ============================================================
-   下書きで足したぶんだけ。出馬表やメニューの作りはさわっていない。
-   使っている色・角の丸み・影は、ぜんぶ afro.css のものをそのまま。
+   下書きで足したぶんだけ。出馬表やメニューの中身はさわっていない。
+   色・角の丸み・影は、ぜんぶ afro.css のものをそのまま使う。
    ============================================================ */
 
 /* 地を無地にしない。うすい蹄鉄＋アフロ＋星の柄をしきつめる */
@@ -62,26 +62,29 @@ body {
 
 /* ===== キービジュアル =====
    題字は画像の中に描いてある。コードで文字を乗せない。 */
-.kv { position: relative; }
+.kv { position: relative; line-height: 0; }
 .kv-h1 {                     /* 検索向けの見出し。画面には出さない */
   position: absolute; width: 1px; height: 1px;
   margin: 0; padding: 0; overflow: hidden; white-space: nowrap;
   clip-path: inset(50%);
 }
 .kv-pic { display: block; }
-.kv-pic img { display: block; width: 100%; height: auto; }
-
-/* 絵のすぐ下の帯。絵の下端が芝なので、同じ緑でつなぐ */
-.kv-under {
-  background: var(--turf);
+.kv-pic img {
+  display: block; width: 100%; height: auto;
+  max-height: 92vh; object-fit: cover; object-position: 50% 28%;
   border-bottom: 5px solid var(--gold);
-  padding: 12px 16px 14px;
-  text-align: center;
 }
+
+/* ===== 芝のゾーン =====
+   絵の下端の芝から、そのまま出馬表までつづく一枚の緑。
+   ここで切らないから「画像を貼っただけ」に見えない */
+.turfzone { background: var(--turf); color: var(--paper); }
+.kv-under { padding: 13px 16px 0; text-align: center; }
 .kv-sub {
   margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: .14em;
   color: rgba(247,242,227,.92);
 }
+.turfzone #board { padding: 18px 0 4px; }
 
 /* 日付と、その日の担当キャラ */
 .hero-day {
@@ -98,13 +101,41 @@ body {
 .hero-day b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; color: var(--gold-lt); font-size: 13.5px; }
 .hero-day:hover { border-color: var(--gold-lt); background: rgba(0,0,0,.38); }
 
-/* 広い画面では、絵を中央に置いて、左右に柄を見せる。
-   画面の高さに合わせて幅を抑える（絵を切らずに、たて幅を出しすぎない） */
+/* ===== 芝からクリームへの波 ===== */
+.wave { display: block; width: 100%; height: 46px; margin-top: -1px; }
+.wave .w-turf { fill: var(--turf); }
+.wave .w-gold { fill: var(--gold); }
+
+/* ===== 見出し =====
+   細い線＋小さい左寄せをやめて、まんなかに大きく出す。
+   日本語を大きく、下に英字のピル、左右に点線。 */
+.sec-head {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  margin-bottom: 15px;
+}
+.sec-head::after { content: none; }
+.sec-ja { position: relative; font-size: 22px; line-height: 1.3; }
+.sec-ja::before, .sec-ja::after {
+  content: ''; position: absolute; top: 54%; width: 30px;
+  border-top: 3px dotted var(--gold);
+}
+.sec-ja::before { right: calc(100% + 13px); }
+.sec-ja::after  { left:  calc(100% + 13px); }
+.sec-en {
+  background: var(--gold); color: var(--paper);
+  border-radius: 100px; padding: 4px 13px; font-size: 10px; line-height: 1;
+}
+
+/* 芝の上の見出しは明るい色で */
+.turfzone .sec-ja { color: var(--paper); }
+.turfzone .sec-ja::before, .turfzone .sec-ja::after { border-top-color: var(--gold-lt); }
+.turfzone .sec-en { background: var(--gold-lt); color: var(--turf-dk); }
+
+#menu { padding-top: 6px; }
+
 @media (min-width: 760px) {
-  .kv { padding: 18px 16px 24px; }
-  .kv-pic, .kv-under { max-width: min(980px, 86vh); margin-left: auto; margin-right: auto; }
-  .kv-pic img { border-radius: 16px 16px 0 0; }
-  .kv-under { border-radius: 0 0 16px 16px; border-bottom: none; box-shadow: var(--sh-md); }
+  .sec-ja { font-size: 26px; }
+  .wave { height: 62px; }
 }
 </style>
 </head>
@@ -129,12 +160,16 @@ body {
     <img src="images/top/kv_sp.webp" alt="AFRO HORSE アフロ馬たちが芝を走ってくるところ"
          width="1024" height="1536" fetchpriority="high" decoding="async">
   </picture>
+</header>
+
+<!-- 絵の下から出馬表までを、ひとつづきの芝にする。
+     ここで切らないことで「画像を貼っただけ」に見えなくなる -->
+<div class="turfzone">
   <div class="kv-under">
     <p class="kv-sub">馬って、もっと自由でいい</p>
     <!-- 日付と、その日の担当キャラ。中身はページ下のスクリプトが入れる -->
     <a class="hero-day" href="kyou.html"><i id="heroDate">12/25(金)</i>きょうのアフロは<b id="heroName">アフワ</b>&rarr;</a>
   </div>
-</header>
 
 <section id="board">
   <div class="wrap">
@@ -202,6 +237,13 @@ body {
     </div>
   </div>
 </section>
+</div><!-- /turfzone -->
+
+<!-- 芝からクリームの地へ、まるくつなぐ -->
+<svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path class="w-gold" d="M0 0 H1440 V16 C1150 54, 980 62, 720 50 C470 39, 250 8, 0 28 Z"/>
+  <path class="w-turf" d="M0 0 H1440 V10 C1150 48, 980 56, 720 44 C470 33, 250 2, 0 22 Z"/>
+</svg>
 
 <section id="menu">
 <div class="wrap">
