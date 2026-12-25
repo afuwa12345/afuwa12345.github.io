@@ -669,7 +669,9 @@ section.tband {
              '-' + ('0' + d.getDate()).slice(-2);
   /* 1970年から数えた日数。これを本数で割った余りで、毎日ちがう1本になる */
   var nissu = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-  var KEY = 'afro.kyouNoIppon';
+  /* 選びかたを変えたら、ここの数字を上げる。
+     前の決めかたで覚えたぶんが、その日いっぱい残ってしまうため */
+  var KEY = 'afro.kyouNoIppon2';
 
   function ireru(g) {
     if (!g || !g.href) { return; }
