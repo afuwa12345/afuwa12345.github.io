@@ -77,7 +77,7 @@ body { background: var(--pb-paper); color: var(--pb-ink); }
 /* ============================================================
    ヒーロー
    ============================================================ */
-.pb-hero { background: var(--pb-paper); position: relative; }
+.pb-hero { background: var(--pb-paper); position: relative; overflow: hidden; }
 
 /* 日付の入った黒い柱。レースプログラムの表紙の作り */
 .pb-strip {
@@ -86,40 +86,44 @@ body { background: var(--pb-paper); color: var(--pb-ink); }
 }
 .pb-strip .pb-wrap {
   display: flex; align-items: center; justify-content: space-between;
-  padding-top: 8px; padding-bottom: 8px;
+  padding-top: 6px; padding-bottom: 7px;
+}
+.pb-strip .free {
+  font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11px; letter-spacing: .06em;
+  color: #CFC9B8;
 }
 .pb-strip i { font-style: normal; color: var(--pb-gold); }
 
-.pb-hero-in { position: relative; padding-top: 18px; padding-bottom: 6px; }
+.pb-hero-in { position: relative; padding-top: 13px; padding-bottom: 2px; }
 
 .pb-big {
-  margin: 12px 0 0; position: relative; z-index: 2;
+  margin: 9px 0 0; position: relative; z-index: 2;
   font-family: 'Anton', sans-serif; font-weight: 400;
-  font-size: clamp(52px, 18vw, 100px); line-height: .82; letter-spacing: -.012em;
+  font-size: clamp(44px, 14.5vw, 84px); line-height: .82; letter-spacing: -.012em;
   color: var(--pb-green);
 }
 .pb-big span { display: block; }
 .pb-big .r { color: var(--pb-red); }
 
 .pb-lead {
-  margin: 13px 0 0; position: relative; z-index: 2;
+  margin: 10px 0 0; position: relative; z-index: 2;
   font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
-  font-size: clamp(15px, 4.6vw, 19px); line-height: 1.6;
-  max-width: 58%;
+  font-size: clamp(14px, 4.2vw, 18px); line-height: 1.55;
+  max-width: 60%;
 }
 
 /* 枠番の色みほん。飾りだけど、競馬の話だと一目で伝わる */
-.pb-waku { display: flex; gap: 4px; margin: 15px 0 0; position: relative; z-index: 2; }
+.pb-waku { display: flex; gap: 4px; margin: 12px 0 0; position: relative; z-index: 2; }
 .pb-waku b {
-  width: 27px; height: 27px; border: 2px solid var(--pb-ink); border-radius: 3px;
+  width: 24px; height: 24px; border: 2px solid var(--pb-ink); border-radius: 3px;
   display: grid; place-items: center;
-  font-family: 'Anton', sans-serif; font-weight: 400; font-size: 14px;
+  font-family: 'Anton', sans-serif; font-weight: 400; font-size: 13px;
 }
 
 .pb-stats {
-  margin: 15px 0 0; padding-top: 8px; border-top: 2px solid var(--pb-ink);
-  position: relative; z-index: 2;
-  display: flex; flex-wrap: wrap; gap: 3px 14px; align-items: baseline;
+  margin: 12px 0 0; padding-top: 7px; border-top: 2px solid var(--pb-ink);
+  position: relative; z-index: 2; max-width: 60%;
+  display: flex; flex-wrap: wrap; gap: 3px 13px; align-items: baseline;
   font-family: 'Anton', sans-serif; font-size: 12px; letter-spacing: .14em;
   color: var(--pb-ink2);
 }
@@ -129,10 +133,10 @@ body { background: var(--pb-paper); color: var(--pb-ink); }
 /* きょうのアフロ。角は丸めず、黒いベタ影をつける */
 .pb-day {
   display: inline-flex; align-items: center; gap: 8px;
-  margin: 16px 0 0; position: relative; z-index: 2;
+  margin: 12px 0 0; position: relative; z-index: 2;
   background: var(--pb-ink); color: var(--pb-paper);
   border: 2px solid var(--pb-ink); border-radius: 2px;
-  padding: 8px 13px 9px; text-decoration: none;
+  padding: 7px 12px 8px; text-decoration: none;
   font-size: 12.5px; box-shadow: 4px 4px 0 rgba(21,17,12,.22);
 }
 .pb-day b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; color: var(--pb-gold); font-size: 14px; }
@@ -141,8 +145,8 @@ body { background: var(--pb-paper); color: var(--pb-ink); }
 
 /* 主役の1頭。切り抜きのまま紙の上に置く */
 .pb-chara {
-  position: absolute; z-index: 1; right: -4%; bottom: 0;
-  width: 54%; max-width: 268px; height: auto; pointer-events: none;
+  position: absolute; z-index: 1; right: 0; bottom: 0;
+  width: 47%; max-width: 208px; height: auto; pointer-events: none;
   animation: pb-in .6s cubic-bezier(.2,.9,.3,1) both;
 }
 @keyframes pb-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -151,7 +155,7 @@ body { background: var(--pb-paper); color: var(--pb-ink); }
 /* ============================================================
    きょうの1本
    ============================================================ */
-.pb-today { padding: 20px 0 0; }
+.pb-today { padding-top: 17px; }   /* 左右は .pb-wrap の16pxをそのまま使う */
 .pb-today-tag {
   display: flex; align-items: baseline; gap: 9px;
   font-family: 'Anton', sans-serif; font-size: 12px; letter-spacing: .2em;
@@ -354,10 +358,19 @@ footer .f-links a { color: #CFC9B8; }
 footer .f-links a:hover { color: var(--pb-gold); }
 footer .f-copy { color: #8B8577; }
 
+/* ---------- 画面がとても狭いとき（iPhone SE など） ----------
+   数字の行が2行に折れてキャラとぶつかるので、ここだけ詰める */
+@media (max-width: 359px) {
+  .pb-stats { max-width: 54%; font-size: 11px; gap: 3px 10px; }
+  .pb-stats b { font-size: 13.5px; }
+  .pb-chara { width: 42%; }
+}
+
 /* ---------- 画面が広いとき ---------- */
 @media (min-width: 600px) {
   .pb-lead { max-width: 52%; }
-  .pb-chara { width: 44%; max-width: 300px; right: 2%; }
+  .pb-stats { max-width: 54%; }
+  .pb-chara { width: 40%; max-width: 270px; right: 1%; }
   .pb-colhead, #board .stall { grid-template-columns: 36px 62px 1fr 16px; }
   #board .stall-no { width: 36px; height: 36px; font-size: 18px; }
   #board .stall-pic { width: 62px; height: 62px; }
@@ -384,7 +397,7 @@ footer .f-copy { color: #8B8577; }
 
   <!-- 黒い柱。右の日付は下のスクリプトが入れる -->
   <div class="pb-strip">
-    <div class="pb-wrap"><span>AFRO HORSE</span><i id="pbDate">EST. 2025</i></div>
+    <div class="pb-wrap"><span class="free">登録不要・ぜんぶ無料</span><i id="pbDate">EST. 2025</i></div>
   </div>
 
   <div class="pb-wrap pb-hero-in">
@@ -392,7 +405,7 @@ footer .f-copy { color: #8B8577; }
     <div class="pb-rule-r"></div>
 
     <h1 class="pb-big"><span>AFRO</span><span class="r">HORSE</span></h1>
-    <p class="pb-lead">馬って、<br>もっと自由でいい</p>
+    <p class="pb-lead">馬って、もっと自由でいい</p>
 
     <div class="pb-waku" aria-hidden="true">
       <b style="background:#FFFFFF">1</b>
@@ -405,7 +418,7 @@ footer .f-copy { color: #8B8577; }
     <div class="pb-stats">
       <span>GAME <b id="pbGame">24</b></span>
       <span>COMIC <b id="pbComic">26</b></span>
-      <span class="ja">登録不要・ぜんぶ無料</span>
+      <span>TOOL <b id="pbTool">9</b></span>
     </div>
 
     <a class="pb-day" href="kyou.html">きょうのアフロは<b id="thName">アフワ</b><i>&rarr;</i></a>
@@ -725,6 +738,15 @@ footer .f-copy { color: #8B8577; }
 <script src="js/keiko-index.js"></script>
 <script src="js/keiko-band.js"></script>
 <script src="js/afro-ticket.js"></script>
+
+<script>
+/* 柱の TOOL の本数。このページに並べた道具の行をそのまま数える */
+(function () {
+  var n = document.querySelectorAll('.pb-list a').length;
+  var el = document.getElementById('pbTool');
+  if (el && n) { el.textContent = n; }
+})();
+</script>
 
 <script>
 /* 柱のマンガの本数。近日公開（url が空）は数えない */
