@@ -96,6 +96,10 @@
     color: #9D8D7C; font-size: 11px; line-height: 1.9; text-align: center;
   }
   .kk-empty { text-align: center; padding: 70px 20px; color: #9D8D7C; font-size: 13.5px; line-height: 2.1; }
+  .kk-h1 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
 </style>
 </head>
 <body class="theme-keiba">
@@ -115,6 +119,9 @@
 </nav>
 
 <div class="kk-wrap">
+  <!-- 中身はインスタの絵をそのまま並べているので、
+       題名が文字としてどこにも無かった。読み上げと検索のためにそえる -->
+  <h1 class="kk-h1">今週の重賞分析</h1>
   <div class="kk">
     <div class="kk-top"><div id="kkTabs" class="kk-tabs" hidden></div></div>
     <div id="kkDeck" class="kk-deck">
