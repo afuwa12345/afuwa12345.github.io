@@ -126,37 +126,74 @@ body {
 .wave + section { padding-top: 6px; }
 
 
-/* ===== 5. 白いリストをカードにする ==========================
-   1枚の白い箱に細い線で区切っていたのを、1行ずつの札にする。
-   絵も大きくして、ならべただけに見えないようにする */
+/* ===== 5. 白いリストを2列のタイルにする ====================
+   1枚の白い箱に細い線で区切っていたのを、2列のタイルにする。
+   絵を上にどんと置いて、名前はその下。
+
+   ※ 下のメニューの6枚とは、わざと作りを変えてある。
+      メニュー … 濃い色でベタ塗り、白い字、番号つき、絵は右下にはみ出す
+      ここ     … 白い地、黒い字、番号なし、絵はまんなかに丸ごと
+      似ているのは「角の丸み」と「下に落ちる影」だけ。同じサイトの
+      ものだと分かるぶんは残して、役目のちがいは見た目で分ける */
 .tools {
   background: none; border: 0; box-shadow: none; overflow: visible;
-  display: grid; gap: 11px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
 }
 .trow {
-  grid-template-columns: 58px 1fr 16px; gap: 0 14px;
-  align-items: center;
-  padding: 13px 15px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 0;
+  padding: 15px 11px 14px;
   background: var(--white);
-  border: 2px solid rgba(26,30,24,.09);
-  border-bottom: 2px solid rgba(26,30,24,.09);
-  border-radius: 18px;
-  box-shadow: 0 5px 0 rgba(26,30,24,.07), 0 10px 20px rgba(26,30,24,.10);
-  transition: transform .16s, box-shadow .16s, border-color .16s;
+  border: 3px solid var(--tc, #1C7A4F);
+  border-bottom: 3px solid var(--tc, #1C7A4F);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--tc2, #14583A), 0 11px 20px rgba(26,30,24,.14);
+  transition: transform .16s, box-shadow .16s;
 }
-.trow:last-child { border-bottom: 2px solid rgba(26,30,24,.09); }
+.trow:last-child { border-bottom: 3px solid var(--tc, #1C7A4F); }
 .trow:hover {
   background: var(--white);
   transform: translateY(-3px);
-  border-color: rgba(181,135,26,.45);
-  box-shadow: 0 8px 0 rgba(26,30,24,.07), 0 14px 26px rgba(26,30,24,.14);
+  box-shadow: 0 9px 0 var(--tc2, #14583A), 0 15px 26px rgba(26,30,24,.18);
 }
-.t-name { font-size: 15.5px; }
-.t-desc { font-size: 12px; margin-top: 2px; }
-.t-arrow { font-size: 17px; color: var(--gold); }
+.trow:active { transform: translateY(2px); box-shadow: 0 3px 0 var(--tc2, #14583A); }
 
-.tools.icons .trow { grid-template-columns: 58px 1fr 16px; padding: 13px 15px; }
-.tools.icons .t-ico img { filter: drop-shadow(0 3px 7px rgba(26,30,24,.26)); }
+.tools .t-ico,
+.tools.icons .t-ico { width: 78px; padding: 0; margin-bottom: 9px; }
+.tools .t-ico img,
+.tools.icons .t-ico img {
+  width: 100%; height: auto;
+  filter: drop-shadow(0 3px 8px rgba(26,30,24,.28));
+}
+.t-name { font-size: 14.5px; }
+/* 説明は2行まで。長い文で1枚だけ背が高くなるのを防ぐ */
+.t-desc {
+  font-size: 11px; line-height: 1.55; margin-top: 5px;
+  white-space: normal; text-overflow: clip;
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; overflow: hidden;
+}
+/* 矢印は、まんなかぞろえだと行き場がないので出さない */
+.t-arrow { display: none; }
+
+/* 色は順ぐりに変える。ページごとに決めなくていいように */
+.tools > .trow:nth-child(6n+1) { --tc: #C9302B; --tc2: #8E1F1B; }
+.tools > .trow:nth-child(6n+2) { --tc: #1C7A4F; --tc2: #14583A; }
+.tools > .trow:nth-child(6n+3) { --tc: #C79A2A; --tc2: #97701A; }
+.tools > .trow:nth-child(6n+4) { --tc: #3579C4; --tc2: #24609E; }
+.tools > .trow:nth-child(6n+5) { --tc: #74499F; --tc2: #4E2F78; }
+.tools > .trow:nth-child(6n+6) { --tc: #D14E86; --tc2: #9A2A5C; }
+
+/* 数が奇数のとき、最後の1枚だけ横長にして、ぽつんと残らないようにする */
+.tools > .trow:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  flex-direction: row; text-align: left; gap: 15px;
+  padding: 13px 17px;
+}
+.tools > .trow:last-child:nth-child(odd) .t-ico {
+  width: 66px; margin: 0; flex: 0 0 auto;
+}
+.tools > .trow:last-child:nth-child(odd) .t-desc { margin-top: 3px; }
 
 /* 今週末の重賞も同じ札にそろえる */
 .races { gap: 11px; }
@@ -173,11 +210,21 @@ a.race:hover {
 .race-name { font-size: 15px; }
 .races-more { text-align: center; margin-top: 14px; }
 
-/* 2列にするときも、札どうしは線でつながない */
+/* 画面が広いときは列を増やす。
+   .tools.split は afro.css で2列にされるので、ここで上書きする */
 @media (min-width: 620px) {
-  .tools.split { grid-template-columns: 1fr 1fr; gap: 11px; }
-  .tools.split .trow:nth-child(odd) { border-right: 2px solid rgba(26,30,24,.09); }
-  .tools.split .trow:nth-last-child(2) { border-bottom: 2px solid rgba(26,30,24,.09); }
+  .tools, .tools.split { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+  .tools.split .trow:nth-child(odd) { border-right: 3px solid var(--tc, #1C7A4F); }
+  .tools.split .trow:nth-last-child(2) { border-bottom: 3px solid var(--tc, #1C7A4F); }
+  /* 横長にするのは2列のときだけ。3列では普通のタイルに戻す */
+  .tools > .trow:last-child:nth-child(odd) {
+    grid-column: auto;
+    flex-direction: column; text-align: center; gap: 0; padding: 15px 11px 14px;
+  }
+  .tools > .trow:last-child:nth-child(odd) .t-ico { width: 78px; margin-bottom: 9px; }
+}
+@media (min-width: 900px) {
+  .tools, .tools.split { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 
