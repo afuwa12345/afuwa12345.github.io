@@ -86,11 +86,9 @@
   }
   /* 帯の下の波。他のページと同じ形で、色だけ帯に合わせる。
      前がわは帯のいちばん多い桃色、うしろは紫をのぞかせる */
-  .mu-head .wave {
-    width: 100vw; margin: -2px 0 -2px 50%; transform: translateX(-50%);
-  }
-  .mu-head .w-turf { fill: #FF3DB8; }
-  .mu-head .w-gold { fill: #A32F93; }
+  /* 帯の下は、絵そのものを波の形に切る（.pbanner-pic と同じ）。
+     切り抜きの形は afro2.css に書いてある */
+  .mu-banner { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 
   /* ===== いま流れている曲 ===== */
   .mu-now { padding: 6px 0 2px; }
@@ -480,14 +478,10 @@
 
     <header class="mu-head">
       <h1 class="mu-h1">アフロ馬のうた</h1>
-      <img class="mu-banner" src="images/music/banner.webp"
-           alt="MUSIC アフロ馬のうた" width="1400" height="467"
+      <img class="mu-banner pbanner-pic" src="images/music/banner.webp"
+           alt="MUSIC アフロ馬のうた" width="1400" height="560"
            fetchpriority="high" decoding="async">
-      <svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path class="w-gold" d="M0 0 H1440 V16 C1150 54, 980 62, 720 50 C470 39, 250 8, 0 28 Z"/>
-        <path class="w-turf" d="M0 0 H1440 V10 C1150 48, 980 56, 720 44 C470 33, 250 2, 0 22 Z"/>
-      </svg>
-    </header>
+          </header>
 
     <div class="mu-listhead" id="muListHead" hidden>
       <b>曲の一覧</b><span class="mu-count" id="muCount"></span>

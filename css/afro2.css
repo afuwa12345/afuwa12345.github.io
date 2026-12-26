@@ -330,8 +330,21 @@ a.race:hover {
    ============================================================ */
 .pbanner { display: block; background: var(--pb-bg, transparent); }
 /* はばいっぱいに伸ばす。1400px より広い画面では絵が少し拡大されるが、
-   止めると左右にすき間の色帯が出て、下の波とそろわなくなる */
-.pbanner-pic { display: block; width: 100%; height: auto; }
+   止めると左右にすき間の色帯が出てしまう。
+
+   下は波の形に切り抜く。波を別に描いて色をそろえようとすると、
+   帯のほうにある放射や網点とつながらず、どうしても別の色に見えた。
+   絵そのものを切れば、ずれようがない。
+   切り抜きが効かない古い browser では、ただの四角い帯になるだけ */
+.pbanner-pic {
+  display: block; width: 100%; height: auto;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 560' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H1400 V474 C1118 524, 953 544, 700 532 C457 520, 243 482, 0 503 Z' fill='%23000'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 560' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H1400 V474 C1118 524, 953 544, 700 532 C457 520, 243 482, 0 503 Z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;          mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;        mask-repeat: no-repeat;
+}
+/* 波の下にできるすき間のぶん、次の中身を少し上げる */
+.pbanner { margin-bottom: -2.2%; }
 .pbanner-h1 {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;

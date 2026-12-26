@@ -15,6 +15,9 @@ import sys
 from PIL import Image
 
 W, H = 1400, 467
+# 下を波の形に切るぶん、少し背を高く切り出す。
+# ここは放射と網点だけの余りで、絵は入らない
+NAMI = 93
 
 
 def main():
@@ -29,7 +32,10 @@ def main():
     w, h = im.size
     obi = int(round(w * H / float(W)))          # 3:1 の帯の高さ
     top = max(0, min(h - obi, (h - obi) // 2 + zure))
-    im = im.crop((0, top, w, top + obi)).resize((W, H), Image.LANCZOS)
+    # 波のぶんを足した高さで切る。足りなければ切れるところまで
+    sita = min(h, top + int(round(w * (H + NAMI) / float(W))))
+    im = im.crop((0, top, w, sita))
+    im = im.resize((W, int(round(im.size[1] * W / float(w)))), Image.LANCZOS)
 
     d = os.path.dirname(dst)
     if d and not os.path.isdir(d):
@@ -38,7 +44,7 @@ def main():
     im.save(tmp, 'WEBP', quality=88, method=6)
     os.replace(tmp, dst)
     print(dst, im.size, str(round(os.path.getsize(dst) / 1024)) + 'KB',
-          '（切った位置 y=' + str(top) + '〜' + str(top + obi) + '）')
+          '（切った位置 y=' + str(top) + '〜' + str(sita) + '）')
 
 
 main()

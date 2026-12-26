@@ -34,12 +34,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
 <link rel="stylesheet" href="css/afro2.css">
-<style>
-  /* 波は、帯のいちばん多いみどりに合わせる。afro2.css の既定は
-     サイトの深いみどりなので、この帯の上だと別の色に見えてしまう */
-  .wave .w-turf { fill: #73DF0B; }
-  .wave .w-gold { fill: #2E7D12; }
-</style>
 <script>
   /* ページを開いたら必ず一番上から表示する */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -69,12 +63,8 @@
 <header class="pbanner">
   <h1 class="pbanner-h1">競馬</h1>
   <img class="pbanner-pic" src="images/keiba/banner.webp" alt="競馬"
-       width="1400" height="467" fetchpriority="high" decoding="async">
+       width="1400" height="560" fetchpriority="high" decoding="async">
 </header>
-<svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-  <path class="w-gold" d="M0 0 H1440 V16 C1150 54, 980 62, 720 50 C470 39, 250 8, 0 28 Z"/>
-  <path class="w-turf" d="M0 0 H1440 V10 C1150 48, 980 56, 720 44 C470 33, 250 2, 0 22 Z"/>
-</svg>
 
 <section>
   <div class="wrap">
@@ -110,7 +100,7 @@
     <!-- 今週の重賞分析（過去10年の集計）への導線。
          帯のレース名は js/keiko-band.js が入れる -->
     <a class="kkband rise" href="keiko.html">
-      <img class="kkband-pic" src="images/keiko/banner.webp" alt="今週の重賞分析を見る" loading="lazy" decoding="async" width="1400" height="467">
+      <img class="kkband-pic" src="images/keiko/banner.webp" alt="今週の重賞分析を見る" loading="lazy" decoding="async" width="1400" height="560">
       <span class="kkband-bar">
         <b class="kkband-race" id="kkBandRace">今週の重賞</b>
         <i class="kkband-when">過去10年のデータ</i>
