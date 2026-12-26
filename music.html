@@ -90,6 +90,37 @@
      切り抜きの形は afro2.css に書いてある */
   .mu-banner { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 
+  /* ===== 歌詞 ===== */
+  /* 再生画面の一番下。押すと下にのびるだけで、
+     別の画面にはせない。曲を聞きながら読むため */
+  .mu-lyrbtn {
+    display: flex; align-items: center; gap: 7px; margin: 14px auto 0;
+    padding: 9px 18px; border: 1.5px solid rgba(255,255,255,.26); border-radius: 999px;
+    background: rgba(255,255,255,.07); color: rgba(255,255,255,.88);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 500;
+    letter-spacing: .04em; cursor: pointer; transition: background .16s, border-color .16s;
+  }
+  .mu-lyrbtn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.4); }
+  .mu-lyrbtn[aria-expanded="true"] { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.44); }
+
+  .mu-lyr {
+    margin: 13px -4px 2px; padding: 15px 16px 6px;
+    border-radius: 15px; background: rgba(0,0,0,.26);
+    text-align: center; color: rgba(255,255,255,.9);
+    font-size: 13.5px; line-height: 2.05; letter-spacing: .02em;
+  }
+  .mu-lyr[hidden] { display: none; }
+  .mu-lyr-blk { margin-bottom: 17px; }
+  .mu-lyr-blk:last-child { margin-bottom: 0; }
+  .mu-lyr-tag {
+    display: inline-block; margin-bottom: 4px; padding: 1px 9px;
+    border-radius: 999px; background: rgba(255,255,255,.13);
+    font-family: 'Anton', sans-serif; font-size: 9.5px; letter-spacing: .16em;
+    color: rgba(255,255,255,.66); line-height: 1.9;
+  }
+  .mu-lyr p { margin: 0; }
+  /* 歌詞は長いので、開いたときはカードごとスクロールする */
+
   /* ===== いま流れている曲 ===== */
   .mu-now { padding: 6px 0 2px; }
   .mu-pop-card.mu-now { padding: 2px 18px 26px; }
@@ -620,12 +651,23 @@
             くりかえし
           </button>
         </div>
+
+        <!-- 歌詞。ある曲だけボタンが出る（js/music.js） -->
+        <button type="button" class="mu-lyrbtn" id="muLyrBtn" aria-expanded="false" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>
+          </svg>
+          <span id="muLyrLabel">歌詞をみる</span>
+        </button>
+        <div class="mu-lyr" id="muLyr" hidden></div>
   </section>
 </div>
 
 <audio id="muAudio" preload="metadata" playsinline></audio>
 
 <script src="js/afro-music.js"></script>
+<script src="js/afro-lyrics.js"></script>
 <script src="js/afro-ui.js"></script>
 <script src="js/music.js"></script>
 <script src="js/afro-rise.js"></script>

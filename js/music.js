@@ -33,6 +33,9 @@
     name:  document.getElementById('muName'),
     by:    document.getElementById('muBy'),
     note:  document.getElementById('muNote'),
+    lyrBtn:   document.getElementById('muLyrBtn'),
+    lyrLabel: document.getElementById('muLyrLabel'),
+    lyr:      document.getElementById('muLyr'),
     viz:   document.getElementById('muViz'),
     cur:   document.getElementById('muCur'),
     dur:   document.getElementById('muDur'),
@@ -202,6 +205,46 @@
 
   /* ---------- 曲をえらぶ・鳴らす ---------- */
 
+  /* ===== 歌詞 =====
+     js/afro-lyrics.js にその曲の id があればボタンを出す。
+     無ければボタンごと出さない（空の枠だけ残るのはみっともない） */
+  function kashi(t) {
+    if (!el.lyrBtn) { return; }
+    var zen = (typeof LYRICS === 'object' && LYRICS) ? LYRICS[t.id] : null;
+
+    /* 曲が変わったら、まずとじた状態に戻す */
+    el.lyr.hidden = true;
+    el.lyrBtn.setAttribute('aria-expanded', 'false');
+    el.lyrLabel.textContent = '歌詞をみる';
+
+    if (!zen || !zen.length) { el.lyrBtn.hidden = true; el.lyr.innerHTML = ''; return; }
+    el.lyrBtn.hidden = false;
+
+    var ha = '';
+    zen.forEach(function (k) {
+      ha += '<div class="mu-lyr-blk">';
+      if (k.tag) { ha += '<span class="mu-lyr-tag">' + e(k.tag) + '</span>'; }
+      (k.lines || []).forEach(function (g) { ha += '<p>' + e(g) + '</p>'; });
+      ha += '</div>';
+    });
+    el.lyr.innerHTML = ha;
+  }
+
+  if (el.lyrBtn) {
+    el.lyrBtn.addEventListener('click', function () {
+      var deteru = el.lyr.hidden;
+      el.lyr.hidden = !deteru;
+      el.lyrBtn.setAttribute('aria-expanded', deteru ? 'true' : 'false');
+      el.lyrLabel.textContent = deteru ? '歌詞をとじる' : '歌詞をみる';
+      /* 開いたときは、歌詞の頭が見えるところまで寄せる */
+      if (deteru) {
+        setTimeout(function () {
+          el.lyrBtn.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }, 30);
+      }
+    });
+  }
+
   function erabu(i, sugu) {
     if (i < 0 || i >= tracks.length) { return; }
     var t = tracks[i];
@@ -214,6 +257,7 @@
     el.name.textContent = t.title;
     el.by.textContent = by(t);
     el.note.textContent = t.note || '';
+    kashi(t);
     el.seek.value = 0;
     el.seek.style.setProperty('--p', '0%');
     el.cur.textContent = '0:00';
