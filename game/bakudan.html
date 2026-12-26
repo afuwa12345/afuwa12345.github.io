@@ -262,7 +262,7 @@
 <!-- ===== タイトル ===== -->
 <section class="ascreen active" id="scTitle">
   <div class="at-eye">PUZZLE</div>
-  <h1 class="at-logo" data-name="アフロばくだん"><img src="../images/icon/bakudan.webp" alt="アフロばくだん"></h1>
+  <h1 class="at-logo" data-name="アフロばくだん"><img src="../images/icon/bakudan.webp" alt="アフロばくだん" width="320" height="332"></h1>
   <p class="at-sub">ニンジン畑を掘れ。ただし、ばくだんが埋まっている</p>
   <div class="at-best">自己ベスト <b id="gBest">—</b></div>
   <button class="abtn" type="button" id="startBtn">スタート</button>
@@ -302,9 +302,9 @@
     <div class="astage" id="stage">
       <div class="b-soil"></div>
       <div class="b-top">
-        <img class="b-face" id="face" src="../images/bakudan/face_calm.webp" alt="">
-        <span class="b-chip" id="chip"><img src="../images/bakudan/i_bomb.webp" alt="">10</span>
-        <button class="b-mode" type="button" id="modeBtn"><img src="../images/bakudan/i_carrot.webp" alt="">掘る</button>
+        <img class="b-face" id="face" src="../images/bakudan/face_calm.webp" alt="" width="176" height="176">
+        <span class="b-chip" id="chip"><img src="../images/bakudan/i_bomb.webp" alt="" width="96" height="96">10</span>
+        <button class="b-mode" type="button" id="modeBtn"><img src="../images/bakudan/i_carrot.webp" alt="" width="96" height="96">掘る</button>
       </div>
       <div class="b-wrap" id="wrap">
         <div class="b-grid" id="grid"></div>
@@ -445,7 +445,7 @@
 
   function lives(n) {
     var h = '';
-    for (var i = 0; i < n; i++) h += '<img src="../images/bakudan/face_calm.webp" alt="">';
+    for (var i = 0; i < n; i++) h += '<img src="../images/bakudan/face_calm.webp" alt="" width="176" height="176">';
     lifeEl.innerHTML = h || '<i style="background:#3a2f33;box-shadow:none"></i>';
   }
 
@@ -461,7 +461,7 @@
 
   function paintChip() {
     var n = C.left(st);
-    chipEl.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="">' + n;
+    chipEl.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="" width="96" height="96">' + n;
     chipEl.classList.remove('hot');
     void chipEl.offsetWidth;
     chipEl.classList.add('hot');
@@ -489,7 +489,7 @@
   function showFlag(x, y, on) {
     var el = cells[y * W + x];
     el.classList.toggle('fl', !!on);
-    el.innerHTML = on ? '<img src="../images/bakudan/i_flag.webp" alt="">' : '';
+    el.innerHTML = on ? '<img src="../images/bakudan/i_flag.webp" alt="" width="96" height="96">' : '';
   }
 
   /* 掘れたマスを出す。**ひと息で全部出さない。**
@@ -504,7 +504,7 @@
   function showBomb(x, y) {
     var el = cells[y * W + x];
     el.className = 'b-c bm';
-    el.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="">';
+    el.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="" width="96" height="96">';
   }
 
   /* 終わったときに、残りのばくだんを見せる。どこにあったのか分からないまま
@@ -515,7 +515,7 @@
         if (!st.bomb[y][x] || st.blown[y][x]) continue;
         var el = cells[y * W + x];
         el.className = 'b-c sh';
-        el.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="">';
+        el.innerHTML = '<img src="../images/bakudan/i_bomb.webp" alt="" width="96" height="96">';
       }
     }
   }
@@ -661,8 +661,8 @@
     flagMode = !flagMode;
     modeBtn.classList.toggle('flag', flagMode);
     modeBtn.innerHTML = flagMode
-      ? '<img src="../images/bakudan/i_flag.webp" alt="">はた'
-      : '<img src="../images/bakudan/i_carrot.webp" alt="">掘る';
+      ? '<img src="../images/bakudan/i_flag.webp" alt="" width="96" height="96">はた'
+      : '<img src="../images/bakudan/i_carrot.webp" alt="" width="96" height="96">掘る';
     if (window.Sfx) Sfx.tap();
   });
 
@@ -702,7 +702,7 @@
     st = C.start(1);
     playing = false; hold = 0; flagMode = false;
     modeBtn.classList.remove('flag');
-    modeBtn.innerHTML = '<img src="../images/bakudan/i_carrot.webp" alt="">掘る';
+    modeBtn.innerHTML = '<img src="../images/bakudan/i_carrot.webp" alt="" width="96" height="96">掘る';
     shownScore = 0;
     scoreEl.textContent = '0';
     stageEl.textContent = st.stage;
