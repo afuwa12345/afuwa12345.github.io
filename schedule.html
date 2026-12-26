@@ -26,6 +26,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
+<link rel="stylesheet" href="css/afro2.css">
+<script>document.documentElement.classList.add('js-rise');</script>
 <script>
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   addEventListener('load', function () { if (!location.hash) window.scrollTo(0, 0); });
@@ -583,10 +585,14 @@ main {
 
 <header class="phead has-chara" data-bg="2027">
   <div class="phead-en">RACE SCHEDULE</div>
-  <div class="phead-ja">年間スケジュール</div>
+  <div class="phead-ja long">年間スケジュール</div>
   <p class="phead-sub"><span class="race-year">2027</span>年のJRA重賞を月別に</p>
   <img class="phead-chara" src="images/sched_hero.webp" alt="" aria-hidden="true">
 </header>
+<svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path class="w-gold" d="M0 0 H1440 V16 C1150 54, 980 62, 720 50 C470 39, 250 8, 0 28 Z"/>
+  <path class="w-turf" d="M0 0 H1440 V10 C1150 48, 980 56, 720 44 C470 33, 250 2, 0 22 Z"/>
+</svg>
 <main>
   <h1 style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><span class="race-year">2027</span>年JRA中央競馬 重賞カレンダー｜G1・G2・G3・障害重賞 月別日程一覧</h1>
 
@@ -1025,5 +1031,6 @@ for (let m = 1; m <= 12; m++) {
 })();
 </script>
 
+<script src="js/afro-rise.js"></script>
 </body>
 </html>

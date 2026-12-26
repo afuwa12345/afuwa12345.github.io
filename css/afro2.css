@@ -106,7 +106,18 @@ body {
 }
 /* 絵が右半分を使うので、題が長いページは字を落として入れる。
    「アフロワールド」が「アフロワー／ルド」で割れたので付けた */
-.phead-ja.long { font-size: clamp(21px, 6.2vw, 38px); line-height: 1.2; }
+.phead-ja.long { font-size: clamp(19px, 5.6vw, 34px); line-height: 1.22; }
+/* 題が長いページは、絵のぶんを少し削って横幅をゆずる。
+   「今週の記念チケット」が9字あって、1行に収まらなかった。
+   2行に割ると「今週の記／念チケット」のように熟語の途中で切れる */
+.phead.has-chara:has(.phead-ja.long) { padding-right: 43%; }
+.phead.has-chara:has(.phead-ja.long) .phead-chara { max-width: 42%; }
+
+/* それでも2行になる題（「今週の記念チケット」など）は、
+   最後の1字だけが下にこぼれると読みにくい。text-wrap: balance は
+   行の長さをそろえて割ってくれるので「今週の記念／チケット」になる。
+   効かない browser では今までどおり、はみ出したところで割れるだけ */
+.phead-ja { text-wrap: balance; }
 .phead-sub {
   font-size: 13px; font-weight: 700;
   color: rgba(247,242,227,.92);

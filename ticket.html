@@ -33,6 +33,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
+<link rel="stylesheet" href="css/afro2.css">
+<script>document.documentElement.classList.add('js-rise');</script>
 <script>
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   addEventListener('load', function () { if (!location.hash) window.scrollTo(0, 0); });
@@ -166,10 +168,14 @@
 
 <header class="phead has-chara" data-bg="TICKET">
   <div class="phead-en">TICKET</div>
-  <h1 class="phead-ja">今週の記念チケット</h1>
+  <h1 class="phead-ja long">今週の記念チケット</h1>
   <p class="phead-sub">コンビニで印刷できる、出馬表入りのチケット</p>
   <img class="phead-chara" src="images/ticket_hero.webp" alt="" aria-hidden="true">
 </header>
+<svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path class="w-gold" d="M0 0 H1440 V16 C1150 54, 980 62, 720 50 C470 39, 250 8, 0 28 Z"/>
+  <path class="w-turf" d="M0 0 H1440 V10 C1150 48, 980 56, 720 44 C470 33, 250 2, 0 22 Z"/>
+</svg>
 
 <section>
   <div class="wrap">
@@ -186,7 +192,7 @@
 <section>
   <div class="wrap">
     <div class="tk">
-      <div class="sec-head">
+      <div class="sec-head rise">
         <h2 class="sec-ja">印刷のしかた</h2>
         <span class="sec-en">HOW TO</span>
       </div>
@@ -222,11 +228,11 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head rise">
       <h2 class="sec-ja">もっと見る</h2>
       <span class="sec-en">MORE</span>
     </div>
-    <div class="tools">
+    <div class="tools rise-kids">
       <a class="trow" href="keiba.html">
         <span class="t-ico">&#127943;</span>
         <span class="t-body"><span class="t-name">競馬</span><span class="t-desc">ツールと初心者講座</span></span>
@@ -264,5 +270,6 @@
 
 <script src="js/afro-ticket.js"></script>
 <script src="js/afro-ui.js"></script>
+<script src="js/afro-rise.js"></script>
 </body>
 </html>
