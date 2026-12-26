@@ -16,16 +16,22 @@ from PIL import Image
 
 W, H = 1400, 467
 # 下を波の形に切るぶん、少し背を高く切り出す。
-# ここは放射と網点だけの余りで、絵は入らない
-NAMI = 93
+# ここは放射と網点だけの余りで、絵は入らない。
+# 93 だと、絵が下寄りの帯で波がキャラの足を切った（あそぶ）。
+# 絵の下端から 30px 以上あくように 170 にしてある
+NAMI = 170
 
 
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
-    zure = 0
+    zure, nami = 0, NAMI
     for i, x in enumerate(sys.argv):
         if x == '--y':
             zure = int(sys.argv[i + 1])
+        if x == '--nami':
+            # 絵が下寄りの帯は、波が足や小物を切ってしまう。
+            # 下の余りを増やせば、波の位置が絵より下にさがる
+            nami = int(sys.argv[i + 1])
     src, dst = a[0], a[1]
 
     im = Image.open(src).convert('RGB')
@@ -33,7 +39,7 @@ def main():
     obi = int(round(w * H / float(W)))          # 3:1 の帯の高さ
     top = max(0, min(h - obi, (h - obi) // 2 + zure))
     # 波のぶんを足した高さで切る。足りなければ切れるところまで
-    sita = min(h, top + int(round(w * (H + NAMI) / float(W))))
+    sita = min(h, top + int(round(w * (H + nami) / float(W))))
     im = im.crop((0, top, w, sita))
     im = im.resize((W, int(round(im.size[1] * W / float(w)))), Image.LANCZOS)
 
