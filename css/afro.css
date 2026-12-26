@@ -78,6 +78,17 @@ body.theme-sns {
   --rule:      #CBD9E8;
   --rule-soft: #E2EAF3;
 }
+body.theme-music {
+  --turf:      #9A2A5C;
+  --turf-2:    #C13E77;
+  --turf-dk:   #6E1A40;
+  --gold:      #B5346E;
+  --gold-lt:   #F3C2D9;
+  --paper:     #FBF2F6;
+  --paper-2:   #F3E3EC;
+  --rule:      #E8CFDC;
+  --rule-soft: #F2E3EB;
+}
 
 * { box-sizing: border-box; }
 /* hidden 属性が display の指定に負けないようにする */
