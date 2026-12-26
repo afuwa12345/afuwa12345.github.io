@@ -311,3 +311,28 @@ a.race:hover {
 
 /* 下にもどるリンクは、札の下に少しあける */
 .backlink { margin-top: 20px; }
+
+
+/* ===== 7. ページの題名を1枚の絵にする ======================
+   ページのてっぺんの帯（.phead）を、描いた帯1枚に入れかえる。
+   題字は画像生成に描かせたもの。code で字を乗せてはいけない。
+
+   字としても残すため、絵の前に見えない h1 を置く。
+   見た目には出ないが、検索と読み上げには届く。
+
+   使いかた（ページ側）:
+     <header class="pbanner">
+       <h1 class="pbanner-h1">競馬</h1>
+       <img class="pbanner-pic" src="images/keiba/banner.webp" alt="競馬"
+            width="1400" height="467" fetchpriority="high" decoding="async">
+     </header>
+     <svg class="wave">…</svg>        ← 波の色はページ側で帯に合わせる
+   ============================================================ */
+.pbanner { display: block; background: var(--pb-bg, transparent); }
+/* はばいっぱいに伸ばす。1400px より広い画面では絵が少し拡大されるが、
+   止めると左右にすき間の色帯が出て、下の波とそろわなくなる */
+.pbanner-pic { display: block; width: 100%; height: auto; }
+.pbanner-h1 {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

@@ -34,6 +34,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
 <link rel="stylesheet" href="css/afro2.css">
+<style>
+  /* 波は、帯のいちばん多いみどりに合わせる。afro2.css の既定は
+     サイトの深いみどりなので、この帯の上だと別の色に見えてしまう */
+  .wave .w-turf { fill: #73DF0B; }
+  .wave .w-gold { fill: #2E7D12; }
+</style>
 <script>
   /* ページを開いたら必ず一番上から表示する */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -60,11 +66,10 @@
     </div>
   </div>
 </nav>
-<header class="phead has-chara" data-bg="KEIBA">
-  <div class="phead-en">KEIBA</div>
-  <h1 class="phead-ja">競馬</h1>
-  <p class="phead-sub">登録不要、ブラウザですぐ使える</p>
-  <img class="phead-chara" src="images/keiba_hero.webp" alt="" aria-hidden="true">
+<header class="pbanner">
+  <h1 class="pbanner-h1">競馬</h1>
+  <img class="pbanner-pic" src="images/keiba/banner.webp" alt="競馬"
+       width="1400" height="467" fetchpriority="high" decoding="async">
 </header>
 <svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
   <path class="w-gold" d="M0 0 H1440 V16 C1150 54, 980 62, 720 50 C470 39, 250 8, 0 28 Z"/>
