@@ -66,15 +66,23 @@
   }
   .mu { max-width: 600px; margin: 0 auto; padding: 0 16px; }
 
-  /* ===== 見出し ===== */
-  .mu-head { text-align: center; padding: 26px 0 18px; }
-  .mu-kicker {
-    font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: .34em;
-    color: #C9A6FF; margin-bottom: 7px;
+  /* ===== 見出し =====
+     題名は絵にしてある（_art/music/sheets/MUSIC_BANNER*.png）。
+     字としても残すために、見えない h1 を絵の前に置いている。
+     絵は .mu の内がわの余白を打ち消して、画面はばいっぱいに出す */
+  .mu-head { text-align: center; padding: 0 0 16px; }
+  /* .mu は 600px で止まるが、帯だけは画面はばいっぱいに出す。
+     まんなかに寄せてから自分の半分だけ左にずらす、という置きかた。
+     入れ物の幅がいくつでも同じようにそろう。
+     はみ出したぶんは .mu-wrap の overflow:hidden が切る */
+  .mu-banner {
+    display: block; height: auto;
+    width: 100vw; max-width: 1400px;
+    margin: 0 0 14px 50%; transform: translateX(-50%);
   }
   .mu-h1 {
-    font-family: 'Dela Gothic One', sans-serif; font-weight: 400;
-    font-size: 25px; line-height: 1.35; margin: 0 0 9px; color: #fff;
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
   }
   .mu-lead { font-size: 12.5px; line-height: 1.9; color: #A396BE; margin: 0; }
 
@@ -465,8 +473,10 @@
   <div class="mu">
 
     <header class="mu-head">
-      <div class="mu-kicker">MUSIC</div>
       <h1 class="mu-h1">アフロ馬のうた</h1>
+      <img class="mu-banner" src="images/music/banner.webp"
+           alt="MUSIC アフロ馬のうた" width="1400" height="467"
+           fetchpriority="high" decoding="async">
       <p class="mu-lead">聴きたい曲をえらぶと、その場で流れます。</p>
     </header>
 

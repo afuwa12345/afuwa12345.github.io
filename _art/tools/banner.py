@@ -1,0 +1,44 @@
+# -*- coding: utf-8 -*-
+u"""生成した 1536x1024 の絵から、横長の帯を切り出す。
+
+Codex には「大事なものは、まんなかの 1536x512 の帯の中に入れる」と
+たのんである。その帯をそのまま切って、1400x467（サイトの帯の寸法）に
+縮めて webp にする。
+
+  python _art/tools/banner.py <もとのPNG> <保存先.webp> [--y ずらす量]
+
+--y は、切る位置を上下にずらしたいとき（絵が少し上寄りだった等）。
+"""
+import os
+import sys
+
+from PIL import Image
+
+W, H = 1400, 467
+
+
+def main():
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]
+    zure = 0
+    for i, x in enumerate(sys.argv):
+        if x == '--y':
+            zure = int(sys.argv[i + 1])
+    src, dst = a[0], a[1]
+
+    im = Image.open(src).convert('RGB')
+    w, h = im.size
+    obi = int(round(w * H / float(W)))          # 3:1 の帯の高さ
+    top = max(0, min(h - obi, (h - obi) // 2 + zure))
+    im = im.crop((0, top, w, top + obi)).resize((W, H), Image.LANCZOS)
+
+    d = os.path.dirname(dst)
+    if d and not os.path.isdir(d):
+        os.makedirs(d)
+    tmp = dst + '.tmp'
+    im.save(tmp, 'WEBP', quality=88, method=6)
+    os.replace(tmp, dst)
+    print(dst, im.size, str(round(os.path.getsize(dst) / 1024)) + 'KB',
+          '（切った位置 y=' + str(top) + '〜' + str(top + obi) + '）')
+
+
+main()
