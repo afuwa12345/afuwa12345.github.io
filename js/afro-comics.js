@@ -23,7 +23,11 @@ var PER_PAGE = 21;   // 1ページあたりの話数（3列 × 7行）
 
 var COMICS = [
   // url を空にしておくと「近日公開」として並びます（投稿したらURLを入れる）
-  { no: 27, title: 'クロフワ、配達する。', img: 'images/comic/27.webp', url: '' },
+  { no: 31, title: 'チャフワ、捕まる。', img: 'images/comic/31.webp', url: '' },
+  { no: 30, title: '誰にする？', img: 'images/comic/30.webp', url: 'https://www.instagram.com/p/DhSeDPnlAwF/' },
+  { no: 29, title: '帰ってきた。', img: 'images/comic/29.webp', url: 'https://www.instagram.com/p/DhKxSXeFIyl/' },
+  { no: 28, title: '箱を追え！', img: 'images/comic/28.webp', url: 'https://www.instagram.com/p/DhA70zgFAqm/' },
+  { no: 27, title: 'クロフワ、配達する。', img: 'images/comic/27.webp', url: 'https://www.instagram.com/p/Dg4uwwRFJ7j/' },
   { no: 26, title: 'こっそり観察', img: 'images/comic/26.webp', url: 'https://www.instagram.com/p/DguV8zmlGEe/' },
   { no: 25, title: 'どこから生まれた？', img: 'images/comic/25.webp', url: 'https://www.instagram.com/p/DgmwDHFEX1S/' },
   { no: 24, title: '今度はこっちがつける。', img: 'images/comic/24.webp', url: 'https://www.instagram.com/p/DgcdOY-FISS/' },
