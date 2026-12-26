@@ -33,9 +33,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
+<link rel="stylesheet" href="css/afro2.css">
 <script>
   /* ページを開いたら必ず一番上から表示する */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  document.documentElement.classList.add('js-rise');
   addEventListener('load', function () {
     if (!location.hash) window.scrollTo(0, 0);
   });
@@ -59,19 +61,23 @@
 </nav>
 <header class="phead has-chara" data-bg="WORLD">
   <div class="phead-en">AFRO WORLD</div>
-  <h1 class="phead-ja">アフロワールド</h1>
+  <h1 class="phead-ja long">アフロワールド</h1>
   <p class="phead-sub">6頭のキャラと、遊び場</p>
   <img class="phead-chara" src="images/world_hero.webp" alt="" aria-hidden="true">
 </header>
+<svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path class="w-gold" d="M0 0 H1440 V16 C1150 54, 980 62, 720 50 C470 39, 250 8, 0 28 Z"/>
+  <path class="w-turf" d="M0 0 H1440 V10 C1150 48, 980 56, 720 44 C470 33, 250 2, 0 22 Z"/>
+</svg>
 
 
 <section>
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head rise">
       <h2 class="sec-ja">アフロワールド</h2>
       <span class="sec-en">ALL</span>
     </div>
-    <div class="tools icons">
+    <div class="tools icons rise-kids">
       <a class="trow" href="afrohorse_characters.html">
         <span class="t-ico"><img src="images/tool_icon/chara.webp" alt="" loading="lazy"></span>
         <span class="t-body"><span class="t-name">キャラクター紹介</span><span class="t-desc">6頭のくわしいプロフィール</span></span>
@@ -101,10 +107,14 @@
   </div>
 </section>
 
-<section>
+<section id="menu">
 <div class="wrap">
-  <nav class="axes mini" aria-label="4つの入口">
-    <a class="axis ax-keiba" href="keiba.html" data-bg="01"><img class="axis-pic" src="images/axis/keiba.webp" alt="" loading="lazy">
+  <div class="sec-head rise">
+    <h2 class="sec-ja">メニュー</h2>
+    <span class="sec-en">MENU</span>
+  </div>
+  <nav class="axes rise-kids" aria-label="メニュー">
+    <a class="axis ax-keiba" href="keiba.html" data-bg="01"><img class="axis-pic" src="images/axis/keiba2.webp" alt="" loading="lazy">
       <span class="axis-en">KEIBA</span>
       <span class="axis-ja">競馬</span>
     </a>
@@ -112,7 +122,10 @@
       <span class="axis-en">COMIC</span>
       <span class="axis-ja">マンガ</span>
     </a>
-    <a class="axis ax-game" href="game.html" data-bg="03"><img class="axis-pic" src="images/axis/game.webp" alt="" loading="lazy"><span class="axis-en">GAME</span><span class="axis-ja">あそぶ</span></a>
+    <a class="axis ax-game" href="game.html" data-bg="03"><img class="axis-pic" src="images/axis/game.webp" alt="" loading="lazy">
+      <span class="axis-en">GAME</span>
+      <span class="axis-ja">あそぶ</span>
+    </a>
     <a class="axis ax-world" href="world.html" data-bg="04"><img class="axis-pic" src="images/axis/world.webp" alt="" loading="lazy">
       <span class="axis-en">AFRO<br>WORLD</span>
       <span class="axis-ja">キャラと遊び場</span>
@@ -120,6 +133,10 @@
     <a class="axis ax-sns" href="sns.html" data-bg="05"><img class="axis-pic" src="images/axis/sns.webp" alt="" loading="lazy">
       <span class="axis-en">SNS</span>
       <span class="axis-ja">スタンプ・グッズ</span>
+    </a>
+    <a class="axis ax-music" href="music.html" data-bg="06"><img class="axis-pic" src="images/axis/music.webp" alt="" loading="lazy">
+      <span class="axis-en">MUSIC</span>
+      <span class="axis-ja">アフロ馬のうた</span>
     </a>
   </nav>
 </div>
@@ -145,5 +162,6 @@
   </div>
 </footer>
 
+<script src="js/afro-rise.js"></script>
 </body>
 </html>

@@ -104,6 +104,9 @@ body {
   font-size: clamp(30px, 9vw, 46px); margin: 5px 0 9px;
   text-shadow: 0 4px 0 rgba(0,0,0,.26);
 }
+/* 絵が右半分を使うので、題が長いページは字を落として入れる。
+   「アフロワールド」が「アフロワー／ルド」で割れたので付けた */
+.phead-ja.long { font-size: clamp(21px, 6.2vw, 38px); line-height: 1.2; }
 .phead-sub {
   font-size: 13px; font-weight: 700;
   color: rgba(247,242,227,.92);
