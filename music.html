@@ -51,9 +51,15 @@
      ============================================================ */
 
   .mu-wrap {
+    /* 1枚目は、トップと同じ柄の暗いほう。screen なので黒い地は
+       そのまま、絵のところだけが浮く */
     background:
+      url('images/top/pattern-dark.webp'),
       radial-gradient(90% 60% at 50% 0%, #2A1F43 0%, rgba(42,31,67,0) 70%),
       linear-gradient(180deg, #171226 0%, #120E1C 60%, #0D0A15 100%);
+    background-size: 152px 152px, auto, auto;
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-blend-mode: screen, normal, normal;
     color: #EDE7F5;
     padding: 0 0 30px;
     overflow: hidden;

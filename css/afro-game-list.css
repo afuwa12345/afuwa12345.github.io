@@ -26,10 +26,16 @@
   position: relative;
   margin-top: 0;
   padding: 20px 0 26px;
+  /* 1枚目は、トップと同じ柄の暗いほう。地は真っ黒なので screen で
+     重ねると絵のところだけが少し浮く。無地の闇にならないように */
   background:
+    url('../images/top/pattern-dark.webp'),
     radial-gradient(130% 62% at 50% 0%, rgba(92, 44, 146, .42) 0%, transparent 64%),
     radial-gradient(90% 50% at 12% 100%, rgba(0, 170, 190, .14) 0%, transparent 70%),
     linear-gradient(180deg, #110a1c 0%, #080510 56%, #0b0714 100%);
+  background-size: 152px 152px, auto, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-blend-mode: screen, normal, normal, normal;
   color: #f3eefa;
   overflow: hidden;
 }
