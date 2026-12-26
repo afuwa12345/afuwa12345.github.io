@@ -163,6 +163,9 @@ body {
 
 .tools .t-ico,
 .tools.icons .t-ico { width: 78px; padding: 0; margin-bottom: 9px; }
+/* 絵ではなく絵文字を置いている行（ゲームの「もっと知る」など）。
+   幅78pxの箱に19pxの字だとすき間だらけになるので、字も大きくする */
+.tools .t-ico { font-size: 44px; line-height: 1.1; }
 .tools .t-ico img,
 .tools.icons .t-ico img {
   width: 100%; height: auto;

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>あそぶ｜AFRO Horse</title>
-<meta name="description" content="アフロ馬たちと遊べる無料ゲーム23本。神経衰弱・積み上げ・よけゲーム・仲間はずれ探しに、アフワの馬QuizはGI勝ち馬439頭から出題。登録不要でブラウザからすぐ遊べます。">
+<meta name="description" content="アフロ馬たちと遊べる無料ゲーム24本。神経衰弱・積み上げ・よけゲーム・仲間はずれ探しに、アフワの馬QuizはGI勝ち馬439頭から出題。登録不要でブラウザからすぐ遊べます。">
 <link rel="canonical" href="https://afro-horse.com/game">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico">
@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://afro-horse.com/game">
 <meta property="og:site_name" content="AFRO Horse">
 <meta property="og:title" content="あそぶ｜AFRO Horse">
-<meta property="og:description" content="アフロ馬たちと遊べる無料ゲーム23本。登録不要でブラウザからすぐ遊べます。">
+<meta property="og:description" content="アフロ馬たちと遊べる無料ゲーム24本。登録不要でブラウザからすぐ遊べます。">
 <meta property="og:image" content="https://afro-horse.com/images/logo.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@AFUWA12345">
@@ -33,10 +33,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
+<link rel="stylesheet" href="css/afro2.css">
 <link rel="stylesheet" href="css/afro-game-list.css">
 <script>
   /* ページを開いたら必ず一番上から表示する */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  document.documentElement.classList.add('js-rise');
   addEventListener('load', function () {
     if (!location.hash) window.scrollTo(0, 0);
   });
@@ -65,6 +67,10 @@
   <p class="phead-sub">登録不要、ブラウザですぐ遊べる</p>
   <img class="phead-chara" src="images/game_hero.webp" alt="" aria-hidden="true">
 </header>
+<svg class="wave" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path class="w-gold" d="M0 0 H1440 V16 C1150 54, 980 62, 720 50 C470 39, 250 8, 0 28 Z"/>
+  <path class="w-turf" d="M0 0 H1440 V10 C1150 48, 980 56, 720 44 C470 33, 250 2, 0 22 Z"/>
+</svg>
 
 <section class="arcade">
   <div class="wrap">
@@ -73,7 +79,7 @@
       <b>ゲームセンター</b>
       <span class="arc-en">PLAY NOW</span>
       <span class="arc-line"></span>
-      <span class="arc-n"><span id="arcN">23</span><i>本</i></span>
+      <span class="arc-n"><span id="arcN">24</span><i>本</i></span>
     </div>
 
     <!-- あなたの成績。中身は下のスクリプトが localStorage から入れる。
@@ -328,7 +334,7 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head rise">
       <h2 class="sec-ja">もっと知る</h2>
       <span class="sec-en">MORE</span>
     </div>
@@ -344,14 +350,37 @@
 </section>
 
 
-<section>
+<section id="menu">
 <div class="wrap">
-  <nav class="axes mini" aria-label="5つの入口">
-    <a class="axis ax-keiba" href="keiba.html" data-bg="01"><img class="axis-pic" src="images/axis/keiba.webp" alt="" loading="lazy"><span class="axis-en">KEIBA</span><span class="axis-ja">競馬</span></a>
-    <a class="axis ax-comic" href="comic.html" data-bg="02"><img class="axis-pic" src="images/axis/comic.webp" alt="" loading="lazy"><span class="axis-en">COMIC</span><span class="axis-ja">マンガ</span></a>
-    <a class="axis ax-game" href="game.html" data-bg="03"><img class="axis-pic" src="images/axis/game.webp" alt="" loading="lazy"><span class="axis-en">GAME</span><span class="axis-ja">あそぶ</span></a>
-    <a class="axis ax-world" href="world.html" data-bg="04"><img class="axis-pic" src="images/axis/world.webp" alt="" loading="lazy"><span class="axis-en">AFRO<br>WORLD</span><span class="axis-ja">キャラと遊び場</span></a>
-    <a class="axis ax-sns" href="sns.html" data-bg="05"><img class="axis-pic" src="images/axis/sns.webp" alt="" loading="lazy"><span class="axis-en">SNS</span><span class="axis-ja">スタンプ・グッズ</span></a>
+  <div class="sec-head rise">
+    <h2 class="sec-ja">メニュー</h2>
+    <span class="sec-en">MENU</span>
+  </div>
+  <nav class="axes rise-kids" aria-label="メニュー">
+    <a class="axis ax-keiba" href="keiba.html" data-bg="01"><img class="axis-pic" src="images/axis/keiba2.webp" alt="" loading="lazy">
+      <span class="axis-en">KEIBA</span>
+      <span class="axis-ja">競馬</span>
+    </a>
+    <a class="axis ax-comic" href="comic.html" data-bg="02"><img class="axis-pic" src="images/axis/comic.webp" alt="" loading="lazy">
+      <span class="axis-en">COMIC</span>
+      <span class="axis-ja">マンガ</span>
+    </a>
+    <a class="axis ax-game" href="game.html" data-bg="03"><img class="axis-pic" src="images/axis/game.webp" alt="" loading="lazy">
+      <span class="axis-en">GAME</span>
+      <span class="axis-ja">あそぶ</span>
+    </a>
+    <a class="axis ax-world" href="world.html" data-bg="04"><img class="axis-pic" src="images/axis/world.webp" alt="" loading="lazy">
+      <span class="axis-en">AFRO<br>WORLD</span>
+      <span class="axis-ja">キャラと遊び場</span>
+    </a>
+    <a class="axis ax-sns" href="sns.html" data-bg="05"><img class="axis-pic" src="images/axis/sns.webp" alt="" loading="lazy">
+      <span class="axis-en">SNS</span>
+      <span class="axis-ja">スタンプ・グッズ</span>
+    </a>
+    <a class="axis ax-music" href="music.html" data-bg="06"><img class="axis-pic" src="images/axis/music.webp" alt="" loading="lazy">
+      <span class="axis-en">MUSIC</span>
+      <span class="axis-ja">アフロ馬のうた</span>
+    </a>
   </nav>
 </div>
 </section>
@@ -717,5 +746,6 @@
     })['catch'](function () { clearTimeout(timer); giveUp(); });
 })();
 </script>
+<script src="js/afro-rise.js"></script>
 </body>
 </html>
