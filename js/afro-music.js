@@ -37,7 +37,7 @@ var TRACKS = [
     id: 'bakusou',
     title: 'アフロホース爆走',
     artist: '',
-    src: 'audio/bakusou.mp3',
+    src: 'audio/bakusou.m4a',
     art: 'images/music/bakusou.webp',
     note: ''
   },
@@ -45,7 +45,7 @@ var TRACKS = [
     id: 'regaleira',
     title: '走れレガレイラ',
     artist: '',
-    src: 'audio/hashire-regaleira.mp3',
+    src: 'audio/hashire-regaleira.m4a',
     art: 'images/music/regaleira.webp',
     note: ''
   }
