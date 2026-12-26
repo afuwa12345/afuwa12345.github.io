@@ -29,8 +29,8 @@ var TICKETS = [
     date: '2026-12-27',
     place: '中山競馬場',
     course: '芝 2500m',
-    no: 'K4253ULB',
-    until: '2026-12-26 23:59',
+    no: '65EN8ZLM',
+    until: '2026-12-27 23:59',
     paper: 'フォト用紙L・カラー',
     qr: 'images/ticket/2026-12-27_qr.webp',
     pics: ['images/ticket/2026-12-27.webp']
@@ -42,8 +42,8 @@ var TICKETS = [
     date: '2026-12-26',
     place: '中山競馬場',
     course: '芝 2000m',
-    no: 'R757NGGY',
-    until: '2026-12-26 23:59',
+    no: 'NJFN4CAG',
+    until: '2026-12-27 23:59',
     paper: 'フォト用紙L・カラー',
     qr: 'images/ticket/2026-12-26_qr.webp',
     pics: ['images/ticket/2026-12-26.webp']
