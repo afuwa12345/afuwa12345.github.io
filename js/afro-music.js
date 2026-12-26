@@ -26,6 +26,22 @@ var MUSIC_ART = 'images/afuwa_radio.png';
 
 var TRACKS = [
   {
+    id: 'fuufuu',
+    title: 'アーフワフーフー',
+    artist: '',
+    src: 'audio/aafuwa-fuufuu.m4a',
+    art: 'images/music/fuufuu.webp',
+    note: ''
+  },
+  {
+    id: 'bakusou',
+    title: 'アフロホース爆走',
+    artist: '',
+    src: 'audio/bakusou.mp3',
+    art: 'images/music/bakusou.webp',
+    note: ''
+  },
+  {
     id: 'regaleira',
     title: '走れレガレイラ',
     artist: '',
