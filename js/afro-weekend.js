@@ -70,7 +70,7 @@
     var kind = gradeKind(r.grade);
 
     /* 年間スケジュール側で該当レースを開く（?race= を見て展開してくれる） */
-    var href = 'schedule.html?race=' + encodeURIComponent(r.name);
+    var href = 'schedule?race=' + encodeURIComponent(r.name);
 
     html += '<a class="race" href="' + href + '">' +
               '<div class="race-date">' + (d.getMonth() + 1) + '/' + d.getDate() +

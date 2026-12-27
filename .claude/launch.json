@@ -4,7 +4,10 @@
     {
       "name": "afro-site",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8777"],
+      "runtimeArgs": [
+        "_art/tools/serve.py",
+        "8777"
+      ],
       "port": 8777
     }
   ]

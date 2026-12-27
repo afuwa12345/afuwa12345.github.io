@@ -191,7 +191,7 @@
     card.appendChild(acts);
 
     var back = el('a', 'gr-back', '&larr; ゲーム一覧にもどる');
-    back.href = '../game.html';
+    back.href = '../game';
     card.appendChild(back);
 
     box.appendChild(card);
