@@ -79,7 +79,9 @@
   /* ---------- アフワ。音ぷの後ろで踊りつづける ---------- */
   .o-afuwa {
     position: absolute; left: 50%; bottom: 20%; z-index: 3;
-    height: 42%; transform: translateX(-50%);
+    /* 高さしか指定していないので、幅は auto がいる。
+       無いと <img> の width 属性（240）が効いて、細長くなる */
+    height: 42%; width: auto; transform: translateX(-50%);
     pointer-events: none;
     filter: drop-shadow(0 6px 14px rgba(0,0,0,.6));
   }

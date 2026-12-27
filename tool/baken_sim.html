@@ -175,6 +175,10 @@
 }
 .bg-opt-img img {
   width: 100%;
+  /* 幅しか指定していないので、高さは auto がいる。
+     無いと <img> の height 属性（626）がそのまま効いて、
+     縦にびょんと伸びる */
+  height: auto;
   display: block;
 }
 .bg-opt-label {
