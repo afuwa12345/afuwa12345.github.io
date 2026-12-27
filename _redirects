@@ -20,4 +20,8 @@
 # それは 307（一時的）なので Google が両方を持ち続けてしまう。
 # 実際 /schedule.html と /schedule に表示が半分ずつ割れていた
 #（51回と 52回、2026-12-27 確認）。301 にして一本にする。
-/:page.html  /:page  301
+# （:page はスラッシュの間ひとつしか拾わないので、
+#   下のフォルダはそれぞれ書く必要がある）
+/:page.html        /:page        301
+/tool/:page.html   /tool/:page   301
+/game/:page.html   /game/:page   301
