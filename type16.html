@@ -843,7 +843,11 @@
 
     grid($('t16All'), code);
 
-    var url = SITE + '?t=' + res.full;
+    /* 貼った先で結果の絵が出るよう、結果ごとのページへ送る。
+       SITE + '?t=' だと、中身をJSで作っているので
+       XやLINEのプレビューにはサイトのロゴしか出なかった。
+       /type16/ENFJ-A はその結果専用の og:image を持っている（type16/ フォルダ） */
+    var url = 'https://afro-horse.com/type16/' + res.full;
     var text = '【' + (h ? h.n : t.name) + '】型でした。\n' +
                res.full + '／' + t.name + '\n' +
                'あなたに似た競走馬は？\n#アフロ競走馬診断 #アフロホース\n';
