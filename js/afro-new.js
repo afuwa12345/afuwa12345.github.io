@@ -10,9 +10,23 @@
    帯ごと出さない。「新着」が古びると逆効果なため。
    ============================================================ */
 
-var NEW_MADE = '2026-12-27';
+var NEW_MADE = '2026-12-28';
 
 var NEWS = [
+  {
+    "kind": "曲",
+    "title": "真夜中のアフロホース",
+    "href": "music",
+    "pic": "images/music/mayonaka.webp",
+    "date": "2026-12-28"
+  },
+  {
+    "kind": "マンガ",
+    "title": "第31話　チャフワ、捕まる。",
+    "href": "comic",
+    "pic": "images/comic/31.webp",
+    "date": "2026-12-27"
+  },
   {
     "kind": "マンガ",
     "title": "第30話　誰にする？",
@@ -33,19 +47,5 @@ var NEWS = [
     "href": "comic",
     "pic": "images/comic/28.webp",
     "date": "2026-12-27"
-  },
-  {
-    "kind": "曲",
-    "title": "アーフワフーフー",
-    "href": "music",
-    "pic": "images/music/fuufuu.webp",
-    "date": "2026-12-26"
-  },
-  {
-    "kind": "曲",
-    "title": "アフロホース爆走",
-    "href": "music",
-    "pic": "images/music/bakusou.webp",
-    "date": "2026-12-26"
   }
 ];

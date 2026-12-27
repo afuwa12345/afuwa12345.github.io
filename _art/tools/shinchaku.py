@@ -64,6 +64,17 @@ def yomu(p):
     return io.open(os.path.join(ROOT, p), encoding='utf-8').read()
 
 
+def nakami(p):
+    u"""js を読む。/* */ で囲ったところは捨てる。
+
+    まだ出さない曲や話は、行を消さずに /* */ で囲って
+    残してある（戻すときに楽なため）。そのまま文字を探すと、
+    出していないものがトップの「あたらしいもの」に並んでしまう。
+    // のほうは消さない。https:// を巻きこむため。
+    """
+    return re.sub(r'/\*.*?\*/', '', yomu(p), flags=re.S)
+
+
 def game():
     u"""ゲームの札から、新しいものを拾う。"""
     s = yomu('game.html')
@@ -84,7 +95,7 @@ def game():
 
 def comic():
     u"""マンガ。url が空のものは「近日公開」なのでまだ出さない。"""
-    s = yomu('js/afro-comics.js')
+    s = nakami('js/afro-comics.js')
     out = []
     kumi = re.findall(
         r"\{\s*no:\s*(\d+),\s*title:\s*'([^']*)',\s*img:\s*'([^']*)',"
@@ -103,7 +114,7 @@ def comic():
 
 def music():
     u"""曲。音のファイルが git に入った日を使う。"""
-    s = yomu('js/afro-music.js')
+    s = nakami('js/afro-music.js')
     out = []
     # art は src の「あとに」書いてある。title から先の窓をまるごと見ないと
     # 拾えない（title〜src のあいだだけ見て、空になっていた）
