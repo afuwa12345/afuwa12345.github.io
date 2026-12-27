@@ -116,16 +116,18 @@
         /* うしろに敷くジャケット（ぼかし用）と、その上の暗い幕 */
         +    '<span class="mu-rowbg" aria-hidden="true" style="background-image:url(&#39;' + a + '&#39;)"></span>'
         +    '<span class="mu-rowveil" aria-hidden="true"></span>'
+        /* 番号と長さは、絵のかどにのせるのでここに入れてある。
+           ▶よりあとに置くこと（あとのものが上にのる） */
         +    '<span class="mu-rowjk">'
         +      '<img class="mu-rowart" src="' + a + '" alt="" loading="lazy" decoding="async">'
         +      '<span class="mu-rowplay" aria-hidden="true"><i>' + SANKAKU + '</i></span>'
         +      '<span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+        +      '<span class="mu-rowno">' + (i < 9 ? '0' : '') + (i + 1) + '</span>'
+        +      '<span class="mu-rowtime" data-t="' + i + '">–:––</span>'
         +    '</span>'
         +    '<span class="mu-rowtxt">'
-        +      '<span class="mu-rowno">' + (i < 9 ? '0' : '') + (i + 1) + '</span>'
         +      '<span class="mu-rowname">' + e(t.title) + '</span>'
         +      '<span class="mu-rowby">' + e(by(t)) + '</span>'
-        +      '<span class="mu-rowtime" data-t="' + i + '">–:––</span>'
         +    '</span>'
         +  '</button>'
         +  '</li>';
