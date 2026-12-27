@@ -1,3 +1,16 @@
 # 古いアフロ診断は、アフロ競走馬診断にまとめた。
 # 前のURLを踏んだ人を、そのまま新しいページへ送る。
 /shindan.html  /type16.html  301
+
+# 道具のページは、あとから tool/ の下にまとめた。
+# 昔のURLを踏んだ人が 404 に突き当たっていたので、
+# 新しい場所へ送る（2026-12-27、Search Console で見つけた）。
+/calc.html              /tool/calc              301
+/honmei_announcer.html  /tool/honmei_announcer  301
+/baken_sim.html         /tool/baken_sim         301
+/yoso-cert.html         /tool/yoso-cert         301
+
+# 種牡馬のページは sire → sire_tekisei と名前も変わった。
+# ルート直下にあった時期と tool/ にあった時期があるので両方。
+/sire.html              /tool/sire_tekisei      301
+/tool/sire.html         /tool/sire_tekisei      301
