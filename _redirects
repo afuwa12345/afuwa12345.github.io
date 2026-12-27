@@ -1,29 +1,56 @@
-# 古いアフロ診断は、アフロ競走馬診断にまとめた。
-# 前のURLを踏んだ人を、そのまま新しいページへ送る。
-/shindan.html  /type16.html  301
+# このファイルは **上の行から順に見て、最初に当たった行だけ** が使われる。
+# だから、個別の行を先に、まとめて飛ばす行を最後に書く。
 
-# 道具のページは、あとから tool/ の下にまとめた。
-# 昔のURLを踏んだ人が 404 に突き当たっていたので、
-# 新しい場所へ送る（2026-12-27、Search Console で見つけた）。
-/calc.html              /tool/calc              301
-/honmei_announcer.html  /tool/honmei_announcer  301
-/baken_sim.html         /tool/baken_sim         301
-/yoso-cert.html         /tool/yoso-cert         301
+
+# ========== 消したページを、近いものへ ==========
+# 消したあとも検索から来る人がいる
+#（/yoso.html は表示15回、Search Console 2026-12-27）。
+
+# 古いアフロ診断 → アフロ競走馬診断にまとめた
+/shindan.html                   /type16                 301
+
+# 予想・成績（やめた）→ 競馬の道具をまとめているページ
+/yoso.html                      /keiba                  301
+/afrohorse_seiseki.html         /keiba                  301
+/seiseki.html                   /keiba                  301
+/prediction_result.html         /keiba                  301
+
+# やめたゲーム → あそぶ
+/kizuna_race.html               /game                   301
+/korogashi.html                 /game                   301
+/ura_korogashi.html             /game                   301
+/afrohorse_chara_battle.html    /game                   301
+
+# 会員登録とマイページ（やめた）→ 集めたものが見れるページ
+/register.html                  /collection             301
+/mypage.html                    /collection             301
+
+
+# ========== 場所が変わったページ ==========
+# 道具はあとから tool/ の下にまとめた。
+# 昔のURLを踏んだ人が404に突き当たっていた。
+/calc.html                      /tool/calc              301
+/honmei_announcer.html          /tool/honmei_announcer  301
+/honmei_filled.html             /tool/honmei_announcer  301
+/baken_sim.html                 /tool/baken_sim         301
+/yoso-cert.html                 /tool/yoso-cert         301
 
 # 種牡馬のページは sire → sire_tekisei と名前も変わった。
 # ルート直下にあった時期と tool/ にあった時期があるので両方。
-/sire.html              /tool/sire_tekisei      301
-/tool/sire.html         /tool/sire_tekisei      301
+/sire.html                      /tool/sire_tekisei      301
+/tool/sire.html                 /tool/sire_tekisei      301
 
-# .html 付きのURLを、拡張子なしにまとめる。
+
+# ========== 最後に、.html 付きを拡張子なしにまとめる ==========
 # Cloudflare は何も書かなくても飛ばしてくれるが、
 # それは 307（一時的）なので Google が両方を持ち続けてしまう。
 # 実際 /schedule.html と /schedule に表示が半分ずつ割れていた
 #（51回と 52回、2026-12-27 確認）。301 にして一本にする。
-# （:page はスラッシュの間ひとつしか拾わないので、
-#   下のフォルダはそれぞれ書く必要がある）
-# index.html だけは「/」。下の汎用の行に任せると
-# /index に飛んで行き止まりになるので、先に書く
+#
+# index.html だけは「/」。汎用の行に任せると /index に飛んで
+# 行き止まりになるので、先に書く。
+# :page はスラッシュの間ひとつしか拾わないので、
+# 下のフォルダはそれぞれ書く必要がある。
 /index.html        /             301
 /:page.html        /:page        301
 /tool/:page.html   /tool/:page   301
