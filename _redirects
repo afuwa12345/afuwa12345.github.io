@@ -22,6 +22,9 @@
 #（51回と 52回、2026-12-27 確認）。301 にして一本にする。
 # （:page はスラッシュの間ひとつしか拾わないので、
 #   下のフォルダはそれぞれ書く必要がある）
+# index.html だけは「/」。下の汎用の行に任せると
+# /index に飛んで行き止まりになるので、先に書く
+/index.html        /             301
 /:page.html        /:page        301
 /tool/:page.html   /tool/:page   301
 /game/:page.html   /game/:page   301
