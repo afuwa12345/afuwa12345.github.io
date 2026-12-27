@@ -299,6 +299,48 @@ body {
   .sec-ja { font-size: 26px; }
   .wave { height: 62px; }
 }
+
+/* ===== アフロ競走馬診断の帯 =====
+   結果の札を横に送って見せる。
+   「何が出るのか」が見えないと、30問に進む気にならない */
+#shindan { padding-top: 30px; }
+.sdn-lead {
+  margin: 0 0 14px; text-align: center;
+  font-size: 14px; color: var(--ink-dim);
+}
+.sdn-row {
+  display: flex; gap: 12px;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  /* 画面のはしまで流したいので、wrap の余白ぶんだけ外へ出す */
+  margin: 0 -16px; padding: 2px 16px 14px;
+  scrollbar-width: none;
+}
+.sdn-row::-webkit-scrollbar { display: none; }
+.sdn-card {
+  flex: 0 0 auto; width: 78%; max-width: 400px;
+  scroll-snap-align: center; display: block;
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  transition: transform .12s;
+}
+.sdn-card:active { transform: scale(.975); }
+.sdn-card img { width: 100%; height: auto; display: block; }
+.sdn-go {
+  display: block; max-width: 420px; margin: 4px auto 0;
+  background: var(--gold); color: var(--paper); text-decoration: none;
+  border-radius: 999px; padding: 15px 20px; text-align: center;
+  font-family: 'Dela Gothic One', sans-serif; font-size: 16px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.22);
+}
+.sdn-go:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.22); }
+.sdn-note {
+  margin: 9px 0 0; text-align: center; font-size: 12px; color: var(--ink-dim);
+}
+@media (min-width: 720px) {
+  .sdn-card { width: 44%; }
+}
 </style>
 </head>
 <body>
@@ -480,6 +522,57 @@ body {
         </span>
       </a>
     </div>
+  </div>
+</section>
+
+<!-- アフロ競走馬診断。
+     これまでリンクはワールドの中の小さな1行だけで、
+     トップからは完全に見えていなかった。
+     結果の札を先に見せるのが一番やりたくなるので、
+     説明ではなく絵を並べる -->
+<section id="shindan">
+  <div class="wrap">
+    <div class="sec-head rise">
+      <h2 class="sec-ja">あなたに似た競走馬は？</h2>
+      <span class="sec-en">SHINDAN</span>
+    </div>
+    <p class="sdn-lead rise">30問に答えるだけ。48通りのうちの1頭が出ます。</p>
+    <div class="sdn-row">
+        <a class="sdn-card" href="type16/INTJ-A">
+          <img src="images/type16/ogp/mihon/INTJ-A.jpg" alt="INTJ-A　血統の設計者　似ている競走馬はディープインパクト"
+               width="560" height="294" loading="lazy" decoding="async">
+        </a>
+        <a class="sdn-card" href="type16/ESFP-T">
+          <img src="images/type16/ogp/mihon/ESFP-T.jpg" alt="ESFP-T　パドックの主役　似ている競走馬はクロフネ"
+               width="560" height="294" loading="lazy" decoding="async">
+        </a>
+        <a class="sdn-card" href="type16/ESTP-A">
+          <img src="images/type16/ogp/mihon/ESTP-A.jpg" alt="ESTP-A　現場の勝負師　似ている競走馬はサイレンススズカ"
+               width="560" height="294" loading="lazy" decoding="async">
+        </a>
+        <a class="sdn-card" href="type16/INFP-T">
+          <img src="images/type16/ogp/mihon/INFP-T.jpg" alt="INFP-T　一頭にささげる人　似ている競走馬はゴールドシップ"
+               width="560" height="294" loading="lazy" decoding="async">
+        </a>
+        <a class="sdn-card" href="type16/ENTJ-A">
+          <img src="images/type16/ogp/mihon/ENTJ-A.jpg" alt="ENTJ-A　馬券の司令塔　似ている競走馬はイクイノックス"
+               width="560" height="294" loading="lazy" decoding="async">
+        </a>
+        <a class="sdn-card" href="type16/ISTJ-A">
+          <img src="images/type16/ogp/mihon/ISTJ-A.jpg" alt="ISTJ-A　鉄板の職人　似ている競走馬はアーモンドアイ"
+               width="560" height="294" loading="lazy" decoding="async">
+        </a>
+        <a class="sdn-card" href="type16/ENFP-M">
+          <img src="images/type16/ogp/mihon/ENFP-M.jpg" alt="ENFP-M　ロマンの持ち込み係　似ている競走馬はオグリキャップ"
+               width="560" height="294" loading="lazy" decoding="async">
+        </a>
+        <a class="sdn-card" href="type16/ESTJ-M">
+          <img src="images/type16/ogp/mihon/ESTJ-M.jpg" alt="ESTJ-M　仕切りたがる本命党　似ている競走馬はキタサンブラック"
+               width="560" height="294" loading="lazy" decoding="async">
+        </a>
+    </div>
+    <a class="sdn-go rise" href="type16">診断をはじめる</a>
+    <p class="sdn-note">登録いらず・1～2分で終わります</p>
   </div>
 </section>
 
