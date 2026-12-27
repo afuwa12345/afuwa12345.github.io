@@ -26,6 +26,14 @@ var MUSIC_ART = 'images/afuwa_radio.png';
 
 var TRACKS = [
   {
+    id: 'mayonaka',
+    title: '真夜中のアフロホース',
+    artist: '',
+    src: 'audio/mayonaka.m4a',
+    art: 'images/music/mayonaka.webp',
+    note: ''
+  },
+  {
     id: 'fuufuu',
     title: 'アーフワフーフー',
     artist: '',
@@ -40,7 +48,13 @@ var TRACKS = [
     src: 'audio/bakusou.m4a',
     art: 'images/music/bakusou.webp',
     note: ''
-  },
+  }
+];
+
+/* まだ出さない曲。
+   出すときは、下のカタマリを外して TRACKS の中に戻す。
+   音と絵のファイルは消していないので、戻すだけで聞けるようになる。
+
   {
     id: 'regaleira',
     title: '走れレガレイラ',
@@ -48,5 +62,5 @@ var TRACKS = [
     src: 'audio/hashire-regaleira.m4a',
     art: 'images/music/regaleira.webp',
     note: ''
-  }
-];
+  },
+*/
