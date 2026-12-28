@@ -34,6 +34,7 @@
     by:    document.getElementById('muBy'),
     note:  document.getElementById('muNote'),
     lyrBtn:   document.getElementById('muLyrBtn'),
+    pv:       document.getElementById('muPv'),
     lyrLabel: document.getElementById('muLyrLabel'),
     lyr:      document.getElementById('muLyr'),
     viz:   document.getElementById('muViz'),
@@ -210,6 +211,20 @@
   /* ===== 歌詞 =====
      js/afro-lyrics.js にその曲の id があればボタンを出す。
      無ければボタンごと出さない（空の枠だけ残るのはみっともない） */
+  /* ===== PV =====
+     曲に pv（YouTubeのURL）があればボタンを出す。
+     押したら曲を止める。止めないと、別タブのPVと音が重なる */
+  function pv(t) {
+    if (!el.pv) { return; }
+    if (!t.pv) {
+      el.pv.hidden = true;
+      el.pv.removeAttribute('href');
+      return;
+    }
+    el.pv.href = t.pv;
+    el.pv.hidden = false;
+  }
+
   function kashi(t) {
     if (!el.lyrBtn) { return; }
     var zen = (typeof LYRICS === 'object' && LYRICS) ? LYRICS[t.id] : null;
@@ -230,6 +245,10 @@
       ha += '</div>';
     });
     el.lyr.innerHTML = ha;
+  }
+
+  if (el.pv) {
+    el.pv.addEventListener('click', function () { kiru(); });
   }
 
   if (el.lyrBtn) {
@@ -260,6 +279,7 @@
     el.by.textContent = by(t);
     el.note.textContent = t.note || '';
     kashi(t);
+    pv(t);
     el.seek.value = 0;
     el.seek.style.setProperty('--p', '0%');
     el.cur.textContent = '0:00';

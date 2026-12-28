@@ -11,6 +11,9 @@
        art    … ジャケットの絵。images/music/ に入れる。
                 空にすると既定の絵（MUSIC_ART）になる
        note   … 曲名の下に出る一言。無くてもよい
+       pv     … PV（YouTube）のURL。入れると再生画面に
+                「PVをみる」が出て、押すと別タブで開く（曲は止まる）。
+                空 '' ならボタンを出さない。まだ出していないPVは空のまま
 
    ▼ 曲の足しかた（元のファイルの置き場所）
      デスクトップの AFRO_HORSE_動画/名馬SONG/ の下に、曲ごとの
@@ -31,7 +34,8 @@ var TRACKS = [
     artist: '',
     src: 'audio/mayonaka.m4a',
     art: 'images/music/mayonaka.webp',
-    note: ''
+    note: '',
+    pv: ''
   },
   {
     id: 'fuufuu',
@@ -39,7 +43,8 @@ var TRACKS = [
     artist: '',
     src: 'audio/aafuwa-fuufuu.m4a',
     art: 'images/music/fuufuu.webp',
-    note: ''
+    note: '',
+    pv: ''
   },
   {
     id: 'bakusou',
@@ -47,7 +52,8 @@ var TRACKS = [
     artist: '',
     src: 'audio/bakusou.m4a',
     art: 'images/music/bakusou.webp',
-    note: ''
+    note: '',
+    pv: ''
   }
 ];
 

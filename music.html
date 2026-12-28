@@ -93,8 +93,13 @@
   /* ===== 歌詞 ===== */
   /* 再生画面の一番下。押すと下にのびるだけで、
      別の画面にはせない。曲を聞きながら読むため */
+  /* 歌詞とPVのボタンを横にならべる */
+  .mu-btnrow {
+    display: flex; justify-content: center; align-items: center;
+    gap: 9px; flex-wrap: wrap; margin: 14px 0 0;
+  }
   .mu-lyrbtn {
-    display: flex; align-items: center; gap: 7px; margin: 14px auto 0;
+    display: flex; align-items: center; gap: 7px; margin: 0;
     padding: 9px 18px; border: 1.5px solid rgba(255,255,255,.26); border-radius: 999px;
     background: rgba(255,255,255,.07); color: rgba(255,255,255,.88);
     font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 500;
@@ -102,6 +107,17 @@
   }
   .mu-lyrbtn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.4); }
   .mu-lyrbtn[aria-expanded="true"] { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.44); }
+  /* display:flex を当てているので、これが無いと hidden が効かない。
+     歌詞やPVの無い曲でもボタンが出てしまう */
+  .mu-lyrbtn[hidden] { display: none; }
+
+  /* PV（YouTube）へ飛ぶボタン。URLのある曲だけ出る */
+  .mu-pvbtn {
+    text-decoration: none;
+    border-color: rgba(255,120,120,.42);
+    background: rgba(255,80,80,.15); color: #FFDCDC;
+  }
+  .mu-pvbtn:hover { background: rgba(255,80,80,.26); border-color: rgba(255,120,120,.62); }
 
   .mu-lyr {
     margin: 13px -4px 2px; padding: 15px 16px 6px;
@@ -382,6 +398,11 @@
   .mu-pop-card {
     position: relative; width: 100%; max-width: 440px;
     max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    /* 回っているレコードは正方形。四角を回すと当たり判定が回転のたびに
+       大きくなったり小さくなったりして（268px → 最大379px）、
+       右にはみ出し、横スクロールバーが出たり縮んだりして見えていた。
+       見た目は円なので、切っても何も欠けない */
+    overflow-x: hidden;
     padding: 2px 18px 26px;
     border-radius: 24px 24px 0 0;
     background: linear-gradient(180deg, #2A2048 0%, #171226 54%, #120E1C 100%);
@@ -671,14 +692,23 @@
           </button>
         </div>
 
-        <!-- 歌詞。ある曲だけボタンが出る（js/music.js） -->
-        <button type="button" class="mu-lyrbtn" id="muLyrBtn" aria-expanded="false" hidden>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>
-          </svg>
-          <span id="muLyrLabel">歌詞をみる</span>
-        </button>
+        <!-- 歌詞とPV。どちらも、ある曲だけボタンが出る（js/music.js） -->
+        <div class="mu-btnrow">
+          <button type="button" class="mu-lyrbtn" id="muLyrBtn" aria-expanded="false" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>
+            </svg>
+            <span id="muLyrLabel">歌詞をみる</span>
+          </button>
+          <a class="mu-lyrbtn mu-pvbtn" id="muPv" target="_blank" rel="noopener" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8z"/>
+              <path d="M10 15.2V8.8l5.2 3.2z" fill="#171226"/>
+            </svg>
+            <span>PVをみる</span>
+          </a>
+        </div>
         <div class="mu-lyr" id="muLyr" hidden></div>
   </section>
 </div>
