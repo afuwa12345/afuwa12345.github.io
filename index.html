@@ -391,10 +391,10 @@ body {
   background: #090D20; border-radius: 16px; overflow: hidden;
   box-shadow: 0 10px 26px rgba(26,30,24,.2);
 }
-.uma-row { position: relative; padding: 13px 14px 2px; text-align: center; }
+.uma-row { position: relative; padding: 9px 14px 0; text-align: center; }
 .uma-when {
   font-family: 'Anton', sans-serif;
-  font-size: 11.5px; letter-spacing: .12em;
+  font-size: 11px; letter-spacing: .12em;
   color: var(--gold-lt); margin: 0;
 }
 /* シルエットは敷き物。主役は名前のほうなので薄く出す。
@@ -402,7 +402,7 @@ body {
    濃紺の上なので、絵そのものが生成り色になっている */
 .uma-pic {
   position: relative;
-  width: 44%; max-width: 200px; margin: 0 auto;
+  width: 40%; max-width: 180px; margin: 0 auto;
 }
 .uma-pic img { width: 100%; height: auto; display: block; opacity: .2; }
 /* 名前はシルエットより幅を広くとる。
@@ -436,11 +436,11 @@ body {
 .uma-hon[hidden] { display: none; }
 .uma-hon:not(.is-mada):hover { background: #121A33; }
 .uma-hon-pic { display: block; width: 100%; height: auto; }
-.uma-hon-foot { display: block; padding: 2px 14px 15px; text-align: center; }
+.uma-hon-foot { display: block; padding: 4px 14px 12px; text-align: center; }
 .uma-hon-cta {
-  display: inline-block; padding: 8px 22px 9px; border-radius: 999px;
+  display: inline-block; padding: 6px 20px 7px; border-radius: 999px;
   background: var(--gold-lt); color: #2A1F08;
-  font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .04em;
 }
 /* まだ出ていないあいだは、押せる見た目にしない */
 .uma-hon.is-mada .uma-hon-cta {
@@ -653,7 +653,7 @@ body {
       <a class="uma-hon" id="umaHon" hidden>
         <img class="uma-hon-pic" src="images/kyouuma/hon-banner.webp"
              alt="誕生馬366 ― 1日1頭、その日の名馬に会える本"
-             width="1400" height="467" loading="lazy" decoding="async">
+             width="1400" height="369" loading="lazy" decoding="async">
         <span class="uma-hon-foot">
           <span class="uma-hon-cta" id="umaHonCta"></span>
         </span>
