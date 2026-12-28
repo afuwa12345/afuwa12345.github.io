@@ -23,6 +23,7 @@ var PER_PAGE = 21;   // 1ページあたりの話数（3列 × 7行）
 
 var COMICS = [
   // url を空にしておくと「近日公開」として並びます（投稿したらURLを入れる）
+  { no: 32, title: 'チャフワがいない。', img: 'images/comic/32.webp', url: '' },
   { no: 31, title: 'チャフワ、捕まる。', img: 'images/comic/31.webp', url: 'https://www.instagram.com/p/DhcwbUUkaUV/' },
   { no: 30, title: '誰にする？', img: 'images/comic/30.webp', url: 'https://www.instagram.com/p/DhSeDPnlAwF/' },
   { no: 29, title: '帰ってきた。', img: 'images/comic/29.webp', url: 'https://www.instagram.com/p/DhKxSXeFIyl/' },
