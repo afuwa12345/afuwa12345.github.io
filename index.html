@@ -373,6 +373,80 @@ body {
 .nw-when {
   flex: 0 0 auto; font-size: 11.5px; color: var(--ink-dim); white-space: nowrap;
 }
+
+/* ===== きょうの名馬 =====
+   366日ぶん、その日にゆかりのある馬が1頭ずつ決まっている。
+   中身は js/afro-kyouuma.js（_art/tools/kyouuma.py が本のCSVから作る）。
+
+   出すのは日付と馬名だけ。絵も戦績の説明もここには入れない。
+   本『誕生馬366』の電子版を Amazon 独占（KDPセレクト）にするあいだ、
+   本の中身をサイトに出すと約束にぶつかるため。
+   馬名と日付は事実なので中身の公開にあたらない。
+   シルエットは毛色と模様を隠すので、これも中身にならない。
+
+   馬と本を、ひとつの濃紺の札にまとめてある。
+   地色が生成りのページの中で、ここだけ色が変わって目に入る。 */
+.uma-card {
+  max-width: 640px; margin: 0 auto;
+  background: #090D20; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 10px 26px rgba(26,30,24,.2);
+}
+.uma-row { position: relative; padding: 13px 14px 2px; text-align: center; }
+.uma-when {
+  font-family: 'Anton', sans-serif;
+  font-size: 11.5px; letter-spacing: .12em;
+  color: var(--gold-lt); margin: 0;
+}
+/* シルエットは敷き物。主役は名前のほうなので薄く出す。
+   濃くすると「これが今日の馬の絵」だと思われてしまう。
+   濃紺の上なので、絵そのものが生成り色になっている */
+.uma-pic {
+  position: relative;
+  width: 44%; max-width: 200px; margin: 0 auto;
+}
+.uma-pic img { width: 100%; height: auto; display: block; opacity: .2; }
+/* 名前はシルエットより幅を広くとる。
+   絵に合わせて狭くすると、12文字の馬名が入らない。
+   いまの幅で366頭ぜんぶ入ることを測ってある */
+.uma-name {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(290px, 84vw);
+  font-family: 'Dela Gothic One', sans-serif;
+  font-size: clamp(15px, 4.5vw, 21px);
+  line-height: 1.25; color: #F4EFE1;
+  word-break: keep-all; padding: 0 2px;
+}
+/* 10文字以上の馬名（ロマンチックウォリアーなど）は枠をはみ出すので一段小さく */
+.uma-name.is-nagai { font-size: clamp(12.5px, 3.8vw, 18px); }
+
+/* 本のバナー。
+   題字も一言も、絵の中に描いてある（_art/kyouuma/Codex生成指示_バナー.md）。
+   あとから code で字を乗せないこと。
+   出しているのは表紙と同じ題字と、紙を切り貼りした馬だけ。
+   本文のページや366頭ぶんの絵は出さない。電子版が Amazon 独占
+   （KDPセレクト）のあいだ、中身を出すと約束にぶつかる。
+
+   Amazon に出る前は押せない札（.is-mada）。
+   HON_URL を入れると href が付いて、押せるリンクになる。 */
+.uma-hon {
+  display: block; color: inherit; text-decoration: none;
+  transition: background .16s;
+}
+.uma-hon[hidden] { display: none; }
+.uma-hon:not(.is-mada):hover { background: #121A33; }
+.uma-hon-pic { display: block; width: 100%; height: auto; }
+.uma-hon-foot { display: block; padding: 2px 14px 15px; text-align: center; }
+.uma-hon-cta {
+  display: inline-block; padding: 8px 22px 9px; border-radius: 999px;
+  background: var(--gold-lt); color: #2A1F08;
+  font-size: 13px; font-weight: 700; letter-spacing: .04em;
+}
+/* まだ出ていないあいだは、押せる見た目にしない */
+.uma-hon.is-mada .uma-hon-cta {
+  background: rgba(255,255,255,.08); color: rgba(255,255,255,.7);
+  border: 1px solid rgba(255,255,255,.2); font-weight: 500;
+}
 </style>
 </head>
 <body>
@@ -551,6 +625,37 @@ body {
           <b class="tkband-race" id="tkBandRace"></b>
           <i class="tkband-when" id="tkBandWhen"></i>
           <span class="tkband-go">印刷する →</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- きょうの馬。
+     毎日ちがう馬が出るので、毎日来る理由になる。
+     データが無い日は帯ごと出さない（366日ぶん揃っているので普通は出る）。
+     本が出たら、下の HON_URL にAmazonのURLを入れるとリンクになる -->
+<section id="uma" hidden>
+  <div class="wrap">
+    <div class="sec-head rise">
+      <h2 class="sec-ja">きょうの名馬</h2>
+      <span class="sec-en">TODAY'S HORSE</span>
+    </div>
+    <div class="uma-card rise">
+      <div class="uma-row" id="umaRow">
+        <div class="uma-when" id="umaWhen"></div>
+        <div class="uma-pic">
+          <img src="images/kyouuma/uma.webp" alt="" loading="lazy" decoding="async"
+               width="900" height="676">
+          <div class="uma-name" id="umaName"></div>
+        </div>
+      </div>
+      <a class="uma-hon" id="umaHon" hidden>
+        <img class="uma-hon-pic" src="images/kyouuma/hon-banner.webp"
+             alt="誕生馬366 ― 1日1頭、その日の名馬に会える本"
+             width="1400" height="467" loading="lazy" decoding="async">
+        <span class="uma-hon-foot">
+          <span class="uma-hon-cta" id="umaHonCta"></span>
         </span>
       </a>
     </div>
@@ -808,6 +913,53 @@ body {
 })();
 </script>
 
+
+<script src="js/afro-kyouuma.js"></script>
+<script>
+/* きょうの馬を出す。
+   日付は見る人の端末の時計。日本から見ている前提なので時差は見ていない。
+   出すのは馬名と日付だけ。絵や戦績の説明はここに足さないこと
+   （本の電子版を Amazon 独占にするあいだ、約束にぶつかる）。 */
+(function () {
+  /* 本がAmazonに出たら、ここにURLを入れる。それだけで、下の札が
+     「Amazonで出版準備中」から「Amazonで見る →」のリンクに変わる。 */
+  var HON_URL = '';
+
+  if (typeof KYOUUMA === 'undefined') { return; }
+  var sec = document.getElementById('uma');
+  var na  = document.getElementById('umaName');
+  var itsu = document.getElementById('umaWhen');
+  var hon = document.getElementById('umaHon');
+  if (!sec || !na || !itsu) { return; }
+
+  var kyou = new Date();
+  var m = kyou.getMonth() + 1;
+  var d = kyou.getDate();
+  var kagi = (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+  var name = KYOUUMA[kagi];
+  if (!name) { return; }
+
+  na.textContent = name;
+  if (name.length >= 10) na.classList.add('is-nagai');
+  itsu.textContent = m + '月' + d + '日';
+  sec.hidden = false;
+
+  var cta = document.getElementById('umaHonCta');
+  if (hon && cta) {
+    if (HON_URL) {
+      hon.href = HON_URL;
+      hon.target = '_blank';
+      hon.rel = 'noopener';
+      cta.textContent = 'Amazonで見る →';
+    } else {
+      /* href を付けない。押せないし、タブ移動でも飛ばない */
+      hon.classList.add('is-mada');
+      cta.textContent = 'Amazonで出版準備中';
+    }
+    hon.hidden = false;
+  }
+})();
+</script>
 
 <script src="js/afro-new.js"></script>
 <script>
