@@ -29,6 +29,15 @@ var MUSIC_ART = 'images/afuwa_radio.png';
 
 var TRACKS = [
   {
+    id: 'foreveryoung',
+    title: 'Forever Young',
+    artist: '',
+    src: 'audio/forever-young.m4a',
+    art: 'images/music/forever-young.webp',
+    note: '',
+    pv: ''
+  },
+  {
     id: 'mayonaka',
     title: '真夜中のアフロホース',
     artist: '',
