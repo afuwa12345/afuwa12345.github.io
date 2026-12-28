@@ -35,7 +35,7 @@ var TRACKS = [
     src: 'audio/forever-young.m4a',
     art: 'images/music/forever-young.webp',
     note: '',
-    pv: ''
+    pv: 'https://www.youtube.com/watch?v=TI_TYTexVns'
   },
   {
     id: 'mayonaka',

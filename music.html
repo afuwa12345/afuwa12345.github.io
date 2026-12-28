@@ -95,7 +95,10 @@
      別の画面にはせない。曲を聞きながら読むため */
   /* 歌詞とPVのボタンを横にならべる */
   .mu-btnrow {
-    display: flex; justify-content: center; align-items: center;
+    /* stretch にしておく。歌詞ボタンとPVボタンは中身がちがって
+       高さが 38.7px と 43.2px でそろわないので、背の高いほうに
+       合わせて、横にならんだときに段差が出ないようにする */
+    display: flex; justify-content: center; align-items: stretch;
     gap: 9px; flex-wrap: wrap; margin: 14px 0 0;
   }
   .mu-lyrbtn {
