@@ -15,6 +15,13 @@ var NEW_MADE = '2026-12-28';
 var NEWS = [
   {
     "kind": "曲",
+    "title": "Forever Young",
+    "href": "music",
+    "pic": "images/music/forever-young.webp",
+    "date": "2026-12-28"
+  },
+  {
+    "kind": "曲",
     "title": "真夜中のアフロホース",
     "href": "music",
     "pic": "images/music/mayonaka.webp",
@@ -39,13 +46,6 @@ var NEWS = [
     "title": "第29話　帰ってきた。",
     "href": "comic",
     "pic": "images/comic/29.webp",
-    "date": "2026-12-27"
-  },
-  {
-    "kind": "マンガ",
-    "title": "第28話　箱を追え！",
-    "href": "comic",
-    "pic": "images/comic/28.webp",
     "date": "2026-12-27"
   }
 ];
