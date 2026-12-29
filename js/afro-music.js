@@ -25,7 +25,7 @@
    ============================================================ */
 
 /* ジャケットが無い曲に使う絵 */
-var MUSIC_ART = 'images/afuwa_radio.png';
+var MUSIC_ART = 'images/afuwa_radio.webp';
 
 var TRACKS = [
   {

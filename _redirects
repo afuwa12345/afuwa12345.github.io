@@ -41,6 +41,15 @@
 /tool/sire.html                 /tool/sire_tekisei      301
 
 
+# ========== 馬券メーカーの画像に入っているQRコード ==========
+# 昔の住所（afuwa12345.github.io/AFRO-Horse/…）のまま描きこんである。
+# もう出回っている画像は直せないので、ここで受けて飛ばす。
+# この3行は消さないこと。
+/AFRO-Horse/index.html                  /                      301
+/AFRO-Horse/afrohorse_characters.html   /afrohorse_characters  301
+/AFRO-Horse/*                           /:splat                301
+
+
 # ========== 最後に、.html 付きを拡張子なしにまとめる ==========
 # Cloudflare は何も書かなくても飛ばしてくれるが、
 # それは 307（一時的）なので Google が両方を持ち続けてしまう。
