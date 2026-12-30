@@ -477,6 +477,21 @@ body {
     <img src="images/top/kv_sp.webp" alt="AFRO HORSE アフロ馬たちが芝を走ってくるところ"
          width="1024" height="1536" fetchpriority="high" decoding="async">
   </picture>
+  <script>
+  /* お正月（日本時間の 2027年1月1日〜7日）だけ、一番上の絵をお正月版にする。
+     8日になれば、なにもしなくてもいつもの絵にもどる。
+     ためしに見るときは、URLのうしろに ?shougatsu=1 を付ける。 */
+  (function () {
+    var ima = Date.now();
+    var hajime = Date.UTC(2026, 11, 31, 15), owari = Date.UTC(2027, 0, 7, 15);
+    if (!(ima >= hajime && ima < owari) && !/[?&]shougatsu=1/.test(location.search)) { return; }
+    var pic = document.querySelector('.kv-pic');
+    var img = pic.querySelector('img');
+    pic.querySelector('source').srcset = 'images/top/kv_pc_2027.webp';
+    img.src = 'images/top/kv_sp_2027.webp';
+    img.alt = 'AFRO HORSE 2027 あけましておめでとう！ アフロを仲間とまちがえたひつじたちに、くっつかれるアフロ馬たち';
+  })();
+  </script>
 </header>
 
 <!-- 絵の下から出馬表までを、ひとつづきの芝にする。
