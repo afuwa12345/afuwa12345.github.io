@@ -29,6 +29,15 @@ var MUSIC_ART = 'images/afuwa_radio.webp';
 
 var TRACKS = [
   {
+    id: 'goldship',
+    title: '勝った！勝った！立った！',
+    artist: '',
+    src: 'audio/goldship.m4a',
+    art: 'images/music/goldship.webp',
+    note: '',
+    pv: ''
+  },
+  {
     id: 'foreveryoung',
     title: 'Forever Young',
     artist: '',
