@@ -35,7 +35,7 @@ var TRACKS = [
     src: 'audio/goldship.m4a',
     art: 'images/music/goldship.webp',
     note: '',
-    pv: ''
+    pv: 'https://www.youtube.com/watch?v=0CofJJKYLwE'
   },
   {
     id: 'foreveryoung',
