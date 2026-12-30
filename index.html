@@ -1002,6 +1002,8 @@ body {
     var a = document.createElement('a');
     a.className = 'nw-row';
     a.href = m.href;
+    /* 本だけはAmazonへ出るので、別タブで開く */
+    if (m.href.indexOf('https://') === 0) { a.target = '_blank'; a.rel = 'noopener'; }
 
     var pic = document.createElement('span');
     pic.className = 'nw-pic';

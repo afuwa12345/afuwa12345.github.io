@@ -10,6 +10,7 @@ u"""トップに出す「あたらしいもの」の一覧を作る。
     ゲーム … game.html の data-date（手で書いてある）
     マンガ … その話の行が js/afro-comics.js に足された日
     曲    … その曲の行が js/afro-music.js に足された日
+    本    … index.html の HON_URL に、そのAmazonのURLが入った日
     マンガと曲には日付の欄が無いので、履歴から取る。
     絵や音のファイルが入った日では**ない**。あとから絵を作りなおしたり
     曲を軽くしたりすると、その日がぜんぶ「今日」になってしまうため
@@ -131,8 +132,20 @@ def music():
     return out
 
 
+def hon():
+    u"""本。index.html の HON_URL が入っていれば出す（空なら出さない）。"""
+    m = re.search(r"var HON_URL = '([^']+)'", yomu('index.html'))
+    if not m:
+        return []
+    hi = git_hi(m.group(1), 'index.html')
+    if not hi:
+        return []
+    return [{'kind': u'本', 'title': u'誕生馬366', 'href': m.group(1),
+             'pic': 'images/kyouuma/hon-icon.webp', 'date': hi}]
+
+
 def main():
-    mono = game() + comic() + music()
+    mono = hon() + game() + comic() + music()
     mono.sort(key=lambda x: x['date'], reverse=True)
     erabu = mono[:KAZU]
 

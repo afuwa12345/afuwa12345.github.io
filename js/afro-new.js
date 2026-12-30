@@ -10,9 +10,23 @@
    帯ごと出さない。「新着」が古びると逆効果なため。
    ============================================================ */
 
-var NEW_MADE = '2026-12-28';
+var NEW_MADE = '2026-12-30';
 
 var NEWS = [
+  {
+    "kind": "本",
+    "title": "誕生馬366",
+    "href": "https://www.amazon.co.jp/dp/B0HY6JZJZB",
+    "pic": "images/kyouuma/hon-icon.webp",
+    "date": "2026-12-30"
+  },
+  {
+    "kind": "曲",
+    "title": "勝った！勝った！立った！",
+    "href": "music",
+    "pic": "images/music/goldship.webp",
+    "date": "2026-12-30"
+  },
   {
     "kind": "曲",
     "title": "Forever Young",
@@ -32,20 +46,6 @@ var NEWS = [
     "title": "第31話　チャフワ、捕まる。",
     "href": "comic",
     "pic": "images/comic/31.webp",
-    "date": "2026-12-27"
-  },
-  {
-    "kind": "マンガ",
-    "title": "第30話　誰にする？",
-    "href": "comic",
-    "pic": "images/comic/30.webp",
-    "date": "2026-12-27"
-  },
-  {
-    "kind": "マンガ",
-    "title": "第29話　帰ってきた。",
-    "href": "comic",
-    "pic": "images/comic/29.webp",
     "date": "2026-12-27"
   }
 ];
