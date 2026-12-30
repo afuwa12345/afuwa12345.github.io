@@ -21,6 +21,13 @@ var NEWS = [
     "date": "2026-12-30"
   },
   {
+    "kind": "マンガ",
+    "title": "第32話　チャフワがいない。",
+    "href": "comic",
+    "pic": "images/comic/32.webp",
+    "date": "2026-12-30"
+  },
+  {
     "kind": "曲",
     "title": "勝った！勝った！立った！",
     "href": "music",
@@ -28,24 +35,17 @@ var NEWS = [
     "date": "2026-12-30"
   },
   {
+    "kind": "マンガ",
+    "title": "第31話　チャフワ、捕まる。",
+    "href": "comic",
+    "pic": "images/comic/31.webp",
+    "date": "2026-12-28"
+  },
+  {
     "kind": "曲",
     "title": "Forever Young",
     "href": "music",
     "pic": "images/music/forever-young.webp",
     "date": "2026-12-28"
-  },
-  {
-    "kind": "曲",
-    "title": "真夜中のアフロホース",
-    "href": "music",
-    "pic": "images/music/mayonaka.webp",
-    "date": "2026-12-28"
-  },
-  {
-    "kind": "マンガ",
-    "title": "第31話　チャフワ、捕まる。",
-    "href": "comic",
-    "pic": "images/comic/31.webp",
-    "date": "2026-12-27"
   }
 ];

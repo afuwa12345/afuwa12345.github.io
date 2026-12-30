@@ -8,7 +8,7 @@ u"""トップに出す「あたらしいもの」の一覧を作る。
 
 どこから日付を取るか:
     ゲーム … game.html の data-date（手で書いてある）
-    マンガ … その話の行が js/afro-comics.js に足された日
+    マンガ … その話の投稿URLが js/afro-comics.js に入った日
     曲    … その曲の行が js/afro-music.js に足された日
     本    … index.html の HON_URL に、そのAmazonのURLが入った日
     マンガと曲には日付の欄が無いので、履歴から取る。
@@ -105,7 +105,9 @@ def comic():
     for no, title, img, url in kumi[:MAX_ITEMS]:
         if not url.strip() or not img.strip():
             continue
-        hi = git_hi(u'no: %s,' % no, 'js/afro-comics.js')
+        # 話の行は「近日公開」として先に足してある。公開した日は、
+        # インスタの投稿URLが入った日のほう
+        hi = git_hi(url.strip(), 'js/afro-comics.js')
         if not hi:
             continue
         out.append({'kind': u'マンガ', 'title': u'第%s話　%s' % (no, title),
