@@ -1,0 +1,139 @@
+アフロだるま　画像生成の記録
+内蔵 image_gen を使用。生成順に、添付画像を渡した順番と、呼びかけの全文を記載した。
+参照画像の相対パスは 00_サイト本体 から。生成済みの画像を次の案の参照に使った場合は、その稿の番号を示す。
+全9回、各回1枚。採用した4枚だけを sheets に保存した。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1-1　DARUMA_ICON.png　初稿
+背景透過の指定　あり
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+  2. _art/tobashi/sheets/TOBASHI_ICON.png
+  3. _art/odori/sheets/ODORI_ICON.png
+  4. images/icon/gate.webp
+
+【呼びかけ】
+Create ONE square 1024x1024 PNG game icon with genuine transparent alpha outside the artwork. Single round badge sticker, not a grid. This is the アフロだるま icon.
+Image 1 AFRO_MASTER is the authoritative character design. Use ONLY the cream dark-afro horse アフワ in the first column. Images 2 TOBASHI_ICON and 3 ODORI_ICON are the exact models for the huge rounded Japanese title lettering, saturated colors, linework, glossy highlights and composition. Use the warm ORANGE outer ring and thick white inner rim of image 3. Image 4 gate is a general round badge reference only. Do not copy any reference words, props or other characters.
+Perfect circle completely inside the square with a small clear margin on all sides. Very readable sticker art, thick clean black contours. Inside the circle, golden-hour carrot farm, warm orange evening sky, a pale dirt path leading up through green carrot tops in neat rows.
+FOREGROUND LEFT: large AFUWA the chibi horse, frozen trying very hard not to move. Show the whole cream two-legged mascot above the title, balancing upright on ONE dark hoof, other knee lifted, both short arms with rounded brown front hooves held up stiffly. Little brown tuft tail. Worried raised eyebrows, wide white eyes with black dot pupils, pink cheek dots, small tight frown, holding her breath. Copy the round flat face with a soft tan oval muzzle INSIDE the lower face and two tiny nostril dots, tiny cream ears, one ENORMOUS round dark chocolate brown fluffy scalloped afro wrapping the whole head, much wider than her face, exactly like AFRO_MASTER. No protruding horse snout, never four-legged. BACKGROUND UPPER RIGHT: a smaller cartoon scarecrow on a single wooden pole turned to face the viewer, straw hat on a round stitched burlap head, two glaring black button eyes, two small white glint marks beside its eyes, patched orange and brown shirt and straw sleeves. Path leads from Afuwa to it.
+The most important part is the title: write EXACTLY “アフロだるま” in one line across the bottom, without quotes. Six characters in this exact order: ア then フ then ロ then だ then る then ま. Preserve both dakuten marks of だ. No other text or symbols anywhere. Match the reference badge titles 2 and 3 EXACTLY in type style: extremely bold round Japanese Gothic lettering, solid bright lemon yellow fill with no gradient, very thick black outline, then thick white outer outline and soft drop shadow. Set on a gentle upward arc overlapping the lower circle edge, sticking out slightly beyond it, yellow characters spanning about 86% of the diameter. Large, evenly spaced and perfectly legible, all edges of the lettering, sticker and shadow safely inside the image. Check the spelling アフロだるま. Transparent outside, no square background.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1-2　DARUMA_ICON.png　描き直し1回目
+背景透過の指定　あり
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+  2. _art/tobashi/sheets/TOBASHI_ICON.png
+  3. _art/odori/sheets/ODORI_ICON.png
+  4. images/icon/gate.webp
+
+【呼びかけ】
+Output size 1024 × 1024 pixels, square, transparent PNG. Keep a clear transparent margin all around: the orange circle is 936 pixels in diameter, centered at (512,512). All of the orange rim including the bottom arc and the whole title must be comfortably visible with transparent breathing room, even along the bottom. Give the scarecrow an intense watchful glare with two round black button eyes, stern slanted eyebrows and a straight stitched mouth. Only two tiny white glints near its eyes, no other effect marks. No motion marks beside the horse. Preserve the title exactly.
+Create ONE square 1024x1024 PNG game icon with genuine transparent alpha outside the artwork. Single round badge sticker, not a grid. This is the アフロだるま icon.
+Image 1 AFRO_MASTER is the authoritative character design. Use ONLY the cream dark-afro horse アフワ in the first column. Images 2 TOBASHI_ICON and 3 ODORI_ICON are the exact models for the huge rounded Japanese title lettering, saturated colors, linework, glossy highlights and composition. Use the warm ORANGE outer ring and thick white inner rim of image 3. Image 4 gate is a general round badge reference only. Do not copy any reference words, props or other characters.
+Perfect circle completely inside the square with a small clear margin on all sides. Very readable sticker art, thick clean black contours. Inside the circle, golden-hour carrot farm, warm orange evening sky, a pale dirt path leading up through green carrot tops in neat rows.
+FOREGROUND LEFT: large AFUWA the chibi horse, frozen trying very hard not to move. Show the whole cream two-legged mascot above the title, balancing upright on ONE dark hoof, other knee lifted, both short arms with rounded brown front hooves held up stiffly. Little brown tuft tail. Worried raised eyebrows, wide white eyes with black dot pupils, pink cheek dots, small tight frown, holding her breath. Copy the round flat face with a soft tan oval muzzle INSIDE the lower face and two tiny nostril dots, tiny cream ears, one ENORMOUS round dark chocolate brown fluffy scalloped afro wrapping the whole head, much wider than her face, exactly like AFRO_MASTER. No protruding horse snout, never four-legged. BACKGROUND UPPER RIGHT: a smaller cartoon scarecrow on a single wooden pole turned to face the viewer, straw hat on a round stitched burlap head, two glaring black button eyes, two small white glint marks beside its eyes, patched orange and brown shirt and straw sleeves. Path leads from Afuwa to it.
+The most important part is the title: write EXACTLY “アフロだるま” in one line across the bottom, without quotes. Six characters in this exact order: ア then フ then ロ then だ then る then ま. Preserve both dakuten marks of だ. No other text or symbols anywhere. Match the reference badge titles 2 and 3 EXACTLY in type style: extremely bold round Japanese Gothic lettering, solid bright lemon yellow fill with no gradient, very thick black outline, then thick white outer outline and soft drop shadow. Set on a gentle upward arc overlapping the lower circle edge, sticking out slightly beyond it, yellow characters spanning about 86% of the diameter. Large, evenly spaced and perfectly legible, all edges of the lettering, sticker and shadow safely inside the image. Check the spelling アフロだるま. Transparent outside, no square background.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1-3　DARUMA_ICON.png　描き直し2回目　採用
+背景透過の指定　あり
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+  2. _art/tobashi/sheets/TOBASHI_ICON.png
+  3. _art/odori/sheets/ODORI_ICON.png
+  4. images/icon/gate.webp
+
+【呼びかけ】
+1024x1024 px PNG, transparent square. Place ONE whole circular Japanese game sticker in the middle with visible empty transparent padding on all four sides. Zoom OUT to show the full sticker at 85% canvas width and 85% canvas height. Do not let the top or bottom rim touch the edge of the file. Perfectly round glossy orange outer ring, thick white inner rim.
+Reference 1 AFRO_MASTER: copy ONLY the first horse アフワ, exact face and body. References 2 TOBASHI_ICON and 3 ODORI_ICON: imitate the very heavy title treatment and vibrant thickly outlined cartoon art exactly, orange ring of reference 3. Reference 4 is only a badge format sample. No text from samples.
+The title is the most important. Draw only the Japanese word 「アフロだるま」 (omit brackets) once. One line of SIX characters: ア・フ・ロ・だ・る・ま without separators or spaces. Perfectly legible だ with its two dakuten strokes. Very large rounded Japanese Gothic lettering, extremely heavy, solid bright yellow fill, thick black outline, thick white keyline outside that, soft drop shadow. Set it on a gentle upward arc across the bottom of the circle, overlapping and sticking a little past the lower rim. Yellow lettering spans 86% of the circle diameter. No other text, no motion or alert lines.
+Scene inside badge: an orange golden-hour sky and a warm dirt path between rows of green carrot tops, going from the lower left to upper right. On the left, above title, large cream chibi horse AFUWA frozen in mid-step, balancing upright on just one hoof with opposite knee lifted, both short arms held up stiffly with brown rounded hoof hands, short dark tuft tail. She is holding her breath, wide white eyes with dot pupils, worried eyebrows, tight frown, pink dots on cheeks. Exact round flat face with light tan oval muzzle INSIDE lower face, little nostrils, tiny cream ears, one ENORMOUS round scalloped dark chocolate brown afro much bigger than the face wrapping her whole head. Two legs, never four-legged. At the far end on upper right, smaller scarecrow on a single wooden pole, wide straw hat, round burlap head with two black button eyes glaring at us under stern eyebrows, straight stitched mouth, patched orange-brown shirt, straw at sleeves. One tiny white glint beside each eye. Bold saturated flat colors and smooth black outlines. Keep entire art and the correctly spelled アフロだるま comfortably inside the transparent canvas.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2-1　DARUMA_AFUWA.png　初稿
+背景透過の指定　あり
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+
+【呼びかけ】
+Generate ONE square 1024x1024 PNG with real alpha transparency. A professional animation sprite sheet in a precise 2 by 2 registration grid, FOUR separate full body poses of ONE mascot. Exactly two equal columns, two equal rows. Invisible grid. No printed guides.
+Image 1 AFRO_MASTER is the authoritative model. Study the very first cream character アフワ and the bottom row. Only draw that same horse AFUWA, in rear views. Copy the exact proportions, colors, flat round head, ears, simple eyes and thick smooth dark outlines. No text, reference layout, weapons or props. A tiny upright chibi mascot walking on TWO legs like a person, with two short cream arms tipped by dark round hooves, two short legs ending in brown hooves, short fluffy dark tail attached to bottom, warm pale ivory torso. No clothes. Her HUGE round scalloped dark chocolate-brown afro of large soft bumps wraps the whole head and dominates the shape, much wider than the torso. Two tiny cream ears. From BEHIND, the back of the afro is a plain solid dark brown puffy disc; no face is seen in the first THREE poses. Seen from directly behind walking AWAY from us toward the top of the screen. No path drawn. Never a quadruped.
+HIGHEST PRIORITY: keep all four poses at identical size and EXACTLY aligned. Imagine one 512x512 transparent cel duplicated four times. Same centered vertical axis at x=256 in each cel. In every cel the very top of the afro is y=52, lowest edge of standing hoof y=460. All four afros same width about 320 px. Same camera, same head-to-body ratio; keep feet baseline level even in bottom row. Even transparent outer margins and wide empty center gutters, no overlaps, complete body visible in each cell.
+TOP LEFT — walking away A. Show her back. Left hind leg forward, right hind leg back with underside of raised right hoof visible to viewer, little arms swinging, slight forward lean and afro tilted slightly left.
+TOP RIGHT — walking away B. Exact horizontal mirror of A, same height, opposite stride. Right leg forward, left leg back with underside of raised left hoof showing, arms swapped and afro tilted right.
+BOTTOM LEFT — STOP from behind. Freeze stiff on one planted leg with the other knee still lifted, both short arms tightly clamped straight down against sides, slightly hunched torso, holding breath. Same top and bottom registration as walking.
+BOTTOM RIGHT — CAUGHT. Keep body facing AWAY and tail still visible from behind, one hoof on same baseline. Twist ONLY head back over one shoulder at us in shock. Show the surprised AFUWA face in the lower part of the same huge afro, as in the surprised head on the bottom row of reference: small rounded cream face, tiny ears, white round shocked eyes with tiny black pupils, pink round cheeks, tan oval muzzle INSIDE lower face with two tiny nostrils and a little open O mouth, never protruding. Afro flying slightly, one small blue sweat drop.
+Chunky cute 2D hand drawn cartoon, simple flat solid colors, virtually no shading, thick even black contour, readable at 110px. Only these four figures. No ground, no shadows, no white halo, no grid lines, borders, frame, no motion lines, no symbols, typography, letters, numbers or labels. True transparent background.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2-2　DARUMA_AFUWA.png　描き直し1回目
+背景透過の指定　あり
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+  2. 2-1　DARUMA_AFUWA.png　初稿
+
+【呼びかけ】
+Edit the attached second image, the four-pose sprite sheet. Use image 1 (AFRO_MASTER) for identity. Output a single 1024 by 1024 square PNG sheet with transparent background. Keep the four poses and their arrangement EXACTLY as in image 2. The only correction is registration: all four copies of the dark brown scalloped afro should have an identical outer silhouette, width and top height, especially the lower right. Lock the bottommost point of each planted hoof to the SAME local y in all four quadrants. Duplicate the silhouette geometry as precisely as possible; make the four heights identical. Keep the surprised face and sweat drop inside the lower right afro. Keep limbs, tail, expression, colors and heavy smooth outlines unchanged. No new marks, no letters or numbers, no grid lines, no backdrop. 
+Original asset specification:
+Generate ONE square 1024x1024 PNG with real alpha transparency. A professional animation sprite sheet in a precise 2 by 2 registration grid, FOUR separate full body poses of ONE mascot. Exactly two equal columns, two equal rows. Invisible grid. No printed guides.
+Image 1 AFRO_MASTER is the authoritative model. Study the very first cream character アフワ and the bottom row. Only draw that same horse AFUWA, in rear views. Copy the exact proportions, colors, flat round head, ears, simple eyes and thick smooth dark outlines. No text, reference layout, weapons or props. A tiny upright chibi mascot walking on TWO legs like a person, with two short cream arms tipped by dark round hooves, two short legs ending in brown hooves, short fluffy dark tail attached to bottom, warm pale ivory torso. No clothes. Her HUGE round scalloped dark chocolate-brown afro of large soft bumps wraps the whole head and dominates the shape, much wider than the torso. Two tiny cream ears. From BEHIND, the back of the afro is a plain solid dark brown puffy disc; no face is seen in the first THREE poses. Seen from directly behind walking AWAY from us toward the top of the screen. No path drawn. Never a quadruped.
+HIGHEST PRIORITY: keep all four poses at identical size and EXACTLY aligned. Imagine one 512x512 transparent cel duplicated four times. Same centered vertical axis at x=256 in each cel. In every cel the very top of the afro is y=52, lowest edge of standing hoof y=460. All four afros same width about 320 px. Same camera, same head-to-body ratio; keep feet baseline level even in bottom row. Even transparent outer margins and wide empty center gutters, no overlaps, complete body visible in each cell.
+TOP LEFT — walking away A. Show her back. Left hind leg forward, right hind leg back with underside of raised right hoof visible to viewer, little arms swinging, slight forward lean and afro tilted slightly left.
+TOP RIGHT — walking away B. Exact horizontal mirror of A, same height, opposite stride. Right leg forward, left leg back with underside of raised left hoof showing, arms swapped and afro tilted right.
+BOTTOM LEFT — STOP from behind. Freeze stiff on one planted leg with the other knee still lifted, both short arms tightly clamped straight down against sides, slightly hunched torso, holding breath. Same top and bottom registration as walking.
+BOTTOM RIGHT — CAUGHT. Keep body facing AWAY and tail still visible from behind, one hoof on same baseline. Twist ONLY head back over one shoulder at us in shock. Show the surprised AFUWA face in the lower part of the same huge afro, as in the surprised head on the bottom row of reference: small rounded cream face, tiny ears, white round shocked eyes with tiny black pupils, pink round cheeks, tan oval muzzle INSIDE lower face with two tiny nostrils and a little open O mouth, never protruding. Afro flying slightly, one small blue sweat drop.
+Chunky cute 2D hand drawn cartoon, simple flat solid colors, virtually no shading, thick even black contour, readable at 110px. Only these four figures. No ground, no shadows, no white halo, no grid lines, borders, frame, no motion lines, no symbols, typography, letters, numbers or labels. True transparent background.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2-3　DARUMA_AFUWA.png　描き直し2回目　採用
+背景透過の指定　あり
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+  2. 2-2　DARUMA_AFUWA.png　描き直し1回目
+
+【呼びかけ】
+Image 2 is the edit target. Reproduce that exact square transparent 2x2 AFUWA game sprite sheet, preserving all four perfectly matched afro widths and all poses. Fix ONLY the grounded hoof baseline in each quadrant so these four animation frames swap with no jumping. In the bottom pair, extend the planted hooves downward very slightly by 0.5 percent of a cell (about 3 pixels) to match the corresponding top pair, keeping their heads exactly where they are. The distance between the lowest point of the upper left hoof and the lowest point of the lower left hoof should be EXACTLY half the whole image height, same on the right. Alignment across columns must be exact as well. Same heights and widths, identical local coordinates for all four poses. Keep the broad transparent gap, thick clean contours, flat opaque fills and margins. 
+Return only one 1024x1024 PNG image. Real transparent alpha. No floor, no shadow, no white outline, no guides, no dividers or text. Reference image 1 AFRO_MASTER governs AFUWA's design, especially the shocked face looking back in the last pose. The tiny chibi upright two-legged cream horse with enormous dark chocolate-brown round afro, two short hoof arms, two short legs with dark hooves, tuft tail, seen from the rear. Preserve top left walking away with right foot lifted back, top right opposite stride, bottom left stiff freeze on one foot with straight arms at sides, bottom right rear body with face turning back over shoulder in shock, white wide eyes and little O mouth, single sweat drop. Do not add anything.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3-1　DARUMA_KAKASHI.png　初稿　採用
+背景透過の指定　あり
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+
+【呼びかけ】
+Generate ONE 1024x1024 square PNG with true transparent background. A game sprite sheet of FOUR separate objects, precise equal 2 by 2 grid with no visible borders or guides. Reference AFRO_MASTER is ONLY a sample of the thick clean cartoon outline and flat colors for this game's style. Absolutely NO horses, no characters from the reference, no lettering.
+First three positions: three animation frames of ONE identical cute scarecrow on a single straight vertical wooden pole. PRIORITY: use the same exact scale, center, top and bottom in each cell, like a registered turnaround. Build the first as a template and duplicate it twice with only facing changed. The single vertical pole stays perfectly fixed and visible, center of pole at 50% of each cell's width, flat bottom end at 90% of cell height, highest point of straw hat at 10% of cell height. Same pole width, length, same head diameter, hat width, shirt width, sleeve span and total height in ALL THREE. Arms stretch out to both sides like a horizontal crossbar, fixed in place even as the head turns. No perspective shift. Leave transparent margins and center gaps.
+Design: simple chunky friendly cartoon farm scarecrow, wide golden straw hat with a warm brown hatband, round tan burlap sack head with short golden straw hair, patched orange shirt with warm brown/tan patches, a few thick stitches, ragged hem and straw sticking out of both sleeves. No legs, one straight brown post supporting it. 
+TOP LEFT = BACK view, directly from behind. Back of straw hat, blank back of sack head, back of shirt. Absolutely no eyes or facial features.
+TOP RIGHT = TURN, halfway turned in side PROFILE, looking to the right. The hat brim tips slightly, ONE single black button eye just appearing at the right edge of the profile, a little side of the stitched mouth. Keep straw hat top at the same height and the same planted pole and shirt scale.
+BOTTOM LEFT = FRONT straight at us with two round wide black button eyes glaring under stern eyebrows, horizontal straight flat stitched mouth. No smile. Same hat and same pole.
+BOTTOM RIGHT = one separate GOAL marker only: short upright wooden post with a vivid red triangular pennant flag pointing right, a small tuft of green carrot leaves at the base. Centered, independent size.
+Very thick smooth black outlines, saturated opaque flat color fills, one simple highlight, almost no shading. Bold simple silhouettes readable at 150px. Transparent air all around each, each fully contained in its quadrant. No ground, no ground shadow, no bases or stands, no white halos, no borders, no text or numbers, no motion lines, no glint marks, no punctuation, no signs, no warnings. Just the three aligned scarecrows and one flag.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4-1　DARUMA_BG.png　初稿
+背景透過の指定　なし
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+  2. images/bg/jump.webp
+
+【呼びかけ】
+Generate ONE opaque 1024x1536 pixel PNG, TALL PORTRAIT 2:3. One continuous full-bleed vertical background illustration for a mobile game. Image 2 jump.webp is the key scenery style reference: match the quiet retro landscape of soft flat vector color bands, very simple silhouettes, atmospheric layered hills, a low glowing sun, thin horizontal flat clouds and gently graded warm sky, with no outlines. Do not copy its horizontal aspect ratio or stadium. Image 1 AFRO_MASTER is the game's character reference for context only. Draw absolutely NO characters in this image.
+A carrot farm at golden hour as seen from behind a walker. A single straight, wide, PALE light sandy apricot dirt path extends continuously from the exact bottom center of the picture straight up to a small low wooden farm gate centered near the top at about 22% of the image height. Keep the centerline at x=50% all the way. The path narrows gently in the distance, fairly broad even near the gate. Width at the bottom about 62% of the image, width just below the gate about 25%. Make this lane a single calm, plain light shape, clear and bright, gently graded. Absolutely clean empty playing space from the bottom edge right up to the gate: no objects, rocks, weeds, patches, stripes, footprints or strong shadows on the road. No forks or curves. 
+To either side only, tidy slanting perspective rows of rich warm brown tilled earth with stylized clustered green carrot tops. Low wooden rail fences further out on both sides. Keep small detail low, use broad flat shapes, a few repeating simple silhouettes, relaxed rhythmic composition. Horizon high in the frame, soft layers of hazy distant hills, one little traditional windmill silhouette off center on a far hill, large warm orange sunset sky across the top fifth with a low golden sun, a few soft flat clouds. Gentle atmospheric distance, warm luminous peach, orange and muted lavender in the sky. Keep important elements away from edges. Simple clean 2D illustration, no black lines, no photorealism, no 3D, no textures or heavy paint strokes.
+No mascot, horse, animals, people, scarecrow, flags, arrows, signs, symbols, interface, border, grid, writing, letters, numbers, logos or watermark. Solid opaque background to all four edges.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4-2　DARUMA_BG.png　描き直し1回目　採用
+背景透過の指定　なし
+添付画像
+  1. _art/ref/AFRO_MASTER.png
+  2. images/bg/jump.webp
+  3. 4-1　DARUMA_BG.png　初稿
+
+【呼びかけ】
+Edit image 3 into ONE full bleed opaque 1024x1536 portrait PNG background. Make one important correction: EXTEND THE CARROT ROWS ALL THE WAY TO THE BOTTOM CORNERS on both sides. Narrow the dirt path in the foreground. Both left AND right road edges must stay fully visible for the whole length of the road. Keep the sky, sunset, distant hills, windmill, fence and gate just as in image 3. Image 2 jump.webp sets the style (soft flat color bands, silhouettes, no outlines, calm retro atmosphere). Image 1 AFRO_MASTER is only context, no characters in this picture.
+Use a slightly elevated viewpoint with only mild perspective. The central dirt path is a long narrow pale trapezoid, widening only slightly toward the foreground. At the very bottom edge, the left QUARTER is tilled brown earth with rows of green carrot tops, the middle HALF is empty pale peach road, the right QUARTER is tilled earth with green carrot tops. Direct the road in straight lines up the middle to the low gate near the top. Continue the evenly spaced rows of carrots and leafy green tops down BOTH sides of the road to the bottom edge, including the foreground. Keep them entirely off the path. Preserve the perfectly empty light dirt lane from bottom center right up to the middle gate. No textures, objects, footprints, patterns, rocks or shadows on the path. Flat clean vector landscape shapes, no black outlines, no 3D. No horses, people, characters, scarecrow, flags, arrows, grid, text, letters, numbers, logos, watermark or border. No transparency.

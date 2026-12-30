@@ -78,7 +78,7 @@
       <b>ゲームセンター</b>
       <span class="arc-en">PLAY NOW</span>
       <span class="arc-line"></span>
-      <span class="arc-n"><span id="arcN">24</span><i>本</i></span>
+      <span class="arc-n"><span id="arcN">25</span><i>本</i></span>
     </div>
 
     <!-- あなたの成績。中身は下のスクリプトが localStorage から入れる。
@@ -98,13 +98,13 @@
          あしたのぶんを先に作ってあるときも、ここには**今日**のゲームを書く。
          その日になっていないカードは下のスクリプトが消すので、
          日付が来たときにここも自動でそのゲームに入れかわる -->
-    <a class="feat" href="game/odori" data-game="odori">
+    <a class="feat" href="game/daruma" data-game="daruma">
       <span class="feat-sweep" aria-hidden="true"></span>
       <span class="feat-tag">きょうの1本</span>
-      <span class="feat-ico"><img src="images/icon/odori.webp" alt="" width="320" height="335"></span>
+      <span class="feat-ico"><img src="images/icon/daruma.webp" alt="" width="320" height="338"></span>
       <span class="feat-body">
-        <span class="feat-name">アフロおどり</span>
-        <span class="feat-desc">落ちてくる音ぷを、線に重なった瞬間にタップ</span>
+        <span class="feat-name">アフロだるま</span>
+        <span class="feat-desc">押している間だけ歩く。振りむかれたら止まる</span>
         <span class="feat-go">PLAY</span>
       </span>
     </a>
@@ -114,7 +114,15 @@
     <div class="shelf">
       <div class="shelf-head sh-act"><b>うごかす</b><span class="sh-en">ACTION</span><span class="sh-line"></span></div>
       <div class="games">
-      <a class="game-card wide" href="game/tobashi" data-game="tobashi" data-date="2026-12-09">
+      <a class="game-card wide" href="game/daruma" data-game="daruma" data-date="2026-12-31">
+        <span class="game-badge">点数</span>
+        <span class="game-shot icon"><img src="images/icon/daruma.webp" alt="" loading="lazy" width="320" height="338"></span>
+        <span class="game-body">
+          <span class="game-name">アフロだるま</span>
+          <p class="game-desc">押している間だけ歩く。振りむかれたら止まる</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/tobashi" data-game="tobashi" data-date="2026-12-09">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/tobashi.webp" alt="" loading="lazy" width="320" height="337"></span>
         <span class="game-body">
@@ -545,6 +553,7 @@
     bakudan: function (v) { return v + '点'; },
     odori:  function (v) { return v + '点'; },
     tobashi: function (v) { return v + '点'; },
+    daruma: function (v) { return v + '点'; },
     gomoku: function (v) { return v + '点'; },
     tower:  function (v) { return v + '段'; },
     find:   function (v) { return v + '問'; },

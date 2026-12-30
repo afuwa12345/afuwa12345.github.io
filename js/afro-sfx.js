@@ -262,6 +262,15 @@
       bass: [0, null, null, 0, 4, null, null, 4, 2, null, null, 2, 5, null, 5, null],
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
       hat:  [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1]
+    },
+    /* だるま。**息をひそめる曲。** 音をうんと減らして、間をあけてある。
+       鳴りつづけていると、合図の音（count）が埋もれて聞こえない */
+    daruma: {
+      bpm: 96, root: 147, scale: SCALE_MIN, wave: 'triangle',
+      lead: [0, null, null, null, 3, null, null, null, 2, null, null, null, null, null, 1, null],
+      bass: [0, null, null, null, 0, null, null, null, 4, null, null, null, 3, null, null, null],
+      kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      hat:  [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]
     }
   };
 
@@ -344,7 +353,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();
