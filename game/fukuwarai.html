@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロふくわらい｜AFRO Horse</title>
+<meta name="description" content="目もまゆも無いアフワの顔に、パーツを指で置いていくふくわらい。置いたパーツは最後まで見えません。2回目は顔がかたむき、3回目は揺れます。お正月の無料ゲーム。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/fukuwarai">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#f0a35e">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/fukuwarai">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロふくわらい｜AFRO Horse">
+<meta property="og:description" content="のっぺらぼうのアフワに、目とまゆとはなを置いていく。置いたパーツは最後まで見えない。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/fukuwarai.webp); --veil: .4; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- ステージ ---------- */
+  #stage {
+    flex: 1; min-height: 0; position: relative;
+    background-color: #f6e7c8;
+    background-image: url(../images/bg/fukuwarai.webp);
+    /* **cover を使わない。** 切られる量が機種ごとに変わると、
+       障子の白いところと顔の置き場所がずれる（だるまで踏んだ穴）。
+       100% 100% なら、絵と箱がぴったり重なる */
+    background-size: 100% 100%;
+    overflow: hidden; overflow: clip;
+    touch-action: none;                  /* 指のすべりが、画面スクロールに取られる */
+    border-radius: 12px;
+    user-select: none; -webkit-user-select: none;
+    cursor: grab;
+  }
+  #stage.grabbing { cursor: grabbing; }
+
+  /* ---------- 顔 ----------
+     **背景の障子の白い板の中に置く。** 板は絵の よこ7〜93%、たて16〜69%。
+     顔はそのまんなかに、画面のはばの66%で置く */
+  .f-face {
+    position: absolute; left: 50%; top: 42%;
+    width: 70%;
+    transform: translate(-50%, -50%) rotate(0rad);
+    transform-origin: 50% 50%;
+    z-index: 4; pointer-events: none;
+    /* 顔も障子もクリーム色なので、影をつけないと顔が壁に溶ける */
+    filter: drop-shadow(0 6px 10px rgba(90, 60, 30, .33));
+    transition: filter .18s;
+  }
+  .f-face.veil { filter: brightness(.6) contrast(.85) drop-shadow(0 6px 10px rgba(90,60,30,.33)); }
+  .f-face img.f-base { display: block; width: 100%; height: auto; }
+
+  /* 置いたパーツ。**終わるまで見せない。** ここがこのゲームのぜんぶ */
+  .f-part {
+    position: absolute; height: auto;
+    transform: translate(-50%, -50%);
+    visibility: hidden;
+  }
+  .f-face.show .f-part { visibility: visible; animation: fPop .36s ease-out backwards; }
+  @keyframes fPop {
+    0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+    70% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  /* 指につまんでいるパーツ */
+  .f-hand {
+    position: absolute; z-index: 9; height: auto;
+    transform: translate(-50%, -50%) scale(1.06);
+    pointer-events: none; display: none;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.35));
+  }
+  .f-hand.on { display: block; }
+
+  /* ---------- 正解の見本（答え合わせのとき） ---------- */
+  .f-ans {
+    position: absolute; right: 3%; bottom: 3%; width: 27%; z-index: 6;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  .f-ans.on { opacity: 1; }
+  .f-ans .f-wrap { position: relative; }
+  .f-ans img.f-base { display: block; width: 100%; height: auto; }
+  .f-ans .f-part { visibility: visible; }
+  .f-ans .f-tag {
+    position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%);
+    background: #2b2118; color: #ffd84d; font-size: 11px; font-weight: 700;
+    letter-spacing: .1em; padding: 2px 8px; border-radius: 6px; white-space: nowrap;
+  }
+
+  /* ---------- 下の帯：つぎに置くパーツ ---------- */
+  .f-next {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 7;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 7px 10px; background: rgba(43, 33, 24, .72);
+    color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .f-next img { height: 26px; width: auto; }
+  .f-next.hide { opacity: 0; transition: opacity .2s; }
+
+  /* ---------- のこりの数 ---------- */
+  .f-dots { position: absolute; left: 0; right: 0; top: 8px; z-index: 7;
+            display: flex; justify-content: center; gap: 6px; }
+  .f-dots i {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(43,33,24,.25); border: 2px solid rgba(255,255,255,.65);
+  }
+  .f-dots i.done { background: #ff5b4a; }
+
+  /* ---------- 1回ぶんの点 ---------- */
+  .f-say {
+    position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%);
+    z-index: 10; text-align: center; pointer-events: none;
+    opacity: 0; transition: opacity .2s;
+  }
+  .f-say.on { opacity: 1; }
+  .f-say b {
+    display: block; font-family: 'Bebas Neue', sans-serif; font-size: 46px;
+    line-height: 1; color: #fff; text-shadow: 0 3px 0 #c0392b, 0 0 14px rgba(0,0,0,.5);
+  }
+  .f-say span {
+    display: inline-block; margin-top: 4px; background: #2b2118; color: #ffd84d;
+    font-size: 13px; font-weight: 700; padding: 3px 11px; border-radius: 999px;
+  }
+
+  @media (max-width: 360px) {
+    .f-face { width: 72%; }
+    .f-next { font-size: 13px; }
+  }
+</style>
+<!-- ldjson --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://afro-horse.com/"},{"@type":"ListItem","position":2,"name":"あそぶ","item":"https://afro-horse.com/game"},{"@type":"ListItem","position":3,"name":"アフロふくわらい","item":"https://afro-horse.com/game/fukuwarai"}]}</script><!-- /ldjson -->
+</head>
+<body class="agame">
+
+<nav class="anav">
+  <a class="anav-logo" href="../game">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">NEW YEAR</div>
+  <h1 class="at-logo" data-name="アフロふくわらい"><img src="../images/icon/fukuwarai.webp" alt="アフロふくわらい" width="320" height="322"></h1>
+  <p class="at-sub">のっぺらぼうに、目とはなを置いていく</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== あそびかた ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li><b>画面のどこを押してもパーツを持てる。</b>指をすべらせて、
+        顔の上で放すと、そこに置かれる</li>
+    <li><b>置いたパーツは、終わるまで見えない。</b>どこに置いたかは、
+        最後の答え合わせまで分からない</li>
+    <li>つまんでいる間は<b>顔が暗くなる</b>。目かくしのかわり</li>
+    <li>正しい場所に近いほど点が高い。<b>左右の目の高さがそろっていたら</b>、おまけ点</li>
+    <li>顔は<b>3つ</b>。2つめは<b>かたむいていて</b>、3つめは<b>ゆらゆら揺れている</b>。
+        揺れている顔は、<b>放した瞬間</b>の向きで採点する</li>
+    <li>ぜんぶ置くと、作った顔と<b>せいかいの顔</b>が並んで出る</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">ROUND</span><span class="ahud-val" id="hRound">1</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">LEFT</span><span class="ahud-val" id="hLeft">6</span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="f-dots" id="dots"></div>
+
+      <div class="f-face" id="face">
+        <img class="f-base" src="../images/fukuwarai/face.webp" alt="" width="640" height="644">
+      </div>
+
+      <div class="f-ans" id="ans">
+        <div class="f-wrap">
+          <span class="f-tag">せいかい</span>
+          <img class="f-base" src="../images/fukuwarai/face.webp" alt="" width="640" height="644">
+        </div>
+      </div>
+
+      <img class="f-hand" id="hand" src="../images/fukuwarai/eye_left.webp" alt="">
+
+      <div class="f-say" id="say"><b></b><span></span></div>
+
+      <div class="f-next" id="next">
+        <img id="nextImg" src="../images/fukuwarai/brow_left.webp" alt="">
+        <span id="nextTxt">ひだりの まゆ</span>
+      </div>
+
+      <div class="acue" id="cue"></div>
+    </div>
+    <p class="astage-note">どこでも押してつまむ。顔の上で放す</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/fukuwarai-core.js"></script>
+<script>
+(function () {
+
+  var C = FukuwaraiCore;          /* 正解の場所と採点。measure.js と同じものを読む */
+
+  var stage = document.getElementById('stage');
+  var faceEl = document.getElementById('face');
+  var ansEl = document.getElementById('ans');
+  var handEl = document.getElementById('hand');
+  var sayEl = document.getElementById('say');
+  var nextEl = document.getElementById('next');
+  var nextImg = document.getElementById('nextImg');
+  var nextTxt = document.getElementById('nextTxt');
+  var dotsEl = document.getElementById('dots');
+  var cueEl = document.getElementById('cue');
+  var scoreEl = document.getElementById('hScore');
+  var roundEl = document.getElementById('hRound');
+  var leftEl = document.getElementById('hLeft');
+
+  var g = null, conf = null;
+  var idx = 0, placed = [];
+  var holding = false, playing = false;
+  var raf = 0, t0 = 0, now = 0;
+
+  function src(key) { return '../images/fukuwarai/' + key + '.webp'; }
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'fukuwarai',
+    title: 'アフロふくわらい',
+    hash: 'アフロふくわらい',
+    unit: '点',
+    lower: false,
+    /* 境目は実測（node _art/fukuwarai/measure.js 400）から。満点は29700。
+       置く場所のずれ・かたむきを読めるか・揺れを放す瞬間で読めるか、の
+       3つで4段に分けてまわした中央値が
+       13731 / 19675 / 23908 / 28818。段がそれぞれ別の成績になるように置いた */
+    grades: [
+      { v: 27000, name: 'ふくわらいの主' },
+      { v: 23000, name: 'G1級' },
+      { v: 18500, name: 'オープン級' },
+      { v: 14000, name: '3勝クラス' },
+      { v: 9500,  name: '1勝クラス' },
+      { v: 0,     name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- パーツを置く ---------- */
+
+  /* 顔の箱の中の割合で、パーツの絵を1枚ぶら下げる */
+  function addPart(wrap, key, x, y) {
+    var im = document.createElement('img');
+    im.className = 'f-part';
+    im.src = src(key);
+    im.alt = '';
+    im.style.width = (C.SPOT[key].w * 100) + '%';
+    im.style.left = (x * 100) + '%';
+    im.style.top = (y * 100) + '%';
+    wrap.appendChild(im);
+    return im;
+  }
+
+  function clearParts(wrap) {
+    var p = wrap.querySelectorAll('.f-part');
+    for (var i = 0; i < p.length; i++) p[i].parentNode.removeChild(p[i]);
+  }
+
+  /* 正解の見本。**自分で座標を書かない。** 必ず C.SPOT から作る。
+     ここを手で書くと、採点とずれた見本が出て、嘘をつくことになる */
+  function buildAnswer() {
+    var wrap = ansEl.querySelector('.f-wrap');
+    clearParts(wrap);
+    for (var i = 0; i < C.ORDER.length; i++) {
+      var k = C.ORDER[i];
+      addPart(wrap, k, C.SPOT[k].x, C.SPOT[k].y);
+    }
+  }
+
+  function paintNext() {
+    /* **のこりの数と丸は、先に書きかえる。** 最後の1個を置いたあとに
+       ここで帰ってしまうと、「のこり1」のまま答え合わせに入る */
+    leftEl.textContent = C.ORDER.length - idx;
+    var dots0 = dotsEl.children;
+    for (var j = 0; j < dots0.length; j++) dots0[j].classList.toggle('done', j < idx);
+    if (idx >= C.ORDER.length) { nextEl.classList.add('hide'); return; }
+    var k = C.ORDER[idx];
+    nextEl.classList.remove('hide');
+    nextImg.src = src(k);
+    nextTxt.textContent = C.LABEL[k];
+    handEl.src = src(k);
+    handEl.style.width = (C.SPOT[k].w * faceEl.offsetWidth) + 'px';
+  }
+
+  /* 画面の点 → 顔の箱の中の割合（まだ回していない生の位置）。
+     顔は CSS で回してあるので、箱の大きさは回す前のものを使うこと。
+     offsetWidth / offsetHeight は回す前の値なので、これでよい */
+  function toFace(cx, cy) {
+    var r = faceEl.getBoundingClientRect();
+    var mx = (r.left + r.right) / 2, my = (r.top + r.bottom) / 2;
+    var w = faceEl.offsetWidth, h = faceEl.offsetHeight;
+    return { x: (cx - mx) / w + 0.5, y: (cy - my) / h + 0.5 };
+  }
+
+  function down(e) {
+    if (!playing || holding || idx >= C.ORDER.length) return;
+    e.preventDefault();
+    holding = true;
+    stage.classList.add('grabbing');
+    faceEl.classList.add('veil');       /* つまんでいる間は顔を暗くする（目かくし） */
+    handEl.classList.add('on');
+    move(e);
+    if (window.Sfx) Sfx.tap();
+  }
+
+  function move(e) {
+    if (!holding) return;
+    e.preventDefault();
+    var r = stage.getBoundingClientRect();
+    handEl.style.left = (e.clientX - r.left) + 'px';
+    handEl.style.top = (e.clientY - r.top) + 'px';
+  }
+
+  function up(e) {
+    if (!holding) return;
+    e.preventDefault();
+    holding = false;
+    stage.classList.remove('grabbing');
+    faceEl.classList.remove('veil');
+    handEl.classList.remove('on');
+
+    var k = C.ORDER[idx];
+    var p = toFace(e.clientX, e.clientY);
+    var r = C.place(conf, now, k, p.x, p.y);
+    placed.push(r);
+    /* 置いた場所に絵をぶら下げる。**見えないまま**（.show が付くまで） */
+    addPart(faceEl, k, r.x, r.y);
+    idx++;
+    if (window.Sfx) Sfx.note(392 + idx * 24);
+    paintNext();
+    if (idx >= C.ORDER.length) reveal();
+  }
+
+  /* ---------- 答え合わせ ---------- */
+
+  function reveal() {
+    playing = false;
+    var pt = C.roundScore(placed);
+    g.score += pt;
+    scoreEl.textContent = g.score;
+
+    faceEl.classList.remove('veil');
+    faceEl.classList.add('show');
+    buildAnswer();
+    ansEl.classList.add('on');
+
+    var b = C.bonus(placed);
+    sayEl.querySelector('b').textContent = pt + '点';
+    sayEl.querySelector('span').textContent =
+      b > 400 ? '目の高さ ばっちり ＋' + b : (b > 0 ? 'おまけ ＋' + b + '点' : 'おめめが ガタガタ');
+    sayEl.classList.add('on');
+    if (window.Sfx) Sfx.good();
+
+    setTimeout(function () {
+      sayEl.classList.remove('on');
+      ansEl.classList.remove('on');
+      if (g.round >= C.ROUNDS) { finish(); return; }
+      g.round++;
+      startRound();
+    }, 2600);
+  }
+
+  function finish() {
+    cancelAnimationFrame(raf);
+    if (window.Sfx) { Sfx.bgmStop(); Sfx.over(); }
+    AfroScore.finish(g.score);
+  }
+
+  /* ---------- 1回ぶん ---------- */
+
+  function startRound() {
+    conf = C.conf(g.round);
+    placed = [];
+    idx = 0;
+    clearParts(faceEl);
+    faceEl.classList.remove('show');
+    faceEl.style.transform = 'translate(-50%, -50%) rotate(' + conf.tilt + 'rad)';
+    roundEl.textContent = g.round;
+    paintNext();
+
+    var word = g.round === 1 ? 'まっすぐな 顔'
+             : (g.round === 2 ? 'かたむいた 顔' : 'ゆれる 顔');
+    cue(g.round + 'かいめ', word);
+    playing = false;
+    setTimeout(function () { playing = true; }, 1100);
+  }
+
+  function go() {
+    screen('scPlay');
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); Sfx.bgm('fukuwarai'); }
+    g = C.game();
+    scoreEl.textContent = 0;
+    dotsEl.innerHTML = '';
+    for (var i = 0; i < C.ORDER.length; i++) dotsEl.appendChild(document.createElement('i'));
+    ansEl.classList.remove('on');
+    sayEl.classList.remove('on');
+    startRound();
+    t0 = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(step);
+  }
+
+  /* ---------- 毎こま ---------- */
+
+  function step(ts) {
+    raf = requestAnimationFrame(step);
+    now = (ts - t0) / 1000;
+    if (!conf) return;
+    /* 3かいめは顔が揺れる。**採点も同じ C.angleAt を使う**ので、見た目と点が必ず合う */
+    if (conf.sway) {
+      faceEl.style.transform =
+        'translate(-50%, -50%) rotate(' + C.angleAt(conf, now) + 'rad)';
+    }
+  }
+
+  /* ---------- 掛け声 ---------- */
+
+  function cue(big, sub) {
+    cueEl.innerHTML = '<div class="acue-big">' + big + '</div>' +
+                      (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.add('on');
+    setTimeout(function () { cueEl.classList.remove('on'); }, 950);
+  }
+
+  /* ---------- つなぎ ---------- */
+
+  stage.addEventListener('pointerdown', down);
+  stage.addEventListener('pointermove', move);
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', function (e) {
+    /* 指が画面の外へ出た時。**置かずに手ばなす**（0点を押しつけない） */
+    if (!holding) return;
+    holding = false;
+    stage.classList.remove('grabbing');
+    faceEl.classList.remove('veil');
+    handEl.classList.remove('on');
+  });
+  addEventListener('resize', paintNext);
+
+  document.getElementById('startBtn').addEventListener('click', go);
+
+  var snd = document.getElementById('sndBtn');
+  if (snd) {
+    snd.classList.toggle('on', !window.Sfx || Sfx.enabled());
+    snd.addEventListener('click', function () {
+      if (!window.Sfx) return;
+      snd.classList.toggle('on', Sfx.toggle());
+    });
+  }
+}());
+</script>
+</body>
+</html>

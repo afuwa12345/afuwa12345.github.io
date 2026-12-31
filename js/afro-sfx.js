@@ -263,6 +263,16 @@
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
       hat:  [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1]
     },
+    /* ふくわらい。**お正月の曲。** のんびりした調子で、
+       手もとを急かさない。置くのを考えている間ずっと鳴るので、
+       音を詰めこまない */
+    fukuwarai: {
+      bpm: 84, root: 196, scale: SCALE_MAJ, wave: 'triangle',
+      lead: [0, null, 2, null, 4, null, null, 2, 1, null, null, null, 4, null, 2, null],
+      bass: [0, null, null, null, 4, null, null, null, 5, null, null, null, 4, null, null, null],
+      kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
+    },
     /* だるま。**息をひそめる曲。** 音をうんと減らして、間をあけてある。
        鳴りつづけていると、合図の音（count）が埋もれて聞こえない */
     daruma: {
@@ -353,7 +363,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma / fukuwarai） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();
