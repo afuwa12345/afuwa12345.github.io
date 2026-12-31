@@ -121,9 +121,10 @@ def music():
     out = []
     # art は src の「あとに」書いてある。title から先の窓をまるごと見ないと
     # 拾えない（title〜src のあいだだけ見て、空になっていた）
+    # 窓はその曲の } まで。文字数で切ると、拍の表（hyou）が長い曲で art に届かない
     # 窓は「先読み」で見る。ふつうに書くと1曲目の窓が2曲目を飲みこんで、
     # 2曲目以降が一度も当たらなくなる
-    for m in re.finditer(r"title:\s*'([^']*)'(?=(.{0,500}))", s, re.S):
+    for m in re.finditer(r"title:\s*'([^']*)'(?=([^{}]*))", s, re.S):
         title, naka = m.group(1), m.group(2)
         art = re.search(r"art:\s*'([^']*)'", naka)
         hi = git_hi(u"title: '%s'" % title, 'js/afro-music.js')
@@ -148,10 +149,12 @@ def hon():
 
 def main():
     mono = hon() + game() + comic() + music()
+    # ゲームは先の日付のぶんも game.html に入れてある。公開日が来ていないものは出さない
+    kyou = datetime.date.today().isoformat()
+    mono = [x for x in mono if x['date'] <= kyou]
     mono.sort(key=lambda x: x['date'], reverse=True)
     erabu = mono[:KAZU]
 
-    kyou = datetime.date.today().isoformat()
     body = (
         u'/* ============================================================\n'
         u'   \u30c8\u30c3\u30d7\u306e\u300c\u3042\u305f\u3089\u3057\u3044\u3082\u306e\u300d\n'

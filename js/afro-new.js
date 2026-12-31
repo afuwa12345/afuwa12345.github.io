@@ -10,9 +10,30 @@
    帯ごと出さない。「新着」が古びると逆効果なため。
    ============================================================ */
 
-var NEW_MADE = '2026-12-30';
+var NEW_MADE = '2027-01-01';
 
 var NEWS = [
+  {
+    "kind": "ゲーム",
+    "title": "アフロふくわらい",
+    "href": "game/fukuwarai",
+    "pic": "images/icon/fukuwarai.webp",
+    "date": "2027-01-01"
+  },
+  {
+    "kind": "曲",
+    "title": "アフロ天下取れ",
+    "href": "music",
+    "pic": "images/music/tenkatore.webp",
+    "date": "2027-01-01"
+  },
+  {
+    "kind": "ゲーム",
+    "title": "アフロだるま",
+    "href": "game/daruma",
+    "pic": "images/icon/daruma.webp",
+    "date": "2026-12-31"
+  },
   {
     "kind": "本",
     "title": "誕生馬366",
@@ -26,26 +47,5 @@ var NEWS = [
     "href": "comic",
     "pic": "images/comic/32.webp",
     "date": "2026-12-30"
-  },
-  {
-    "kind": "曲",
-    "title": "勝った！勝った！立った！",
-    "href": "music",
-    "pic": "images/music/goldship.webp",
-    "date": "2026-12-30"
-  },
-  {
-    "kind": "マンガ",
-    "title": "第31話　チャフワ、捕まる。",
-    "href": "comic",
-    "pic": "images/comic/31.webp",
-    "date": "2026-12-28"
-  },
-  {
-    "kind": "曲",
-    "title": "Forever Young",
-    "href": "music",
-    "pic": "images/music/forever-young.webp",
-    "date": "2026-12-28"
   }
 ];
