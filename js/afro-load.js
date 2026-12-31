@@ -1,10 +1,11 @@
 /* ============================================================
    はじめて開いたときのローディング演出。
-   使うのは トップ・ミュージック・あそぶ・アフロワールド の4ページだけ。
+   使うのは トップ・ミュージック・あそぶ・アフロワールド・マンガ の5ページだけ。
+   競馬・SNS・ゲーム1本ずつには付けない（急いで見る人、何度も開く人を待たせるため）。
 
    <body> のすぐ下に、これを置く:
      <script src="js/afro-load.js" data-load="top"></script>
-   data-load は top / music / game / world。
+   data-load は top / music / game / world / comic。
 
    ・待つのは「最初に見えている絵」だけ。曲やゲームが増えても長くならない
    ・長くても SAICHO で必ず開く。押せばすぐ飛ばせる
@@ -14,7 +15,7 @@
      止めたまま見たいときは ?load=stop（押せば開く）
    ============================================================ */
 (function () {
-  var SAITAN = { top: 1000, music: 1200, game: 1200, world: 1300 };   /* 演出として見せる時間 */
+  var SAITAN = { top: 1000, music: 1200, game: 1200, world: 1300, comic: 1300 };   /* 演出として見せる時間 */
   var SAICHO = 3000;                                     /* これ以上は待たせない */
 
   var me = document.currentScript;
@@ -91,6 +92,16 @@
     '@keyframes al-tsuku{to{transform:translateX(70px)}}',
     '@keyframes al-nami{to{background-position:-87.6px 0}}',
 
+    /* マンガ: 本をめくって読み、最後は画面ごと1ページめくれる。地の赤は帯の絵（images/comic/banner.webp）に合わせた */
+    '.al-comic{background:#EE1212;transform-origin:0 50%;transition:transform .55s cubic-bezier(.55,0,.75,.6),opacity .12s .43s}',
+    '.al-comic .al-uma{width:110px;height:136px;margin-left:-56px;top:0;background-image:url(images/load/comic.webp);animation:al-koma .8s steps(1) infinite}',
+    '.al-pe{position:absolute;left:50%;top:52px;width:30px;margin-left:-15px;opacity:0;animation:al-pe 1.6s ease-out infinite}',
+    '.al-pe+.al-pe{animation-name:al-pe2;animation-delay:.8s}',
+    '.al-comic.owari .al-pe{animation:none;opacity:0}.al-comic.owari .al-uma{animation:none;background-position:100% 0}',
+    '.al-comic.owari{transform:perspective(1200px) rotateY(-92deg);opacity:0;box-shadow:0 0 40px rgba(0,0,0,.5)}',
+    '@keyframes al-pe{0%{transform:none;opacity:0}15%{opacity:1}75%{opacity:1}100%{transform:translate(100px,-62px) rotate(200deg);opacity:0}}',
+    '@keyframes al-pe2{0%{transform:none;opacity:0}15%{opacity:1}75%{opacity:1}100%{transform:translate(-100px,-62px) rotate(-200deg);opacity:0}}',
+
     /* ミュージックとあそぶの終わりかた: まんなかから丸く開く */
     '.al-music.owari,.al-game.owari{-webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--ana,0%),#000 calc(var(--ana,0%) + .3%));',
     '  mask:radial-gradient(circle at 50% 50%,transparent var(--ana,0%),#000 calc(var(--ana,0%) + .3%))}',
@@ -102,7 +113,8 @@
     top: '',
     music: e('record', 'al-ban'),
     game: e('ninjin', 'al-saku'),
-    world: ''
+    world: '',
+    comic: e('page', 'al-pe') + e('page', 'al-pe')
   };
   var NAKA = (kata === 'top' ? '<div class="al-to h"></div><div class="al-to m"></div>' : '')
     + '<div class="al-n">' + USHIRO[kata]

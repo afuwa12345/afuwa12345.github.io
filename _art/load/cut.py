@@ -54,7 +54,7 @@ def nami(c):
 if not os.path.isdir(DE):
     os.makedirs(DE)
 
-for k, betsu in (('TOP', None), ('MUSIC', 'record'), ('GAME', 'ninjin'), ('WORLD', 'nami')):
+for k, betsu in (('TOP', None), ('MUSIC', 'record'), ('GAME', 'ninjin'), ('WORLD', 'nami'), ('COMIC', 'page')):
     s = hiraku(k + '_CHARA.png')
     w, h = s.width // 2, s.height // 2
     koma = [s.crop((x * w, y * h, x * w + w, y * h + h)) for y in (0, 1) for x in (0, 1)]
@@ -73,9 +73,9 @@ for k, betsu in (('TOP', None), ('MUSIC', 'record'), ('GAME', 'ninjin'), ('WORLD
     if betsu == 'nami':
         nami(koma[3])
     elif betsu:
-        hozon(takasa(koma[3].crop(waku(koma[3])), {'record': 280, 'ninjin': 110, 'nami': 90}[betsu]), betsu)
+        hozon(takasa(koma[3].crop(waku(koma[3])), {'record': 280, 'ninjin': 110, 'page': 90}[betsu]), betsu)
 
-# LOADING: LOADING.png に3段、LOADING_WORLD.png に1段。段ごとに、すきまで区切ると 字・点・点・点 になる
+# LOADING: LOADING.png に3段、LOADING_WORLD.png と LOADING_COMIC.png に1段ずつ。段ごとに、すきまで区切ると 字・点・点・点 になる
 def kugiru(v):
     out, st = [], None
     for i, t in enumerate(list(v) + [False]):
@@ -88,7 +88,7 @@ def kugiru(v):
     return out
 
 
-for na_, namae in (('LOADING.png', ('top', 'music', 'game')), ('LOADING_WORLD.png', ('world',))):
+for na_, namae in (('LOADING.png', ('top', 'music', 'game')), ('LOADING_WORLD.png', ('world',)), ('LOADING_COMIC.png', ('comic',))):
     s = hiraku(na_)
     a = np.asarray(s)[:, :, 3] >= 24
     dan = kugiru(a.any(axis=1))
