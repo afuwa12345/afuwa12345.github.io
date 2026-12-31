@@ -308,6 +308,15 @@
       bass: [0, null, null, null, 2, null, null, null, 4, null, null, null, 2, null, null, null],
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
       hat:  [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+    },
+    /* たこあげ。**空を見上げている曲。** ゆっくりで、音を高いほうへ
+       のぼらせてある。90秒ずっと鳴るので、せかさない */
+    tako: {
+      bpm: 92, root: 262, scale: SCALE_MAJ, wave: 'triangle',
+      lead: [0, null, 2, null, 4, null, 5, null, 4, null, null, null, 2, null, null, null],
+      bass: [0, null, null, null, null, null, null, null, 3, null, null, null, null, null, null, null],
+      kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
     }
   };
 
@@ -390,7 +399,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma / fukuwarai / mochi1 / mochi2 / mochi3） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma / fukuwarai / mochi1 / mochi2 / mochi3 / tako） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();

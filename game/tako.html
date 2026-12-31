@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロたこあげ｜AFRO Horse</title>
+<meta name="description" content="指で凧を横に動かし、上昇気流に乗せて高く上げる凧あげ。放っておくと風が抜けて落ちる。木のてっぺん・電線・カラスに当たると落ちる。90秒でどこまで高く上げられるかを競う無料ゲーム。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/tako">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#f0a35e">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/tako">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロたこあげ｜AFRO Horse">
+<meta property="og:description" content="指で凧を横に動かし、上昇気流に乗せて高く上げる。90秒でどこまで上がれるか。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/tako.webp); --veil: .4; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- ステージ ----------
+     空の色は絵ではなく、ここで作る。高さで色を変えるので、
+     **上がっているのが色で分かる**（絵が1枚きりだと、
+     どれだけ上がっても同じ空でちゃっちく見える） */
+  #stage {
+    flex: 1; min-height: 0; position: relative;
+    background: #cfe9fe;
+    overflow: hidden; overflow: clip;
+    touch-action: none;                  /* なぞりが画面スクロールに取られる */
+    border-radius: 12px;
+    user-select: none; -webkit-user-select: none;
+    cursor: pointer;
+  }
+  #stage.shake { animation: tShake .3s; }
+  @keyframes tShake {
+    0% { transform: translate(0,0); }   20% { transform: translate(-5px,3px); }
+    40% { transform: translate(5px,-3px); } 60% { transform: translate(-3px,-2px); }
+    80% { transform: translate(3px,2px); } 100% { transform: translate(0,0); }
+  }
+
+  /* 地上の絵。上がるほど下へ流れて消える */
+  .t-ground {
+    position: absolute; left: 0; width: 100%; height: 250%;
+    z-index: 1; pointer-events: none;
+    object-fit: fill;
+  }
+
+  /* 雲。絵は使わない。**どの高さでも流れつづける**ように、
+     ここで作って下へ流す。世界が止まって見えないように */
+  .t-cloud {
+    position: absolute; z-index: 2; pointer-events: none;
+    /* **うすく、やわらかく。** こく出すと、ただの白い玉が画面を
+       おおって、凧もじゃまものも読めなくなる。雲は「動いている」ことが
+       分かればよくて、見せたいものではない */
+    background: rgba(255,255,255,.42);
+    border-radius: 50%;
+    filter: blur(7px);
+  }
+
+  /* ---------- じゃまものと上昇気流 ---------- */
+  /* **height: auto を書いておくこと。** <img> の width/height 属性（CLS よけ）が
+     あるので、CSS で幅だけ変えると、属性の高さが効いて絵がつぶれる */
+  .t-item { height: auto; }
+  .t-item {
+    position: absolute; z-index: 5; pointer-events: none;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 3px 5px rgba(40,70,110,.3));
+  }
+  /* 上昇気流は、たてに長い柱。1枚の絵をたてに繰りかえして柱にする
+     （45m ぶんの高さがあるので、1枚のばすと形がくずれる） */
+  .t-wind {
+    position: absolute; z-index: 4; pointer-events: none;
+    transform: translate(-50%, -50%);
+    background-image: url(../images/tako/wind.webp);
+    background-size: 100% auto;
+    background-repeat: repeat-y;
+    opacity: 1;
+    filter: drop-shadow(0 0 7px rgba(90,200,255,.85));
+    animation: tWind 1.1s linear infinite;
+  }
+  @keyframes tWind {
+    0%   { background-position: 50% 0; }
+    100% { background-position: 50% -24%; }
+  }
+
+  /* ---------- 凧 ---------- */
+  .t-kite {
+    position: absolute; z-index: 7; pointer-events: none; height: auto;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 5px 9px rgba(40,70,110,.4));
+  }
+  .t-kite.tumble { animation: tTumble .9s linear; }
+  @keyframes tTumble {
+    0%   { transform: translate(-50%,-50%) rotate(0deg); }
+    100% { transform: translate(-50%,-50%) rotate(540deg); }
+  }
+
+  /* 糸。凧と地上のアフワをつなぐ。細い線を1本ひくだけ */
+  .t-line {
+    position: absolute; z-index: 3; pointer-events: none;
+    width: 2px; background: rgba(60,80,110,.35);
+    transform-origin: 50% 0;
+  }
+
+  /* ---------- 風のメーター ---------- */
+  .t-bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.22); margin: 6px 2px 0; overflow: hidden; }
+  .t-bar i { display: block; height: 100%; width: 0; border-radius: 4px;
+             background: linear-gradient(90deg, #ff6b6b, #ffd60a, #46c93a); transition: width .1s linear; }
+
+  /* ---------- 点の札 ---------- */
+  .t-pop {
+    position: absolute; z-index: 9; pointer-events: none;
+    transform: translate(-50%, -50%);
+    font-weight: 900; font-size: 19px; line-height: 1;
+    color: #fff; text-shadow: 0 0 8px rgba(0,0,0,.45), 0 2px 0 #2b5f96;
+    animation: tPop .9s ease-out forwards;
+  }
+  @keyframes tPop {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(.6); }
+    20%  { opacity: 1; transform: translate(-50%,-50%) scale(1.15) translateY(-6px); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1) translateY(-42px); }
+  }
+
+  /* 風をつかんでいる間だけ、画面のふちが光る。
+     **いま上がっているかが、指がどこにあっても目のはしで分かるように** */
+  .t-edge {
+    position: absolute; inset: 0; z-index: 8; pointer-events: none;
+    opacity: 0; transition: opacity .14s; border-radius: 12px;
+    box-shadow: inset 0 0 0 4px rgba(120,210,255,.9), inset 0 0 34px 10px rgba(120,210,255,.45);
+  }
+  .t-edge.on { opacity: 1; }
+
+  /* 掛け声。共通CSS（afro-arcade.css）の .acue には消す決まりが入っていない。
+     ここに書かないと、JS が .on を外しても字が残る */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 10; }
+  .acue.on { opacity: 1; }
+
+  .ahud-val.ct { color: #ff6b6b; }
+  #hTime.warn { color: #ff6b6b; animation: aBlink .5s steps(2) infinite; }
+</style>
+<!-- ldjson --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://afro-horse.com/"},{"@type":"ListItem","position":2,"name":"あそぶ","item":"https://afro-horse.com/game"},{"@type":"ListItem","position":3,"name":"アフロたこあげ","item":"https://afro-horse.com/game/tako"}]}</script><!-- /ldjson -->
+</head>
+<body>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">SKY</div>
+  <h1 class="at-logo" data-name="アフロたこあげ"><img src="../images/icon/tako.webp" alt="アフロたこあげ" width="320" height="320"></h1>
+  <p class="at-sub">上昇気流に乗せて、どこまで高く</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li><b>画面を指でなぞると、凧がその横へ動く。</b>それだけ</li>
+    <li><b>放っておくと風が抜けて、凧は落ちていく。</b>
+        風のこりはバーで見える</li>
+    <li><b>青く光る上昇気流に重ねている間だけ、風が入って上がる。</b>
+        これを拾いにいくのが、このゲームのぜんぶ</li>
+    <li>凧は<b>すぐには横に動かない。</b>つぎの風がどこにあるかを見て、
+        <b>早めに向かいはじめること</b></li>
+    <li><b>木のてっぺん・電線・カラスに当たると落ちる。</b>
+        地面まで落ちても1回ぶん。<b>3回で終わり</b></li>
+    <li><b>90秒で風がやむ。</b>そこまでに上げた<b>いちばん高いところが点</b></li>
+    <li>高いほど、上昇気流は減って、じゃまものは増える</li>
+    <li>パソコンは<b>左右の矢印キー</b>でも動かせる</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">HEIGHT</span><span class="ahud-val" id="hHeight">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">BEST</span><span class="ahud-val" id="hMax">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">TIME</span><span class="ahud-val" id="hTime">90</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">KITE</span><span class="ahud-val ct" id="hLives">3</span></div>
+    </div>
+    <div class="t-bar"><i id="hBar"></i></div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <img class="t-ground" id="ground" src="../images/bg/tako.webp" alt="" width="1024" height="1536">
+      <div id="clouds"></div>
+      <div class="t-line" id="line"></div>
+      <div id="items"></div>
+      <img class="t-kite" id="kite" src="../images/tako/kite_straight.webp" alt="" width="384" height="481">
+      <div id="fx"></div>
+      <div class="t-edge" id="edge"></div>
+      <div class="acue" id="cue"></div>
+    </div>
+    <p class="astage-note">なぞって横へ動かす。青い風に乗せる</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/tako-core.js"></script>
+<script>
+(function () {
+
+  var C = TakoCore;               /* 風と空。measure.js と同じものを読む */
+
+  var stage = document.getElementById('stage');
+  var groundEl = document.getElementById('ground');
+  var cloudsEl = document.getElementById('clouds');
+  var itemsEl = document.getElementById('items');
+  var kiteEl = document.getElementById('kite');
+  var lineEl = document.getElementById('line');
+  var fxEl = document.getElementById('fx');
+  var edgeEl = document.getElementById('edge');
+  var cueEl = document.getElementById('cue');
+  var hEl = document.getElementById('hHeight');
+  var maxEl = document.getElementById('hMax');
+  var timeEl = document.getElementById('hTime');
+  var livesEl = document.getElementById('hLives');
+  var barEl = document.getElementById('hBar');
+
+  /* 凧は画面のこの高さに居つづけて、まわりの空のほうが流れる。
+     **1m ＝ 画面のたての1%**（TakoCore.VIEW が 100m なので） */
+  var KITE_Y = 56;
+  var GROUND_H = 250;             /* 地上の絵の高さ（画面のたてに対する%） */
+
+  /* 絵のはば（画面のはばに対する%）。当たり判定（core の ITEM.w）とは別。
+     **絵のほうが太い。** 見た目どおりに当てると、電線1本で画面の半分が
+     ふさがって、よけようが無くなる */
+  var DRAW = { tree: 30, wire: 38, bird: 26, wind: 23 };
+  var KITE_W = 22;                /* 凧の絵のはば（画面のはばに対する%） */
+
+  var st = null, playing = false, raf = 0, last = 0;
+  var aim = 0.5, els = [], clouds = [];
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'tako',
+    title: 'アフロたこあげ',
+    hash: 'アフロたこあげ',
+    unit: 'm',
+    lower: false,
+    /* 境目は実測（node _art/tako/measure.js 400）から。
+       このゲームで効くのは「つぎの上昇気流を先に見つけて、
+       早めに向かいはじめられるか」。そこを4段にしてまわした中央値が、
+       はじめて触る人 604 / ふつうに遊ぶ人 705 /
+       ねらって動かす人 791 / ぴったり（人には出せない）793。
+
+       **ことわっておく: このゲームは、上の3段の中央値が近い。**
+       もちつきのように、腕前ごとにきれいに段が分かれてはいない。
+       だから境目は「中央値」ではなく「どこまで出せるか」で置いてある。
+       上手な人の上10%が約1450、4分の1上が約1100、中ほどが約790。
+       1回ごとの空の運が大きいので、何回かやって自分のベストを
+       伸ばしていく形になる。
+
+       「よけずに風だけ拾いつづける」ほうが得ではないかも測った（791）。
+       よける人（793）と同じで、どちらかが必ず勝つ遊び方にはなっていない */
+    grades: [
+      { v: 1450, name: 'たこあげの主' },
+      { v: 1100, name: 'G1級' },
+      { v: 820,  name: 'オープン級' },
+      { v: 620,  name: '3勝クラス' },
+      { v: 400,  name: '1勝クラス' },
+      { v: 0,    name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 空の色 ----------
+     高さで青をこくしていく。上がっているのが、色でも分かるように */
+  var SKY = [
+    { h: 0,    c: [207, 233, 254] },
+    { h: 700,  c: [143, 199, 245] },
+    { h: 1500, c: [ 95, 168, 232] },
+    { h: 2600, c: [ 47, 111, 181] },
+    { h: 4000, c: [ 26,  66, 134] }
+  ];
+  function sky(h) {
+    var i = 0;
+    while (i < SKY.length - 2 && h > SKY[i + 1].h) i++;
+    var a = SKY[i], b = SKY[i + 1];
+    var p = Math.max(0, Math.min(1, (h - a.h) / (b.h - a.h)));
+    var c = [0, 1, 2].map(function (k) {
+      return Math.round(a.c[k] + (b.c[k] - a.c[k]) * p);
+    });
+    return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+  }
+
+  /* ---------- 雲 ---------- */
+  function makeClouds() {
+    cloudsEl.innerHTML = '';
+    clouds = [];
+    for (var i = 0; i < 7; i++) {
+      var d = document.createElement('div');
+      d.className = 't-cloud';
+      cloudsEl.appendChild(d);
+      clouds.push({ el: d, x: Math.random() * 100, y: Math.random() * 120 - 10,
+                    w: 9 + Math.random() * 17, s: 0.5 + Math.random() * 0.8 });
+    }
+    paintClouds();
+  }
+  function paintClouds() {
+    for (var i = 0; i < clouds.length; i++) {
+      var c = clouds[i];
+      c.el.style.width = c.w + '%';
+      c.el.style.height = (c.w * 0.38) + '%';
+      c.el.style.left = c.x + '%';
+      c.el.style.top = c.y + '%';
+    }
+  }
+  function moveClouds(dy, dt) {
+    for (var i = 0; i < clouds.length; i++) {
+      var c = clouds[i];
+      c.y += dy * c.s + dt * 1.5;        /* 凧が上がるぶん＋そよ風のぶん */
+      if (c.y > 125) { c.y = -25; c.x = Math.random() * 100; }
+      if (c.y < -30) { c.y = 122; c.x = Math.random() * 100; }
+      c.el.style.top = c.y.toFixed(1) + '%';
+      c.el.style.left = c.x.toFixed(1) + '%';
+    }
+  }
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms, col) {
+    cueEl.innerHTML = '<div class="acue-big"' + (col ? ' style="color:' + col + '"' : '') + '>' +
+                      big + '</div>' + (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 1000);
+  }
+
+  function pop(text, col) {
+    var p = document.createElement('div');
+    p.className = 't-pop';
+    p.textContent = text;
+    if (col) p.style.color = col;
+    p.style.left = (st.x * 100).toFixed(1) + '%';
+    p.style.top = (KITE_Y - 9) + '%';
+    fxEl.appendChild(p);
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 920);
+  }
+
+  function shake() {
+    stage.classList.remove('shake');
+    void stage.offsetWidth;
+    stage.classList.add('shake');
+  }
+
+  /* じゃまものと上昇気流を、いまの高さに合わせて置きなおす */
+  function paintItems() {
+    var seen = [];
+    for (var i = 0; i < st.items.length; i++) {
+      var it = st.items[i];
+      if (it.gone) { if (it._el) { it._el.style.display = 'none'; } continue; }
+      var y = KITE_Y + (st.h - it.y);          /* 1m = 画面たての1% */
+      if (y < -60 || y > 170) { if (it._el) it._el.style.display = 'none'; continue; }
+      if (!it._el) {
+        var el;
+        if (it.type === 'wind') {
+          el = document.createElement('div');
+          el.className = 't-wind';
+          el.style.width = DRAW.wind + '%';
+          el.style.height = it.h + '%';        /* 45m = 画面たての45% */
+        } else {
+          el = document.createElement('img');
+          el.className = 't-item';
+          el.src = '../images/tako/' + it.type + '.webp';
+          el.alt = '';
+          el.style.width = DRAW[it.type] + '%';
+        }
+        itemsEl.appendChild(el);
+        it._el = el;
+        els.push(el);
+      }
+      it._el.style.display = '';
+      it._el.style.left = (it.x * 100).toFixed(1) + '%';
+      it._el.style.top = y.toFixed(1) + '%';
+      seen.push(it._el);
+    }
+    /* 使われなくなった絵を片づける */
+    if (els.length > 40) {
+      var keep = [];
+      for (var k = 0; k < els.length; k++) {
+        if (seen.indexOf(els[k]) >= 0) { keep.push(els[k]); }
+        else if (els[k].parentNode) { els[k].parentNode.removeChild(els[k]); }
+      }
+      els = keep;
+      for (var m = 0; m < st.items.length; m++) {
+        if (st.items[m]._el && !st.items[m]._el.parentNode) st.items[m]._el = null;
+      }
+    }
+  }
+
+  function paintKite() {
+    var x = st.x * 100;
+    /* **はばを割合で入れておくこと。** <img> の width 属性（CLS よけ）は
+       384px なので、CSS で入れないと画面いっぱいの凧になる */
+    kiteEl.style.width = KITE_W + '%';
+    kiteEl.style.left = x.toFixed(1) + '%';
+    kiteEl.style.top = KITE_Y + '%';
+    if (st.tumble > 0) {
+      kiteEl.src = '../images/tako/kite_fall.webp';
+    } else {
+      var d = aim - st.x;
+      kiteEl.src = '../images/tako/kite_' +
+        (d > 0.03 ? 'right' : d < -0.03 ? 'left' : 'straight') + '.webp';
+    }
+    /* 糸。地上のアフワ（画面のまんなか下）から凧へ */
+    var gy = KITE_Y + st.h;                    /* 地面の画面上の位置(%) */
+    if (gy > 160) { lineEl.style.display = 'none'; }
+    else {
+      lineEl.style.display = '';
+      var dx = (50 - x), dy = (gy - KITE_Y);
+      var len = Math.sqrt(dx * dx * 0.3 + dy * dy);
+      lineEl.style.left = x.toFixed(1) + '%';
+      lineEl.style.top = KITE_Y + '%';
+      lineEl.style.height = len.toFixed(1) + '%';
+      lineEl.style.transform = 'rotate(' + (-Math.atan2(dx, dy) * 180 / Math.PI).toFixed(1) + 'deg)';
+    }
+  }
+
+  /* ---------- 1こま ---------- */
+
+  function step(now) {
+    raf = requestAnimationFrame(step);
+    var dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.05) dt = 0.05;        /* 裏に回って戻ったとき、一気に進めない */
+    if (!playing) return;
+
+    var before = st.h;
+    var ev = C.step(st, dt, aim);
+    for (var i = 0; i < ev.length; i++) handle(ev[i]);
+    if (!playing) return;
+
+    stage.style.background = sky(st.h);
+    groundEl.style.top = (KITE_Y + st.h - GROUND_H).toFixed(1) + '%';
+    moveClouds(st.h - before, dt);
+    paintItems();
+    paintKite();
+
+    hEl.textContent = Math.floor(st.h);
+    maxEl.textContent = Math.floor(st.maxH);
+    var left = Math.max(0, C.TIME - st.t);
+    timeEl.textContent = left.toFixed(0);
+    timeEl.classList.toggle('warn', left <= 10);
+    barEl.style.width = st.lift.toFixed(0) + '%';
+    edgeEl.classList.toggle('on', st.inWind);
+  }
+
+  function handle(e) {
+    if (e.type === 'windin') {
+      if (window.Sfx) Sfx.up();
+      pop('風をつかんだ！', '#9fe4ff');
+
+    } else if (e.type === 'hit') {
+      kiteEl.classList.remove('tumble');
+      void kiteEl.offsetWidth;
+      kiteEl.classList.add('tumble');
+      shake();
+      livesEl.textContent = st.lives;
+      cue(e.what === 'tree' ? '松にぶつかった！' :
+          e.what === 'wire' ? '電線にかかった！' : 'カラスにぶつかった！',
+          'のこり ' + st.lives + '本', 900, '#ff6b6b');
+      if (window.Sfx) Sfx.bad();
+
+    } else if (e.type === 'recover') {
+      kiteEl.classList.remove('tumble');
+
+    } else if (e.type === 'fall') {
+      shake();
+      livesEl.textContent = st.lives;
+      cue('地面に落ちた！', 'のこり ' + st.lives + '本', 900, '#ff6b6b');
+      if (window.Sfx) Sfx.over();
+
+    } else if (e.type === 'end') {
+      finish(e.why);
+    }
+  }
+
+  function finish(why) {
+    playing = false;
+    cancelAnimationFrame(raf);
+    kiteEl.classList.remove('tumble');
+    edgeEl.classList.remove('on');
+    if (window.Sfx) { Sfx.bgmStop(); Sfx.over(); }
+    var m = Math.floor(st.maxH);
+    cue(why === 'time' ? '風がやんだ' : '凧がぜんぶ落ちた',
+        'いちばん高いところ ' + m + 'm', 1600, '#ffd60a');
+    setTimeout(function () { AfroScore.finish(m); }, 1600);
+  }
+
+  /* ---------- そうさ ----------
+     **指だけ。なぞった横の位置へ、凧がゆっくり動く。十字ボタンは作らない。**
+     凧はすぐには動かない（TakoCore.VX）。だから「いまどこを差しているか」
+     ではなく「つぎの風がどこか」を見て、早めに指を置くゲームになる */
+
+  function toAim(clientX) {
+    var r = stage.getBoundingClientRect();
+    if (!r.width) return aim;
+    return Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+  }
+
+  function onDown(e) {
+    if (!playing) return;
+    e.preventDefault();
+    aim = toAim(e.clientX);
+  }
+  function onMove(e) {
+    if (!playing || e.buttons === 0 && e.pointerType === 'mouse') return;
+    if (e.pressure === 0 && e.pointerType === 'touch') return;
+    e.preventDefault();
+    aim = toAim(e.clientX);
+  }
+
+  stage.addEventListener('pointerdown', onDown);
+  stage.addEventListener('pointermove', onMove);
+  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  addEventListener('keydown', function (e) {
+    if (!playing) return;
+    if (e.code === 'ArrowLeft') { e.preventDefault(); aim = Math.max(0.08, aim - 0.12); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); aim = Math.min(0.92, aim + 0.12); }
+  });
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    cancelAnimationFrame(raf);
+    st = C.start((Math.random() * 1e9) | 0);
+    playing = true;
+    aim = 0.5;
+    els = [];
+    itemsEl.innerHTML = '';
+    fxEl.innerHTML = '';
+    kiteEl.classList.remove('tumble');
+    edgeEl.classList.remove('on');
+    hEl.textContent = '0';
+    maxEl.textContent = '0';
+    timeEl.textContent = String(C.TIME);
+    timeEl.classList.remove('warn');
+    livesEl.textContent = String(C.LIVES);
+    screen('scPlay');
+    makeClouds();
+    stage.style.background = sky(st.h);
+    paintItems();
+    paintKite();
+
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); Sfx.bgm('tako'); }
+    cue('スタート', 'なぞって、青い風に乗せる', 1300, '#ffd60a');
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', go);
+
+  var snd = document.getElementById('sndBtn');
+  if (snd) {
+    snd.classList.toggle('on', !window.Sfx || Sfx.enabled());
+    snd.addEventListener('click', function () {
+      if (!window.Sfx) return;
+      snd.classList.toggle('on', Sfx.toggle());
+    });
+  }
+
+  makeClouds();
+})();
+</script>
+</body>
+</html>

@@ -114,7 +114,15 @@
     <div class="shelf">
       <div class="shelf-head sh-act"><b>うごかす</b><span class="sh-en">ACTION</span><span class="sh-line"></span></div>
       <div class="games">
-      <a class="game-card wide" href="game/mochi" data-game="mochi" data-date="2027-01-02">
+      <a class="game-card wide" href="game/tako" data-game="tako" data-date="2027-01-03">
+        <span class="game-badge">高さ</span>
+        <span class="game-shot icon"><img src="images/icon/tako.webp" alt="" loading="lazy" width="320" height="320"></span>
+        <span class="game-body">
+          <span class="game-name">アフロたこあげ</span>
+          <p class="game-desc">上昇気流に乗せて、どこまで高く</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/mochi" data-game="mochi" data-date="2027-01-02">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/mochi.webp" alt="" loading="lazy" width="320" height="333"></span>
         <span class="game-body">
@@ -572,6 +580,7 @@
     daruma: function (v) { return v + '点'; },
     fukuwarai: function (v) { return v + '点'; },
     mochi: function (v) { return v + '点'; },
+    tako: function (v) { return v + 'm'; },
     gomoku: function (v) { return v + '点'; },
     tower:  function (v) { return v + '段'; },
     find:   function (v) { return v + '問'; },
