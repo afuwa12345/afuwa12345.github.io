@@ -1,0 +1,38 @@
+アフロはねつき　生成プロンプト記録
+
+■ 1回だけ（5枚まとめて・描き直しなし）
+  codex exec --sandbox workspace-write
+    -i _art/ref/AFRO_MASTER.png
+    -i _art/kakizome/sheets/KAKI_ICON.png   （題字の書体のお手本）
+    -i _art/tako/sheets/TAKO_ICON.png       （同上）
+  プロンプトの中身は _art/hanetsuki/Codex生成指示_hanetsuki.md のとおり。
+
+■ 今回うまくいった理由（たぶんこれ）
+
+  1. **先まわりして釘を刺した。**
+     「2枚つづけて、キャラの4コマで鼻先が前に出る失敗をしています。
+       そこだけは念入りに見てください」
+     と、頼むときの前書きに書いた。もちつき・かきぞめは
+     **出てきてから**直させたが、今回は最初から外さなかった。
+
+  2. **英文の中にも、外したときの直しかたを書いた。**
+     "If you find yourself drawing a profile with a nose sticking out,
+      you have it wrong - turn her head more towards the viewer and
+      flatten the face."
+     「だめ」だけでなく「どうすれば直るか」を書くと効く。
+
+  3. **顔を見せる向きを指定した。**
+     "her body turned to the right but her face turned towards the
+      viewer so it is fully visible"
+     横顔にさせないことが、鼻先が出るのを防ぐいちばんの近道だった。
+
+  4. **2人目は1人目を基準にさせた。**
+     "He must be drawn at the SAME overall size and build as the
+      Afuwa sheet you just made, because the two face each other on
+      screen and a size difference makes one look stronger."
+     理由まで書いたら、体のたてが 392〜398 に収まった。
+
+■ つぎに同じことをするとき
+  キャラの4コマを頼むときは、上の 1〜3 を必ず入れる。
+  2人以上を向かいあわせるときは 4 も入れて、**出てきたら必ず
+  数字で大きさを見くらべること**（目では分からない）。
