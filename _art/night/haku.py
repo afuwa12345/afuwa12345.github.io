@@ -8,7 +8,11 @@
     python -X utf8 _art/night/haku.py audio/〇〇.m4a@170   ← だいたいの速さを教える
 
 zure は、曲を8つに切ってはかったときの拍のずれ（秒）。真ん中の値が 0.05 をこえたら
-「あやしい」と出る。そのときは @ で速さを教えてはかりなおす"""
+「あやしい」と出る。そのときは @ で速さを教えてはかりなおす
+
+■ 速さがゆれる曲（生演奏のような曲。アフロ天下取れ がそう）
+  zure に 0.1 をこえるところがあれば、1つの速さでは合わない。そのときは拍を1つずつ
+  追いかけて、8拍ごとの時刻を hyou に書きこむ（はじめの数字が haku のかわり）"""
 import os, re, sys, subprocess, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 SR, HOP = 11025, 64
@@ -31,6 +35,25 @@ def onset(p):
 def comb(o, bpm):
     return (o * np.exp(-2j * np.pi * np.arange(len(o)) / FPS * bpm / 60)).sum()
 
+def oikake(o, b0):
+    """拍を1つずつ追いかける。前の拍からの間がいつもの長さに近く、音の立ち上がりが強い所をつなぐ"""
+    # まず曲全体のほんとうの速さ。倍の細かさ（8分）で見ると取りちがえにくい
+    c = np.arange(b0 - 3, b0 + 3, .02); b = float(c[int(np.argmax([abs(comb(o, 2 * v)) for v in c]))])
+    T = FPS * 60 / b; q = o / o.std(); n = len(q)
+    d = np.arange(int(T * .85), int(T * 1.15) + 1); ba = -400 * np.log(d / T) ** 2
+    ten = q.copy(); mae = np.full(n, -1)
+    for i in range(d[-1], n):
+        v = ten[i - d] + ba; k = int(np.argmax(v))
+        ten[i] = q[i] + v[k]; mae[i] = i - d[k]
+    i = n - int(T) + int(np.argmax(ten[n - int(T):])); r = []
+    while i >= 0: r.append(i); i = mae[i]
+    r = np.array(r[::-1]) / FPS + 256 / SR
+    # 1拍ごとのがたつきをならす（前後8拍に直線をあてて、その場の値をとる）
+    k = np.arange(len(r)); m = []
+    for j in k:
+        a, e = max(0, j - 8), min(len(r), j + 9); m.append(np.polyval(np.polyfit(k[a:e], r[a:e], 1), j))
+    return b, [round(float(v), 2) for v in m[::8]] + ([round(float(m[-1] + (m[-1] - m[-9]) * (8 - (len(m) - 1) % 8) / 8), 2)] if (len(m) - 1) % 8 else [])
+
 def hakaru(p):
     p, _, me = p.partition('@')
     o, naga = onset(p)
@@ -45,6 +68,10 @@ def hakaru(p):
     z = [((iso(naga * k / 8, naga * (k + 1) / 8) - ph + .5) % 1 - .5) * T for k in range(8)]
     ok = float(np.median(np.abs(z))) < .05
     print(f"{p}  bpm: {b:.2f}, haku: {ph * T + 256 / SR:.3f}  {'OK' if ok else '★あやしい'}  zure {[round(float(v), 3) for v in z]}", flush=True)
+    if max(abs(v) for v in z) > .1:
+        b, hyou = oikake(o, b)
+        print(f"  → 速さがゆれている。bpm {b:.2f} 前後で、8拍ごとの時刻を {len(hyou)} こ書く")
+        return round(b, 2), hyou, True
     return round(b, 2), round(ph * T + 256 / SR, 3), ok
 
 def kakikomu():
@@ -57,7 +84,8 @@ def kakikomu():
     with ThreadPoolExecutor(3) as ex: res = list(ex.map(hakaru, srcs))
     for k, (b, h, ok) in zip(todo, res):
         if not ok: print('  → 書きこまずに残しました:', re.search(r"id: '([^']+)'", k).group(1)); continue
-        s = s.replace(k, re.sub(r"(\n\s*)(src: '[^']+',)", lambda m: f"{m[1]}{m[2]}{m[1]}bpm: {b:.2f}, haku: {h:.3f},", k, count=1))
+        kaku = f"haku: {h:.3f}," if isinstance(h, float) else f"hyou: [{', '.join(f'{v:g}' for v in h)}],"
+        s = s.replace(k, re.sub(r"(\n\s*)(src: '[^']+',)", lambda m: f"{m[1]}{m[2]}{m[1]}bpm: {b:.2f}, {kaku}", k, count=1))
     open(JS + '.tmp', 'w', encoding='utf-8', newline='').write(s); os.replace(JS + '.tmp', JS)
 
 if __name__ == '__main__':

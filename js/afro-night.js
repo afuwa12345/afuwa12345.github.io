@@ -5,6 +5,8 @@
      計算している。音をひろって当てずっぽうに動かすのではなく、
      再生位置だけで決まるので、送りで飛ばしてもずれない。
      数字のはかりかたは _art/night/haku.py
+   ・速さがゆれる曲は haku のかわりに hyou（8拍ごとの時刻）が入っている。
+     そのあいだを割って、いま何拍目かを出す
    ・bpm の無い曲は 120 で踊る（拍とは合わない）
    ・絵は images/night/〇〇.webp。1頭につき4コマ横ならび
        0=左 1=右 2=ジャンプ 3=指さし
@@ -25,7 +27,16 @@
   var IRO = ['255,90,200', '90,220,255', '255,215,80', '170,110,255'];
 
   var byou = 0.5, hajime = 0;      /* 1拍の長さ（秒）と、はじめの拍 */
+  var hyou = null, bai = 1;        /* 速さがゆれる曲の表と、1歩が何拍か */
   var mawasu = 0, maeHaku = null;
+
+  /* いま何歩目か（小数つき） */
+  function nanpo(t) {
+    if (!hyou) { return (t - hajime) / byou; }
+    var a = 0, b = hyou.length - 1;
+    while (b - a > 1) { var c = (a + b) >> 1; if (hyou[c] <= t) { a = c; } else { b = c; } }
+    return (a + (t - hyou[a]) / (hyou[a + 1] - hyou[a])) * 8 / bai;
+  }
 
   function koma(i, n) {
     if (ko[i]._n === n) { return; }
@@ -35,7 +46,7 @@
 
   function odoru() {
     mawasu = requestAnimationFrame(odoru);
-    var h = (audio.currentTime - hajime) / byou;
+    var h = nanpo(audio.currentTime);
     var n = Math.floor(h), p = h - n;
     for (var i = 0; i < ko.length; i++) {
       var m = ((n % 16) + 16) % 16, q = p, f;
@@ -70,11 +81,14 @@
   }
 
   window.AFRO_NIGHT = {
+    nanpo: nanpo,                       /* たしかめる用 */
     kyoku: function (t) {
       var bpm = t.bpm || 120;
       byou = 60 / bpm;
-      if (bpm > 160) { byou *= 2; }     /* 速い曲は2拍で1歩。でないと、せわしない */
+      bai = bpm > 160 ? 2 : 1;          /* 速い曲は2拍で1歩。でないと、せわしない */
+      byou *= bai;
       hajime = t.haku || 0;
+      hyou = t.hyou && t.hyou.length > 1 ? t.hyou : null;
     },
     nagareru: function (iru) {
       butai.classList.toggle('is-on', iru);
