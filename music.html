@@ -194,7 +194,9 @@
 
   /* ===== AFRO NIGHT ===== */
   .nt {
-    position: relative; overflow: hidden; margin: 14px -18px 8px;
+    position: relative; isolation: isolate; overflow: hidden;
+    /* 再生画面のいちばん上。つまみ（.mu-grab）の下にもぐらせて、カードのふちまで出す */
+    margin: -21px -18px 0;
     aspect-ratio: 2 / 1; background: #1C0B38 url(images/night/stage.webp) 50% 30% / cover;
   }
   .nt-ko {
@@ -211,18 +213,20 @@
   /* 再生画面が、たてに短いスマホからはみ出さないようにする。
      ジャケットのぶんで調整する（ほかは高さが決まっているので）。
      dvh は、アドレスバーが出ているときの本当の高さ */
-  .mu-pop .mu-stage { max-width: clamp(120px, calc(94vh - 505px), 268px); }
-  .mu-pop .mu-stage { max-width: clamp(120px, calc(94dvh - 505px), 268px); }
+  .mu-pop .mu-stage { max-width: clamp(120px, calc(94vh - 488px), 268px); }
+  .mu-pop .mu-stage { max-width: clamp(120px, calc(94dvh - 488px), 268px); }
   @media (max-width: 420px) {
-    .mu-pop .mu-stage { max-width: clamp(120px, calc(94vh - 505px), 228px); }
-    .mu-pop .mu-stage { max-width: clamp(120px, calc(94dvh - 505px), 228px); }
+    .mu-pop .mu-stage { max-width: clamp(120px, calc(94vh - 488px), 228px); }
+    .mu-pop .mu-stage { max-width: clamp(120px, calc(94dvh - 488px), 228px); }
   }
   .mu-pop .mu-pop-card { max-height: 94vh; max-height: 94dvh; }
   @media (max-height: 720px) {
-    .nt { aspect-ratio: 5 / 2; margin-top: 8px; }
+    .nt { aspect-ratio: 5 / 2; }
     .nt-ko { width: 19%; margin-left: -9.5%; }
     .nt-mannaka { width: 23%; margin-left: -11.5%; }
     .mu-pop .mu-meta { padding-top: 12px; }
+    .mu-pop .mu-stage { max-width: clamp(120px, calc(94vh - 442px), 228px); }
+    .mu-pop .mu-stage { max-width: clamp(120px, calc(94dvh - 442px), 228px); }
   }
   /* 止まっている間は、明かりを落としておく */
   .nt-yami { position: absolute; inset: 0; z-index: 2; background: rgba(12,6,26,.62); transition: opacity .5s; }
@@ -473,8 +477,8 @@
   .mu-pop-card img, .mu-row img {
     -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none;
   }
-  .mu-pop-card .mu-stage { margin-top: 8px; }
-  .mu-grab i { width: 44px; height: 5px; border-radius: 99px; background: rgba(237,231,245,.28); }
+  .mu-pop-card .mu-stage { margin-top: 18px; }
+  .mu-grab i { width: 44px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.8); box-shadow: 0 1px 5px rgba(0,0,0,.6); }
 
   .mu-close {
     position: absolute; top: 9px; right: 9px; width: 38px; height: 38px;
@@ -696,17 +700,6 @@
     <button type="button" class="mu-close" id="muClose" aria-label="とじる">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
-        <div class="mu-stage">
-          <div class="mu-discwrap"><div class="mu-disc"></div></div>
-          <div class="mu-jk"><img id="muArt" alt=""></div>
-        </div>
-
-        <div class="mu-meta">
-          <div class="mu-name" id="muName">—</div>
-          <div class="mu-by" id="muBy"></div>
-          <div class="mu-note" id="muNote"></div>
-        </div>
-
         <!-- AFRO NIGHT。曲を流すと明かりがついて、5頭が拍に合わせて踊る（js/afro-night.js） -->
         <div class="nt" id="muNight" aria-hidden="true">
           <canvas class="mu-viz" id="muViz"></canvas>
@@ -718,7 +711,16 @@
           <div class="nt-ko" style="--x:90%;background-image:url(images/night/kurofuwa.webp)"></div>
           <div class="nt-yami"></div>
         </div>
+        <div class="mu-stage">
+          <div class="mu-discwrap"><div class="mu-disc"></div></div>
+          <div class="mu-jk"><img id="muArt" alt=""></div>
+        </div>
 
+        <div class="mu-meta">
+          <div class="mu-name" id="muName">—</div>
+          <div class="mu-by" id="muBy"></div>
+          <div class="mu-note" id="muNote"></div>
+        </div>
         <div class="mu-seekrow">
           <span class="mu-t" id="muCur">0:00</span>
           <input class="mu-seek" id="muSeek" type="range" min="0" max="1000" value="0"
