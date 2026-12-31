@@ -1,0 +1,108 @@
+アフロたこあげ　画像生成プロンプト
+内蔵 image_gen ／ 1回につき1枚、下記の順に生成。本文は送信した内容のまま。
+基準資料　_art/tako/Codex生成指示_tako.md、_art/COMMON.md
+添付のパスはサイト本体からの相対パス。再生成用の画像は対応する生成番号で示す。
+採用した絵の書き出しと計測については CHECKS.txt を参照。
+
+========== 1a　TAKO_ICON.png　初回・採用 ==========
+原画ファイル名　exec-a0861be6-2ee2-42e6-b87e-01f56ab7cf47.png
+transparent_background = true
+添付順
+  1. _art/ref/AFRO_MASTER.png
+  2. _art/mochi/sheets/MOCHI_ICON.png
+  3. _art/daruma/sheets/DARUMA_ICON.png
+  4. images/icon/gate.webp
+----- prompt -----
+Use case: illustration-story. Create ONE finished 1024x1024 square transparent PNG game icon for the Japanese AFRO HORSE game. Single round sticker, no grid. Adapt the reference art to a new kite-flying scene.
+References: 1 AFRO_MASTER is authoritative for AFUWA's design (top left AFUWA, bottom right smile). 2 MOCHI_ICON and 3 DARUMA_ICON are the exact models for Japanese lettering style, proportions, line weight, and shiny round badge. 4 gate is a secondary reference for the circle format only. Do not copy any reference words or scene props.
+
+A perfect round game-icon badge fully inside the canvas, with a small clear margin on all sides. Glossy warm red outer ring with little curved white reflections, thick white inner rim. Inside: a bright pale blue New Year winter sky, a few flat white clouds, a distant pine branch at one edge and a couple of gold sparkles. Very thick smooth black outlines, bold saturated colors, simple friendly chunky shapes, almost no shading, exactly the MOCHI and DARUMA sticker series.
+
+Hero: high in the sky, a large traditional Japanese rectangular paper kite (角凧 wa-dako), slightly taller than wide, tipped jauntily. Red-and-white edging, a bamboo frame, a long flowing tail of small paper tufts. On the paper, bold flat artwork of AFUWA's HAPPY HEAD only, big and clearly visible. Match AFRO_MASTER: huge round scalloped dark chocolate-brown afro framing the entire cream/ivory round flat face, two small ears, two equal round eyes with black pupils on the same level, pink cheek dots, two tiny nostril dots and a wide cheerful open smile. The soft little horizontal tan oval muzzle is INSIDE the lower face, flush with the cheek outline. 正面の丸い顔の内側に小さな楕円の口もと。鼻先を前に突き出さない。 No long snout, no side profile.
+Below, much smaller, near the bottom inside the circle, the real AFUWA seen from behind and slightly below, on the ground looking up at the kite, with both front hooves raised holding the single taut line to the kite. Bipedal chibi mascot, enormous fluffy brown afro from behind, two short cream arms, round upright cream body, two little legs with dark hooves, short brown tuft tail. Keep a clear stretch of sky between kite and player. Leave room for the title.
+
+Render the title as part of the image. ONE LINE of text verbatim: "アフロたこあげ". Exactly seven glyphs in order ア フ ロ た こ あ げ with NO spaces, final げ with dakuten. No quotes or punctuation, no other writing anywhere. Match MOCHI_ICON and DARUMA_ICON lettering EXACTLY: extremely heavy rounded Japanese gothic, solid bright yellow fill without gradient, thick black outline and thick white outer outline, soft drop shadow. Gentle upward arc, large and evenly spaced, about 88–94% of circle width. Overlap the lower edge of the red ring, protruding slightly, keeping every contour fully in frame. Transparent alpha outside the sticker, nothing cut off.
+----- end -----
+
+========== 2a　TAKO_KITE.png　初回・不採用 ==========
+原画ファイル名　exec-64feba2e-107a-496f-aa78-ccdafc98c04a.png
+transparent_background = true
+添付順
+  1. _art/ref/AFRO_MASTER.png
+----- prompt -----
+Use case: illustration-story. Generate ONE 1024x1024 square transparent PNG animation sprite sheet with EXACTLY FOUR copies of THE SAME rectangular Japanese kite. 2 columns × 2 rows with invisible equal 512x512 cells. Nothing else. Very important: preserve registration between frames. Imagine pinning four identical stamps of the same kite to the same pivot in each cell, then rotating around the pin. Orthographic front view. No perspective, no bending, no foreshortening.
+
+Reference 1 AFRO_MASTER is authoritative for the FACE painted on each kite. Use AFUWA (the top left, and the smiling head on bottom row). The print shows her head ONLY. A round flat pale ivory face inside an enormous scalloped round dark chocolate-brown afro wrapping the whole head, two tiny ears, round white eyes with black dot pupils, expressive eyebrows, two pink cheek dots, and a small horizontal light tan oval muzzle with two tiny nostrils INSIDE the lower face. No projecting snout. 正面の丸い顔に小さな楕円の口もと。鼻先を前に突き出さない。 Do not copy labels, chart or body.
+
+Kite design for ALL FOUR: slightly taller than wide Japanese rectangular wa-dako. Crisp white paper with a bold red and white border, slim golden bamboo cross-frame visible behind the face art near the edges. The AFUWA head fills most of the paper. One flowing tail of several small red and white paper tufts attached at bottom center. Cute chunky hand-drawn cartoon sticker art. Very thick smooth black outlines, flat saturated colours, almost no shading. Simple enough to read at 110px.
+
+Registration is the highest priority. Duplicate exactly the same 248px wide × 280px tall rectangular kite in every cell, same art at same scale. Fix the CENTER OF THE RECTANGULAR PAPER at (256,220) relative to each cell, NOT the center including its tail. Match the two rows and two columns precisely. Only rotation, tail swing and facial expression vary. Generous transparent gutters even between tails and next row. Keep everything including tips, tufts and puffs inside its own cell.
+TOP LEFT – STRAIGHT. Center of paper (256,220). Upright, gentle open smile, tail waving straight down.
+TOP RIGHT – LEFT. Center of paper (768,220). Rotate whole kite 20 degrees counterclockwise, TOP leans LEFT, bottom with tail swinging to the RIGHT. Determined little grin.
+BOTTOM LEFT – RIGHT. Center of paper (256,732). Rotate whole kite 20 degrees clockwise, TOP leans RIGHT, tail swinging to the LEFT. Opposite of top right, determined grin.
+BOTTOM RIGHT – FALL. Center of paper (768,732). Same size kite, tumbling rotated 150 degrees clockwise, nearly UPSIDE DOWN. Face is upside down too, eyes squeezed shut, wobbly round O mouth. Tail from the now upper edge curled and tangled off to one side, two tiny motion puffs.
+
+True transparent background PNG alpha. No sky, no clouds, no flying line, no hand, no ground, no shadow, no white halo, no panel lines, no grid, no labels, no text, no letters, no numbers. Only the four kites and their tails and the two small puffs in the last cell.
+----- end -----
+
+========== 2b　TAKO_KITE.png　描き直し1回目・採用 ==========
+原画ファイル名　exec-78e8809f-607e-41ac-acc2-14be846b396f.png
+transparent_background = true
+添付順
+  1. 生成 2a の原画（exec-64feba2e-107a-496f-aa78-ccdafc98c04a.png）
+  2. _art/ref/AFRO_MASTER.png
+----- prompt -----
+Use case: precise-object-edit. Correct the sprite registration on image 1. Return ONE square transparent 1024×1024 PNG in its original 2x2 arrangement. Image 1 = kite sheet to fix. Image 2 = AFRO_MASTER, authoritative reference for AFUWA's round flat face, cream skin, tiny oval tan muzzle WITHIN the face, no protruding snout, pink cheeks, dark brown afro. No text.
+Keep the four beautiful red and white striped paper kites in this exact style, with the same thick black outlines, bamboo cross frame and artwork. Fix only their framing and tail placement. They are FOUR FRAMES of the SAME animation so the physical rectangles must match precisely even as they rotate. All four paper rectangles must be IDENTICAL IN SIZE. Use straight parallel sides and square 90-degree corners, no perspective.
+
+CRITICAL CHANGE: In image 1 the bottom right kite is much too low. MOVE THE ENTIRE BOTTOM RIGHT KITE UP until its center is exactly level with the lower left kite's center. Curl its loose red and white tail sideways toward the LEFT, alongside the paper, NOT above the kite, so the paper can move UP. Leave plenty of transparent space UNDER IT. Keep the face upside down, eyes screwed shut, round O mouth. Same two tiny white motion puffs.
+Use an invisible alignment grid: centers of the paper rectangles at 25% and 75% across the canvas, and 21% and 71% down the canvas. Center using ONLY the rectangle, ignore the tails. In each row, the NOSES of both kites' central artworks should rotate around the same central pivot of the paper. Leave comfortable transparent spacing between cells, slightly shorten the straight dangling tail to prevent crossing the middle seam. Equal unit scale in all four. Upper left upright with a smiling face and a gently waving downward tail. Upper right tilted 20 degrees left, grinning, tail sweeps right. Lower left tilted 20 degrees right, grinning, tail sweeps left. Lower right rolled nearly upside down, 150 degrees, tail curls off to the side. NO background, transparent PNG alpha, no floor, no string other than paper tails, no shadows, no white outline around objects, no guide lines, no frames, no text or digits.
+----- end -----
+
+========== 2c　TAKO_KITE.png　描き直し2回目・不採用 ==========
+原画ファイル名　exec-b5248920-bbfb-4ac7-848e-85e38b9c685f.png
+transparent_background = true
+添付順
+  1. 生成 2b の原画（exec-78e8809f-607e-41ac-acc2-14be846b396f.png）
+  2. _art/ref/AFRO_MASTER.png
+----- prompt -----
+Use case: precise-object-edit. Make a precise registration correction to image 1, a transparent 2 by 2 sprite sheet of four Japanese rectangular kites. Image 2 (AFRO_MASTER) is the authoritative character sheet for AFUWA's face only. Keep the exact existing artwork and ordering. Deliver one 1024×1024 transparent PNG with no lettering. The 4 kites are animation frames which MUST superimpose perfectly when swapped in place.
+
+The paper center of the TOP LEFT kite in image 1 is the model for all four. Match that paper's size and its position relative to its quadrant EXACTLY. Measure a rectangle from its four red corners, NOT counting the tail. Its diagonals cross at its rotation pivot. Align those pivots like four dots in a perfect square.
+• TOP LEFT: keep centered horizontally in cell and unchanged, upright, smiling, gently waving downward paper tassels.
+• TOP RIGHT: move the whole object a little to the RIGHT (about 2% of canvas width) to align the paper exactly with the one below. Keep same grin and counterclockwise lean to the left, tail swinging right.
+• BOTTOM LEFT: move the whole object a little to the LEFT (about 2% of canvas width) to align the paper with the one above. Keep same grin and clockwise lean to the right, tail swinging left.
+• BOTTOM RIGHT: move the whole object a little UP (about 1% of canvas height), and keep the SAME paper size and nearly inverted tumble. Keep the squeezed eyes, O mouth, two motion puffs and short curly tail tucked around the side from behind.
+Match horizontal AND vertical centerlines of paper rectangles to their neighbors exactly. Identical rectangular papers with red and white striped borders and bamboo spars, strict flat frontal view, parallel sides of equal length. Keep AFUWA's round flat cream face, small tan oval muzzle inside the lower face with two tiny nostrils, no protruding snout, pink cheeks, dark chocolate brown afro and expression in each pose. Retain the thick smooth black outlines and simple flat colors, fully transparent surround, perfectly separate sprites with margin at every edge. No new elements. No shadow, no clouds apart from the two motion puffs, no string, no labels, no reference text, no grid lines or marks, no numbers.
+----- end -----
+
+========== 3a　TAKO_SORA.png　初回・採用 ==========
+原画ファイル名　exec-dd7610d5-6892-4641-85b4-62124fd29b67.png
+transparent_background = true
+添付順
+  なし（生成リストの SORA 指定）
+----- prompt -----
+Use case: illustration-story. Create a SINGLE square transparent PNG sprite sheet at 1024×1024, NO backdrop. 2×2 layout for a cute Japanese kite-flying mobile game. EXACTLY FOUR well-separated, independent HORIZONTAL sprites in four equal invisible quadrants, one centered at the center of each quadrant. Each sprite is clearly WIDER than tall, landscape proportions, with generous clean transparent gutters and outer margins so none touch or get cut off.
+
+TOP LEFT — TREE. A dark green Japanese pine treetop with a broad, low, flat spreading crown, chunky round scalloped clumps of pine needles, a little cap of clean white snow on top, a glimpse of forked brown trunk below. Show just the wide treetop, no tall trunk, no roots.
+TOP RIGHT — WIRE. Two dark taut horizontal power lines stretching across just this cell, with a short wooden utility pole stub at one end. Three or four tiny cute black birds perched on the cables. Keep the whole object long and low, the cables contained in this quadrant.
+BOTTOM LEFT — BIRD. One single plump charcoal-black cartoon crow in flight from the side, with a cheeky eye and beak wide open cawing. An especially WIDE silhouette: two large strong extended wings spreading far left and right, nearly horizontal. Bold simple feather lobes, tiny tucked feet.
+BOTTOM RIGHT — WIND. A beneficial rising air current the kite wants to touch. THREE or FOUR soft airy pale sky-blue and white swirling upward wind curls, stacked loosely into a single low broad floating cluster, sparkling with a few tiny four-point glints. Convey upward motion with sweeping curved tips. Keep it bright, friendly and very readable even over a light blue sky. Thinner soft blue contours here, no face.
+
+All four must instantly read at a small phone size. Cute chunky hand-drawn Japanese cartoon, simple, friendly and a little goofy. Very thick smooth solid black outlines for tree, wire, pole and birds. Flat saturated colour fills, one simple highlight, almost no shading. Not 3D. True transparent background (PNG alpha) visible around and between objects. No sky or ground, shadows, white halos, frames, borders, cell lines, grid, labels, text, letters, numbers, logos, base plates or extra objects. No horses, kites or people.
+----- end -----
+
+========== 4a　TAKO_BG.png　初回・採用 ==========
+原画ファイル名　exec-b71685fc-91bd-4e4f-b870-5dce0b285f05.png
+transparent_background = false
+添付順
+  1. images/bg/jump.webp
+----- prompt -----
+Use case: illustration-story. Create one finished opaque 1024x1536 TALL portrait game background for a Japanese New Year's kite-flying game. Single continuous scene, no grid. Attached jump.webp is a STYLE reference ONLY: match its simplified scenic silhouettes, soft bands of flat colour, layers of atmospheric perspective, quiet retro vector-illustration look and gentle gradient. Change the setting to bright winter daylight and a much HIGHER proportion of sky, portrait framing. No racing theme or sunset.
+
+Composition is almost entirely EMPTY PALE SKY with a miniature scenic strip along the VERY BOTTOM. The first 90 percent of the entire picture from the top is open clear pale blue sky, the blue grows gradually paler and lighter toward the TOP. A delicate hint of thin high haze, a sparse few very small soft flat white clouds near the side edges. No large cloud forms. The middle must be especially clear. It is a quiet, crisp winter day with lots of uninterrupted negative space, to allow the player to fly a kite anywhere across the entire sky.
+
+Place the horizon at 94% of the picture height. ALL scenery including the tip of the tallest tree must fit inside the lowest ONE EIGHTH of the image (the bottom 192 pixels at most). Far below: a slim horizontal strip of flat snow-covered ground with a distant low row of tiny Japanese houses, a single traditional Japanese shrine roof, a bare winter tree, and a pair of small New Year kadomatsu decorations. Snow-capped roofs, soft cool blue distant silhouettes, restrained festive accents. Delicate small landscape. Flat clean simplified shapes with NO outlines. Nothing important touching the side edges. No foreground close-ups. No strong shadows.
+
+Keep the sky free of any obstacles, large shapes, wires, birds, kites, people, horses, characters, sun, stars, mountains or distracting details. No letters, numbers, signs, text, logos, watermark or frame anywhere. No 3D or photorealism. Opaque background edge to edge.
+----- end -----
