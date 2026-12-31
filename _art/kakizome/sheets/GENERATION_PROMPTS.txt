@@ -1,0 +1,35 @@
+アフロかきぞめ　生成プロンプト記録
+
+■ 1回目（4枚まとめて）
+  codex exec --sandbox workspace-write
+    -i _art/ref/AFRO_MASTER.png
+    -i _art/tako/sheets/TAKO_ICON.png      （題字の書体のお手本）
+    -i _art/mochi/sheets/MOCHI_ICON.png    （同上）
+  プロンプトの中身は _art/kakizome/Codex生成指示_kakizome.md のとおり。
+  結果: ICON / SUMI / BG は採用。AFUWA だけだめ。
+
+■ 2回目（AFUWA だけ描き直し）
+  codex exec --sandbox workspace-write
+    -i _art/ref/AFRO_MASTER.png
+    -i _art/kakizome/sheets/KAKI_ICON.png   ← **これが効いた**
+
+  言いなおした点（英文の要点）:
+
+  - TWO reference images are attached. The second one (KAKI_ICON) is a badge YOU drew,
+    and the horse's head in it is EXACTLY RIGHT. Copy that head.
+  - **THE SNOUT MUST NOT STICK OUT FORWARD.** The muzzle is a flat patch painted on the
+    front of a round face, like a teddy bear's, not a shape that pokes out of her head.
+    If you find yourself drawing a profile with a nose sticking out to the right,
+    you have it wrong - turn her head more towards the viewer and flatten the face.
+  - **SHE HOLDS THE BRUSH IN HER FRONT HOOVES. THE BRUSH NEVER TOUCHES HER MOUTH.**
+    She is not biting it, not carrying it in her teeth, not resting it on her lips.
+  - all four must be the SAME CHARACTER at EXACTLY the SAME SIZE, with the afro the same
+    width in every cell, and kneeling with the bottom of her folded legs at the
+    SAME HEIGHT in every cell.
+  - 最後に「鼻先が前に出ていないか」「筆が口に当たっていないか」
+    「4つの大きさと座る高さがそろっているか」を自分で見て確かめるよう指示した。
+
+■ つぎに同じことをするとき
+  **キャラの4コマがだめだったら、AFRO_MASTER.png だけでなく、
+  その回に出た正しいアイコンを必ず添付すること。** 2回続けてこれで直っている
+  （もちつき・かきぞめ）。文章で顔を説明しても直らない。
