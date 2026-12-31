@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロかきぞめ｜AFRO Horse</title>
+<meta name="description" content="お手本の線を指でなぞる書き初め。書き順どおりに一本ずつ、どれだけお手本に近いかで点が決まる。速さではなく正確さ。一・人・犬の三文字を書いて、書いた字は最後に並べて見られる無料ゲーム。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/kakizome">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#f0a35e">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/kakizome">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロかきぞめ｜AFRO Horse">
+<meta property="og:description" content="お手本の線を指でなぞる書き初め。速さではなく、どれだけ正確になぞれるか。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/kakizome.webp); --veil: .42; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- ステージ ----------
+     背景は 100% 100%。cover にすると畳の目がずれて、
+     半紙の置き場所が機種ごとに変わる */
+  #stage {
+    flex: 1; min-height: 0; position: relative;
+    background: #d0d483 url(../images/bg/kakizome.webp) center/100% 100% no-repeat;
+    overflow: hidden; overflow: clip;
+    touch-action: none;
+    border-radius: 12px;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  /* ---------- 半紙 ----------
+     **白い四角は絵にしない。** 画像にすると機種ごとに白が転ぶ。
+     正方形にして、字の箱をそのまま 0〜100 で持つ */
+  .k-wrap {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    /* **上下の padding も % は「はば」で決まる。** たての% のつもりで
+       書くと、細長い画面で思ったより狭くなる */
+    padding: 3% 6% 20%;
+    pointer-events: none;
+  }
+  /* **大きさは JS で入れる（下の fit）。**
+     height:100% と aspect-ratio を一緒に書くと、せまい画面では
+     たてが勝って 298x542 の細長い紙になり、字がのびた。
+     正方形は CSS だけだと「はばとたての小さいほう」に合わせられない */
+  .k-paper {
+    position: relative;
+    flex: 0 0 auto;               /* これが無いと flex に横だけ縮められる */
+    width: 60px; height: 60px;
+    background: #fdfcf6;
+    box-shadow: 0 6px 18px rgba(60,50,20,.28), 0 0 0 1px rgba(120,100,60,.18);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .k-paper svg { display: block; width: 100%; height: 100%; }
+
+  /* お手本。うすい墨色。なぞる的なので、指より太く */
+  .k-model { fill: none; stroke: #c9c3b4; stroke-width: 9.5;
+             stroke-linecap: round; stroke-linejoin: round; }
+  .k-model.now { stroke: #a9b8cf; }       /* いま書く1本だけ青みに寄せる */
+  .k-model.past { stroke: #e2ded2; }
+
+  /* 書いた線。筆あとなので、まっ黒で太く */
+  .k-ink { fill: none; stroke: #16120c; stroke-width: 7.4;
+           stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 書き出しの印 */
+  .k-dot { fill: #e0393b; }
+  .k-dot-ring { fill: none; stroke: #e0393b; stroke-width: 1.6; opacity: .55;
+                transform-origin: center; animation: kPing 1.4s infinite ease-out; }
+  @keyframes kPing {
+    0% { r: 4; opacity: .6; } 100% { r: 11; opacity: 0; }
+  }
+  .k-num { fill: #fff; font: 700 5.2px/1 'Noto Sans JP', sans-serif;
+           text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+  /* はみ出したときの墨。**世界が動いて見えるように、紙に残していく** */
+  .k-blot {
+    position: absolute; z-index: 3; pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    animation: kSplat .36s forwards cubic-bezier(.2,1.6,.5,1);
+  }
+  @keyframes kSplat { to { transform: translate(-50%,-50%) scale(1); } }
+
+  /* 花まる */
+  .k-maru {
+    position: absolute; left: 50%; top: 50%; width: 92%;
+    z-index: 4; pointer-events: none; opacity: 0;
+    transform: translate(-50%,-50%) scale(.3) rotate(-14deg);
+    animation: kMaru .5s forwards cubic-bezier(.2,1.5,.5,1);
+  }
+  @keyframes kMaru {
+    to { opacity: .92; transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+  }
+
+  /* 落款。1字書きおわるとポンと押す */
+  .k-seal {
+    position: absolute; right: 5%; bottom: 5%; width: 17%;
+    z-index: 4; pointer-events: none; opacity: 0;
+    transform: scale(1.7);
+    animation: kSeal .3s forwards;
+  }
+  @keyframes kSeal { to { opacity: 1; transform: scale(1); } }
+
+  /* ---------- アフワと小物 ---------- */
+  .k-afuwa {
+    position: absolute; left: 3%; bottom: 1%; width: 30%;
+    z-index: 5; pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(60,50,20,.3));
+  }
+  .k-stone {
+    position: absolute; right: 4%; bottom: 3%; width: 19%;
+    z-index: 5; pointer-events: none; opacity: .95;
+    filter: drop-shadow(0 3px 5px rgba(60,50,20,.3));
+  }
+
+  /* 点が飛ぶ */
+  .k-pt {
+    position: absolute; z-index: 6; pointer-events: none;
+    font: 900 20px/1 'Dela Gothic One', sans-serif;
+    color: #ffd645; text-shadow: 0 2px 0 #7a4b00, 0 0 10px rgba(0,0,0,.4);
+    transform: translate(-50%,-50%);
+    animation: kPt .9s forwards ease-out;
+  }
+  @keyframes kPt {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.6); }
+    25% { opacity: 1; transform: translate(-50%,-90%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%,-180%) scale(1); }
+  }
+
+  /* HUD。字の名前は漢字1文字なので、英数字むけの28pxだと大きすぎる */
+  .ahud-val.kj { font-size: 22px; letter-spacing: 0; }
+</style>
+
+<!-- ldjson --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://afro-horse.com/"},{"@type":"ListItem","position":2,"name":"あそぶ","item":"https://afro-horse.com/game"},{"@type":"ListItem","position":3,"name":"アフロかきぞめ","item":"https://afro-horse.com/game/kakizome"}]}</script><!-- /ldjson -->
+</head>
+
+<body>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">BRUSH</div>
+  <h1 class="at-logo" data-name="アフロかきぞめ"><img src="../images/icon/kakizome.webp" alt="アフロかきぞめ" width="320" height="315"></h1>
+  <p class="at-sub">お手本をなぞる。速さではなく、正確さ</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li><b>うすい色のお手本を、指でなぞる。</b>それだけ</li>
+    <li><b>赤い丸から書きはじめる。</b>書き順どおりに1本ずつ。
+        丸の中の数字が、その字の何本めか</li>
+    <li><b>急がなくていい。点は速さで決まらない。</b>
+        どれだけお手本に近くなぞれたかだけで決まる</li>
+    <li><b>端までなぞること。</b>途中でやめると、なぞり残したぶん引かれる。
+        よそへ行っても引かれる</li>
+    <li>はみ出すと<b>墨が飛んで紙に残る</b></li>
+    <li>1字ぜんぶきれいに書けると<b>花まる（＋500点）</b></li>
+    <li><b>一・人・犬の3文字</b>で終わり。
+        <b>書いた字は最後に並べて見られる</b></li>
+    <li>パソコンは<b>マウスでドラッグ</b></li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">BEST</span><span class="ahud-val" id="hBest">—</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">KANJI</span><span class="ahud-val kj" id="hChar">一</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">STROKE</span><span class="ahud-val kj" id="hStroke">1/1</span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="k-wrap">
+        <div class="k-paper" id="paper">
+          <svg id="sheet" viewBox="0 0 100 100" aria-hidden="true">
+            <g id="gModel"></g>
+            <g id="gInk"></g>
+            <g id="gLive"></g>
+            <g id="gDot"></g>
+          </svg>
+        </div>
+      </div>
+      <img class="k-stone" src="../images/kakizome/stone.webp" alt="" width="240" height="183">
+      <img class="k-afuwa" id="afuwa" src="../images/kakizome/afuwa_ready.webp" alt="" width="254" height="260">
+      <div id="fx"></div>
+      <div class="acue" id="cue"></div>
+    </div>
+    <p class="astage-note">赤い丸から、お手本をなぞる</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/kakizome-core.js"></script>
+<script>
+(function () {
+
+  var C = KakizomeCore;          /* 字と採点。measure.js と同じものを読む */
+
+  var stage  = document.getElementById('stage');
+  var paper  = document.getElementById('paper');
+  var gModel = document.getElementById('gModel');
+  var gInk   = document.getElementById('gInk');
+  var gLive  = document.getElementById('gLive');
+  var gDot   = document.getElementById('gDot');
+  var afuwa  = document.getElementById('afuwa');
+  var fx     = document.getElementById('fx');
+  var cueEl  = document.getElementById('cue');
+  var hScore = document.getElementById('hScore');
+  var hBest  = document.getElementById('hBest');
+  var hChar  = document.getElementById('hChar');
+  var hStroke= document.getElementById('hStroke');
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var wrap = document.querySelector('.k-wrap');
+  var st = null;
+  var live = null;            /* いまなぞっている道（0〜1） */
+  var busy = false;           /* 字の切りかえ中は書かせない */
+  var blots = [];
+
+  /* 半紙を正方形にする。はばとたての小さいほうに合わせる */
+  function fit() {
+    /* **clientWidth には padding が入る。** 引かないと、入る大きさを
+       実際より大きく見つもって、flex に横だけ縮められる */
+    var cs = getComputedStyle(wrap);
+    var w = wrap.clientWidth
+          - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var h = wrap.clientHeight
+          - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var side = Math.max(80, Math.min(w, h));
+    paper.style.width = side + 'px';
+    paper.style.height = side + 'px';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+
+  /* ---------- 画面を切りかえる ---------- */
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+    document.getElementById(id).classList.add('active');
+  }
+
+  function cue(text, ms) {
+    cueEl.textContent = text;
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 900);
+  }
+
+  function pose(name) {
+    afuwa.src = '../images/kakizome/afuwa_' + name + '.webp';
+  }
+
+  /* ---------- 絵を描く ---------- */
+
+  function d(path) {
+    var s = '';
+    for (var i = 0; i < path.length; i++) {
+      s += (i ? 'L' : 'M') + (path[i][0] * 100).toFixed(2) + ' '
+                           + (path[i][1] * 100).toFixed(2) + ' ';
+    }
+    return s;
+  }
+
+  function mk(parent, cls, dstr) {
+    var p = document.createElementNS(SVGNS, 'path');
+    p.setAttribute('class', cls);
+    p.setAttribute('d', dstr);
+    parent.appendChild(p);
+    return p;
+  }
+
+  /* いまの字のお手本をぜんぶ引きなおす */
+  function paintModel() {
+    gModel.textContent = '';
+    gDot.textContent = '';
+    var c = C.charOf(st);
+    if (!c) return;
+    for (var i = 0; i < c.strokes.length; i++) {
+      var cls = (i < st.si) ? 'k-model past' : (i === st.si ? 'k-model now' : 'k-model');
+      mk(gModel, cls, d(c.strokes[i]));
+    }
+    /* 書き出しの印 */
+    var s = c.strokes[st.si];
+    if (!s) return;
+    var x = s[0][0] * 100, y = s[0][1] * 100;
+    var ring = document.createElementNS(SVGNS, 'circle');
+    ring.setAttribute('class', 'k-dot-ring');
+    ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 4);
+    gDot.appendChild(ring);
+    var dot = document.createElementNS(SVGNS, 'circle');
+    dot.setAttribute('class', 'k-dot');
+    dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', 4.2);
+    gDot.appendChild(dot);
+    var num = document.createElementNS(SVGNS, 'text');
+    num.setAttribute('class', 'k-num');
+    num.setAttribute('x', x); num.setAttribute('y', y);
+    num.textContent = String(st.si + 1);
+    gDot.appendChild(num);
+  }
+
+  function hud() {
+    var c = C.charOf(st);
+    hScore.textContent = st.score;
+    hChar.textContent = c ? c.name : '—';
+    hStroke.textContent = c ? ((st.si + 1) + '/' + c.strokes.length) : '—';
+  }
+
+  /* 紙の上の 0〜1 の場所を、ステージの中の px に直す */
+  function toStage(px, py) {
+    var pr = paper.getBoundingClientRect();
+    var sr = stage.getBoundingClientRect();
+    return [pr.left - sr.left + pr.width * px, pr.top - sr.top + pr.height * py];
+  }
+
+  function flyPt(pt, at) {
+    var p = toStage(at[0], at[1]);
+    var e = document.createElement('div');
+    e.className = 'k-pt';
+    e.textContent = '+' + pt;
+    e.style.left = p[0] + 'px';
+    e.style.top = p[1] + 'px';
+    fx.appendChild(e);
+    setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 950);
+  }
+
+  function splat(at) {
+    var img = document.createElement('img');
+    img.className = 'k-blot';
+    img.src = '../images/kakizome/blot.webp';
+    img.alt = '';
+    img.style.left = (at[0] * 100) + '%';
+    img.style.top = (at[1] * 100) + '%';
+    img.style.width = (16 + Math.random() * 12) + '%';
+    paper.appendChild(img);
+    blots.push(img);
+  }
+
+  function clearPaper() {
+    gInk.textContent = '';
+    gLive.textContent = '';
+    for (var i = 0; i < blots.length; i++) {
+      if (blots[i].parentNode) blots[i].parentNode.removeChild(blots[i]);
+    }
+    blots = [];
+    var old = paper.querySelectorAll('.k-maru, .k-seal');
+    for (var j = 0; j < old.length; j++) old[j].parentNode.removeChild(old[j]);
+  }
+
+  /* ---------- 指 ---------- */
+
+  function at(e) {
+    var r = paper.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width;
+    var y = (e.clientY - r.top) / r.height;
+    return [x, y];
+  }
+
+  function down(e) {
+    if (!st || st.done || busy) return;
+    e.preventDefault();
+    if (window.Sfx) Sfx.unlock();
+    live = [at(e)];
+    gLive.textContent = '';
+    mk(gLive, 'k-ink', d(live));
+    pose('write');
+    try { paper.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+
+  function move(e) {
+    if (!live) return;
+    e.preventDefault();
+    var p = at(e);
+    var last = live[live.length - 1];
+    /* 近すぎる点は捨てる。止まっている間に点がたまっても意味がない */
+    if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 0.004) return;
+    live.push(p);
+    gLive.firstChild.setAttribute('d', d(live));
+  }
+
+  function up(e) {
+    if (!live) return;
+    e.preventDefault();
+    var path = live;
+    live = null;
+    gLive.textContent = '';
+    var ev = C.submit(st, path);
+    for (var i = 0; i < ev.length; i++) handle(ev[i], path);
+    /* **お手本の引きなおしは、できごとを全部さばいてから。**
+       1本ごとに引きなおすと、その字の最後の1本を書いた瞬間に
+       つぎの字のお手本が出てしまい、まだ消えていない自分の字と
+       重なって、何が起きたのか読めなくなる */
+    if (!busy && st && !st.done) paintModel();
+  }
+
+  /* ---------- できごと ---------- */
+
+  function handle(ev, path) {
+    if (ev.type === 'stroke') {
+      mk(gInk, 'k-ink', d(path));
+      var mid = path[Math.floor(path.length / 2)];
+      if (ev.how === 'clean') {
+        pose('flick');
+        cue('きれい！', 700);
+        if (window.Sfx) Sfx.good();
+      } else if (ev.how === 'okay') {
+        pose('ready');
+        cue('まあまあ', 700);
+        if (window.Sfx) Sfx.tap();
+      } else {
+        pose('splat');
+        cue(ev.how === 'none' ? '書けてない' : 'はみ出した', 800);
+        splat(mid);
+        if (window.Sfx) Sfx.bad();
+      }
+      if (ev.pt > 0) flyPt(ev.pt, mid);
+      hud();
+
+    } else if (ev.type === 'char') {
+      busy = true;
+      if (ev.maru) {
+        var m = document.createElement('img');
+        m.className = 'k-maru';
+        m.src = '../images/kakizome/maru.webp';
+        m.alt = '';
+        paper.appendChild(m);
+        cue('花まる！　＋' + C.MARU_PT, 1300);
+        pose('flick');
+        if (window.Sfx) Sfx.up();
+      }
+      var seal = document.createElement('img');
+      seal.className = 'k-seal';
+      seal.src = '../images/kakizome/seal.webp';
+      seal.alt = '';
+      paper.appendChild(seal);
+      hud();
+
+    } else if (ev.type === 'next') {
+      setTimeout(function () {
+        clearPaper();
+        busy = false;
+        pose('ready');
+        paintModel();
+        hud();
+        cue('つぎは「' + ev.name + '」', 1000);
+      }, 1500);
+
+    } else if (ev.type === 'end') {
+      setTimeout(finish, 1700);
+    }
+  }
+
+  /* ---------- 終わり ---------- */
+
+  /* 書いた字を小さく並べて見せる。
+     **自分の作ったものが見えると、もう一回やりたくなる**（ふくわらいと同じ） */
+  function sheetsSvg() {
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;gap:8px;justify-content:center;margin:2px 0 14px';
+    for (var i = 0; i < st.sheets.length; i++) {
+      var s = st.sheets[i];
+      var box = document.createElement('div');
+      box.style.cssText = 'position:relative;flex:1;max-width:92px;aspect-ratio:1/1;'
+        + 'background:#fdfcf6;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.4)';
+      var ns = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.style.cssText = 'display:block;width:100%;height:100%';
+      /* うすくお手本、その上に自分の線 */
+      var model = C.CHARS[i].strokes;
+      var k;
+      for (k = 0; k < model.length; k++) {
+        var mp = document.createElementNS(ns, 'path');
+        mp.setAttribute('d', d(model[k]));
+        mp.setAttribute('fill', 'none');
+        mp.setAttribute('stroke', '#e6e2d6');
+        mp.setAttribute('stroke-width', '9.5');
+        mp.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(mp);
+      }
+      for (k = 0; k < s.paths.length; k++) {
+        var ip = document.createElementNS(ns, 'path');
+        ip.setAttribute('d', d(s.paths[k]));
+        ip.setAttribute('fill', 'none');
+        ip.setAttribute('stroke', '#16120c');
+        ip.setAttribute('stroke-width', '7.4');
+        ip.setAttribute('stroke-linecap', 'round');
+        ip.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(ip);
+      }
+      box.appendChild(svg);
+      if (s.maru) {
+        var mi = document.createElement('img');
+        mi.src = '../images/kakizome/maru.webp';
+        mi.alt = '';
+        mi.style.cssText = 'position:absolute;left:50%;top:50%;width:92%;opacity:.9;'
+          + 'transform:translate(-50%,-50%);pointer-events:none';
+        box.appendChild(mi);
+      }
+      wrap.appendChild(box);
+    }
+    return wrap;
+  }
+
+  function finish() {
+    /* **紙の上の花まるを消してから出す。** 結果の板はすこし透けるので、
+       残したままだと赤い丸が点数に重なって読みにくい */
+    clearPaper();
+    if (window.Sfx) Sfx.bgmStop();
+    AfroScore.finish(st.score);
+    /* 結果カードは afro-score が作りなおすので、できたあとに差しこむ */
+    var card = document.querySelector('#gResult .gr-card');
+    var grade = card && card.querySelector('.gr-grade');
+    if (card) {
+      var cap = document.createElement('p');
+      cap.textContent = 'かいた字';
+      cap.style.cssText = 'margin:14px 0 4px;font:700 12px/1 "Noto Sans JP",sans-serif;'
+        + 'letter-spacing:.14em;color:#9b937f';
+      var strip = sheetsSvg();
+      if (grade && grade.nextSibling) {
+        card.insertBefore(strip, grade.nextSibling);
+        card.insertBefore(cap, strip);
+      } else {
+        card.appendChild(cap);
+        card.appendChild(strip);
+      }
+    }
+  }
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    st = C.start();
+    live = null;
+    busy = false;
+    screen('scPlay');
+    fit();                      /* 画面を出してからでないと、はばが0 */
+    clearPaper();
+    pose('ready');
+    paintModel();
+    hud();
+    cue('「' + C.charOf(st).name + '」を書く', 1200);
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); Sfx.bgm('kakizome'); }
+  }
+
+  AfroScore.setup({
+    game: 'kakizome',
+    title: 'アフロかきぞめ',
+    hash: 'AFROかきぞめ',
+    unit: '点',
+    /* 境目は実測（node _art/kakizome/measure.js 400）から。満点は8500。
+       指のぶれちがいの4人に400回ずつ書かせた中央値が、
+       はじめて書く人 3153 / ふつうに書く人 5367 /
+       ていねいに書く人 7438 / ぴったり（人には出せない）8339。
+       **4つとも別の段に入るように置いてある。**
+       たこあげは上の3段が同じ段に入ってしまったが、この1本は
+       運の要素が無いぶん、腕前がそのまま点になる */
+    grades: [
+      { v: 7700, name: 'かきぞめの主' },
+      { v: 6900, name: 'G1級' },
+      { v: 5800, name: 'オープン級' },
+      { v: 4600, name: '3勝クラス' },
+      { v: 3000, name: '1勝クラス' },
+      { v: 0,    name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  document.getElementById('startBtn').onclick = go;
+
+  paper.addEventListener('pointerdown', down);
+  paper.addEventListener('pointermove', move);
+  paper.addEventListener('pointerup', up);
+  paper.addEventListener('pointercancel', up);
+
+  var snd = document.getElementById('sndBtn');
+  if (snd && window.Sfx) {
+    snd.textContent = Sfx.enabled() ? 'SOUND' : 'MUTED';
+    snd.onclick = function () {
+      Sfx.toggle();
+      snd.textContent = Sfx.enabled() ? 'SOUND' : 'MUTED';
+    };
+  }
+
+  var b = document.getElementById('hBest');
+  if (b) b.textContent = (document.getElementById('gBest') || {}).textContent || '—';
+})();
+</script>
+</body>
+</html>
