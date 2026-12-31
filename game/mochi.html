@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロもちつき｜AFRO Horse</title>
+<meta name="description" content="つく人と返す人を、ひとりで両方やるもちつき。拍に合わせてタップでつき、あいだに横スワイプで返す。返している最中につくと自分の手を叩いて失敗。3臼めまで、だんだん速くなる無料ゲーム。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/mochi">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#f0a35e">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/mochi">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロもちつき｜AFRO Horse">
+<meta property="og:description" content="つく人と返す人を、ひとりで両方やる。タップでつき、横スワイプで返す。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/mochi.webp); --veil: .45; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- ステージ ---------- */
+  #stage {
+    flex: 1; min-height: 0; position: relative;
+    background-color: #e8b87c;
+    background-image: url(../images/bg/mochi.webp);
+    /* **cover を使わない。** cover は画面の縦横に合わせて絵の端を切るので、
+       切られる量が機種ごとに変わる。すると「絵に描かれた地面」と
+       「臼を置いた高さ」がずれて、臼が宙に浮く。
+       100% 100% なら絵と箱がぴったり重なるので、置き場所を決めうちできる */
+    background-size: 100% 100%;
+    overflow: hidden; overflow: clip;
+    touch-action: none;                  /* スワイプが画面スクロールに取られる */
+    border-radius: 12px;
+    user-select: none; -webkit-user-select: none;
+    cursor: pointer;
+  }
+  #stage.shake { animation: mShake .26s; }
+  @keyframes mShake {
+    0% { transform: translate(0,0); }   20% { transform: translate(-5px,3px); }
+    40% { transform: translate(5px,-3px); } 60% { transform: translate(-3px,-2px); }
+    80% { transform: translate(3px,2px); } 100% { transform: translate(0,0); }
+  }
+
+  /* **height: auto を書いておくこと。** <img> の width/height 属性（CLS よけ）が
+     あるので、CSS で幅だけ変えると、属性の高さが効いて絵がつぶれる */
+  .m-afuwa, .m-usu, .m-specks { height: auto; }
+
+  /* ---------- アフワ ----------
+     臼のうしろに立つ（z-index が臼より下）。杵の上がり下がりは
+     絵を2枚入れかえるだけ。間の動きは code で足さない */
+  .m-afuwa {
+    position: absolute; z-index: 5; pointer-events: none;
+    transform: translate(-50%, -100%);
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 6px 10px rgba(90,50,20,.38));
+  }
+
+  /* ---------- 臼ともち ---------- */
+  .m-usu {
+    position: absolute; z-index: 6; pointer-events: none;
+    transform: translate(-50%, -100%);
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 6px 10px rgba(90,50,20,.42));
+  }
+  /* ついた瞬間、臼がぐっと沈む。もちが生きて見える */
+  .m-usu.hit { animation: mHit .22s ease-out; }
+  @keyframes mHit {
+    0%   { transform: translate(-50%,-100%) scale(1, 1); }
+    35%  { transform: translate(-50%,-100%) scale(1.06, .9); }
+    100% { transform: translate(-50%,-100%) scale(1, 1); }
+  }
+
+  /* ---------- 飛び散る粒 ---------- */
+  .m-specks {
+    position: absolute; z-index: 7; pointer-events: none;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  .m-specks.pop { animation: mSpecks .5s ease-out; }
+  @keyframes mSpecks {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(.4); }
+    25%  { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-62%) scale(1.25); }
+  }
+
+  /* ---------- 拍の輪 ----------
+     **つぎに何をするかを、拍が来る前に出しておく。**
+     輪が縮みきった瞬間が拍。音が聞こえない所でも遊べるように、
+     目でも拍が分かるようにしてある */
+  .m-beat {
+    position: absolute; left: 50%; top: 20%; z-index: 9;
+    width: 96px; height: 96px; margin: -48px 0 0 -48px;
+    pointer-events: none;
+  }
+  .m-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 4px solid rgba(255,255,255,.9);
+    box-shadow: 0 0 10px rgba(0,0,0,.35);
+  }
+  .m-ring.in {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 5px solid #ffd60a; box-shadow: 0 0 14px rgba(255,214,10,.6);
+    transform: scale(2.4); opacity: 0;
+  }
+  .m-beat.flip .m-ring.in { border-color: #4fc3f7; box-shadow: 0 0 14px rgba(79,195,247,.6); }
+  .m-word {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-weight: 900; font-size: 20px; color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,.65);
+  }
+  .m-beat.flash .m-ring { animation: mFlash .22s ease-out; }
+  @keyframes mFlash {
+    0% { transform: scale(1); border-color: #fff; }
+    40% { transform: scale(1.35); border-color: #ffd60a; }
+    100% { transform: scale(1); border-color: rgba(255,255,255,.9); }
+  }
+
+  /* ---------- 拍の並び ---------- */
+  .m-dots { display: flex; gap: 3px; justify-content: center; margin: 6px 2px 0; }
+  .m-dots i {
+    flex: 1; max-width: 16px; height: 6px; border-radius: 3px;
+    background: rgba(255,255,255,.22);
+  }
+  .m-dots i.flip { background: rgba(255,255,255,.1); }
+  .m-dots i.perfect { background: #ffd60a; }
+  .m-dots i.good    { background: #46c93a; }
+  .m-dots i.ok      { background: #4fc3f7; }
+  .m-dots i.bad     { background: #ff4d4d; }
+
+  /* ---------- もちの出来 ---------- */
+  .m-bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.22); margin: 6px 2px 0; overflow: hidden; }
+  .m-bar i { display: block; height: 100%; width: 0; border-radius: 4px;
+             background: linear-gradient(90deg, #b9906a, #f2f2f2); transition: width .18s ease-out; }
+
+  /* ---------- 点の札 ---------- */
+  .m-pop {
+    position: absolute; z-index: 10; pointer-events: none;
+    transform: translate(-50%, -50%);
+    font-weight: 900; font-size: 20px; line-height: 1;
+    color: #fff; text-shadow: 0 0 8px rgba(0,0,0,.55), 0 2px 0 #8a4a12;
+    animation: mPop .8s ease-out forwards;
+  }
+  @keyframes mPop {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(.6); }
+    20%  { opacity: 1; transform: translate(-50%,-50%) scale(1.15) translateY(-6px); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1) translateY(-40px); }
+  }
+
+  /* 掛け声。共通CSS（afro-arcade.css）の .acue には消す決まりが入っていない。
+     ここに書かないと、JS が .on を外しても字が残る */
+  .acue { opacity: 0; transition: opacity .16s; z-index: 11; }
+  .acue.on { opacity: 1; }
+
+  .ahud-val.ct { color: #ff6b6b; }
+  /* もちの出来は日本語4文字。28px（英数字むけ）のままだと2行に折れて、
+     HUD だけ背が高くなり、ステージが縮む */
+  #hMochi { font-size: 17px; line-height: 1.7; letter-spacing: 0; }
+</style>
+<!-- ldjson --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://afro-horse.com/"},{"@type":"ListItem","position":2,"name":"あそぶ","item":"https://afro-horse.com/game"},{"@type":"ListItem","position":3,"name":"アフロもちつき","item":"https://afro-horse.com/game/mochi"}]}</script><!-- /ldjson -->
+</head>
+<body>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">RHYTHM</div>
+  <h1 class="at-logo" data-name="アフロもちつき"><img src="../images/icon/mochi.webp" alt="アフロもちつき" width="320" height="333"></h1>
+  <p class="at-sub">つく人と返す人を、ひとりで両方やる</p>
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">スタート</button>
+  <button class="abtn ghost" type="button" id="howBtn">説明</button>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li><b>つく人と返す人を、ひとりで両方やる。</b>これがこのゲームのぜんぶ</li>
+    <li>拍がきざまれる。<b>タップでつく</b> → <b>横へスワイプで返す</b> →
+        つく → 返す、のくりかえし</li>
+    <li>つぎに何をするかは、まんなかの輪に出る。
+        <b>輪が縮みきった瞬間が拍。</b>そこで指を動かす</li>
+    <li><b>返している最中についたら、自分の手を叩いて失敗。</b>
+        もちもへこむ</li>
+    <li>返さずにつきつづけると、<b>もちが固くなって</b>ほとんど上がらない</li>
+    <li>ついた回数で、もちは<b>ごつごつ → なめらか → つやつや</b>と変わる。
+        つやつやで臼を終えると、おまけが付く</li>
+    <li><b>臼は3つ。</b>2臼め、3臼めと、だんだん速くなる</li>
+    <li>パソコンは<b>スペースキーでつく</b>、<b>左右の矢印キーで返す</b></li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">USU</span><span class="ahud-val" id="hAct">1</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">MOCHI</span><span class="ahud-val" id="hMochi">ごつごつ</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">MISS</span><span class="ahud-val ct" id="hMiss">0</span></div>
+    </div>
+    <div class="m-bar"><i id="hBar"></i></div>
+    <div class="m-dots" id="dots"></div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <img class="m-afuwa" id="afuwa" src="../images/mochi/afuwa_up.webp" alt="" width="256" height="256">
+      <img class="m-usu" id="usu" src="../images/mochi/usu_rough.webp" alt="" width="256" height="256">
+      <img class="m-specks" id="specks" src="../images/mochi/specks.webp" alt="" width="200" height="183">
+      <div class="m-beat" id="beat">
+        <div class="m-ring"></div>
+        <div class="m-ring in" id="ringIn"></div>
+        <div class="m-word" id="beatWord">つく</div>
+      </div>
+      <div id="fx"></div>
+      <div class="acue" id="cue"></div>
+    </div>
+    <p class="astage-note">タップでつく。横スワイプで返す</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/mochi-core.js"></script>
+<script>
+(function () {
+
+  var C = MochiCore;              /* 拍と採点。measure.js と同じものを読む */
+
+  var stage = document.getElementById('stage');
+  var afuwaEl = document.getElementById('afuwa');
+  var usuEl = document.getElementById('usu');
+  var specksEl = document.getElementById('specks');
+  var beatEl = document.getElementById('beat');
+  var ringIn = document.getElementById('ringIn');
+  var wordEl = document.getElementById('beatWord');
+  var dotsEl = document.getElementById('dots');
+  var fxEl = document.getElementById('fx');
+  var cueEl = document.getElementById('cue');
+  var scoreEl = document.getElementById('hScore');
+  var actEl = document.getElementById('hAct');
+  var mochiEl = document.getElementById('hMochi');
+  var missEl = document.getElementById('hMiss');
+  var barEl = document.getElementById('hBar');
+
+  /* ---------- 置き場所 ----------
+     **絵から測った数字。目分量で置かない。**
+     背景（images/bg/mochi.webp）の砂地の画素を行ごとに数えた結果、
+     地面はたて 48% から下。柵はその上。
+     アフワと臼は、どちらも足もと（絵の下の端）をそろえて切ってあるので、
+     下の端の高さを決めれば、入れかわっても跳ねない。
+     アフワは臼の**うしろ**（z-index 5 < 6）。 */
+  var AF_W = 50, AF_X = 44, AF_Y = 77;     /* アフワ: はば% / 中心x% / 足もとy% */
+  var US_W = 40, US_X = 62, US_Y = 90;     /* 臼: はば% / 中心x% / 下の端y% */
+  var SP_X = 62, SP_Y = 66;                /* 飛び散る粒 */
+
+  var st = null, playing = false, raf = 0, last = 0;
+  var totalMiss = 0, poseUntil = 0;
+  var dotEls = [];
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  AfroScore.setup({
+    game: 'mochi',
+    title: 'アフロもちつき',
+    hash: 'アフロもちつき',
+    unit: '点',
+    lower: false,
+    /* 境目は実測（node _art/mochi/measure.js 400）から。
+       拍もののゲームなので、効くのは「拍からのずれ」と「つくと返すを
+       取りちがえる率」。そこを4段にしてまわした中央値が、
+       はじめて触る人 8900 / ふつうに遊ぶ人 18760 /
+       ねらって叩く人 26020 / ぴったり（人には出せない）28500。
+       いちばん上の「もちつきの主」は、ねらって叩く人の上10%（27000）の上 */
+    grades: [
+      { v: 27500, name: 'もちつきの主' },
+      { v: 25000, name: 'G1級' },
+      { v: 21000, name: 'オープン級' },
+      { v: 17000, name: '3勝クラス' },
+      { v: 11000, name: '1勝クラス' },
+      { v: 0,     name: '新馬' }
+    ],
+    onRetry: go
+  });
+
+  /* ---------- 画面に合わせる ----------
+     **px ではなく割合で置く。** px で置くと、画面の大きさを測った時と
+     実際の大きさがちがったとき（開いた直後や、横向きにした直後）に
+     臼が画面の外へ出てしまう */
+  function fit() {
+    afuwaEl.style.width = AF_W + '%';
+    afuwaEl.style.left = AF_X + '%';
+    afuwaEl.style.top = AF_Y + '%';
+    usuEl.style.width = US_W + '%';
+    usuEl.style.left = US_X + '%';
+    usuEl.style.top = US_Y + '%';
+    specksEl.style.width = (US_W * 0.62).toFixed(1) + '%';
+    specksEl.style.left = SP_X + '%';
+    specksEl.style.top = SP_Y + '%';
+    stage.scrollLeft = 0; stage.scrollTop = 0;
+  }
+  addEventListener('resize', fit);
+
+  /* ---------- 見せかた ---------- */
+
+  function cue(big, sub, ms, col) {
+    cueEl.innerHTML = '<div class="acue-big"' + (col ? ' style="color:' + col + '"' : '') + '>' +
+                      big + '</div>' + (sub ? '<div class="acue-sub">' + sub + '</div>' : '');
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 1000);
+  }
+
+  /* アフワの姿。**顔（姿）の時間は、ほかの時間と別に持つ** */
+  function pose(name, ms) {
+    afuwaEl.src = '../images/mochi/afuwa_' + name + '.webp';
+    poseUntil = ms ? performance.now() + ms : 0;
+  }
+
+  function usuPic(sg) {
+    var src = '../images/mochi/usu_' + sg + '.webp';
+    if (usuEl.getAttribute('src') !== src) usuEl.src = src;
+  }
+
+  function squash() {
+    usuEl.classList.remove('hit');
+    void usuEl.offsetWidth;
+    usuEl.classList.add('hit');
+  }
+
+  function specks() {
+    specksEl.classList.remove('pop');
+    void specksEl.offsetWidth;
+    specksEl.classList.add('pop');
+  }
+
+  function shake() {
+    stage.classList.remove('shake');
+    void stage.offsetWidth;
+    stage.classList.add('shake');
+  }
+
+  function pop(text, col) {
+    var p = document.createElement('div');
+    p.className = 'm-pop';
+    p.textContent = text;
+    if (col) p.style.color = col;
+    p.style.left = SP_X + '%';
+    p.style.top = (SP_Y - 6) + '%';
+    fxEl.appendChild(p);
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 820);
+  }
+
+  function buildDots() {
+    dotsEl.innerHTML = '';
+    dotEls = [];
+    for (var i = 0; i < C.BEATS; i++) {
+      var d = document.createElement('i');
+      if (C.kindOf(i) === 'flip') d.className = 'flip';
+      dotsEl.appendChild(d);
+      dotEls.push(d);
+    }
+  }
+
+  function markDot(i, cls) {
+    if (dotEls[i]) dotEls[i].className = cls;
+  }
+
+  function paintMochi() {
+    var sg = C.stage(st.mochi);
+    usuPic(sg);
+    mochiEl.textContent = sg === 'done' ? 'つやつや' : sg === 'soft' ? 'なめらか' : 'ごつごつ';
+    barEl.style.width = st.mochi.toFixed(0) + '%';
+  }
+
+  /* ---------- 1こま ---------- */
+
+  function step(now) {
+    raf = requestAnimationFrame(step);
+    var dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.05) dt = 0.05;       /* 裏に回って戻ったとき、一気に進めない */
+    if (!playing) return;
+
+    var ev = C.step(st, dt);
+    for (var i = 0; i < ev.length; i++) handle(ev[i]);
+    if (!playing) return;
+
+    /* 姿をもどす。つぎの拍を待つ形は、杵を上げた形 */
+    if (poseUntil && performance.now() > poseUntil) {
+      poseUntil = 0;
+      pose('up');
+    }
+
+    paintRing();
+  }
+
+  /* つぎの拍までの残りで輪を縮める。縮みきった瞬間が拍 */
+  function paintRing() {
+    var c = C.cue(st);
+    if (!c) { ringIn.style.opacity = '0'; return; }
+    var span = st.spb;                        /* 1拍前から縮めはじめる */
+    var p = Math.max(0, Math.min(1, c.left / span));
+    ringIn.style.opacity = c.left > span ? '0' : '1';
+    ringIn.style.transform = 'scale(' + (1 + p * 1.4).toFixed(3) + ')';
+    beatEl.classList.toggle('flip', c.kind === 'flip');
+    wordEl.textContent = C.LABEL[c.kind];
+  }
+
+  function flashBeat() {
+    beatEl.classList.remove('flash');
+    void beatEl.offsetWidth;
+    beatEl.classList.add('flash');
+  }
+
+  function handle(e) {
+    if (e.type === 'tick') {
+      flashBeat();
+      if (window.Sfx) Sfx.count();
+
+    } else if (e.type === 'pound') {
+      pose('down', 230);
+      squash();
+      specks();
+      paintMochi();
+      scoreEl.textContent = st.score;
+      pop('+' + e.pt + (e.hard ? '　かたい' : ''),
+          e.grade === 'perfect' ? '#ffd60a' : e.grade === 'good' ? '#9cff7a' : '#cfe8ff');
+      markDot(e.beat, e.grade);
+      if (window.Sfx) { Sfx.hit(); if (e.grade === 'perfect') Sfx.good(); }
+
+    } else if (e.type === 'flip') {
+      pose('flip', 230);
+      scoreEl.textContent = st.score;
+      markDot(e.beat, e.grade);
+      if (window.Sfx) Sfx.note(e.grade === 'perfect' ? 660 : 523);
+
+    } else if (e.type === 'oops') {
+      pose('oops', 700);
+      shake();
+      paintMochi();
+      totalMiss++; missEl.textContent = totalMiss;
+      markDot(e.beat, 'bad');
+      cue('手を叩いた！', '返している間についた', 820, '#ff6b6b');
+      if (window.Sfx) Sfx.bad();
+
+    } else if (e.type === 'wrong' || e.type === 'miss') {
+      totalMiss++; missEl.textContent = totalMiss;
+      markDot(e.beat, 'bad');
+      if (e.kind === 'flip') {
+        paintMochi();
+        pop('返しそこね', '#ff9f9f');
+      }
+      if (window.Sfx) Sfx.note(196);
+
+    } else if (e.type === 'actend') {
+      endAct(e);
+
+    } else if (e.type === 'actstart') {
+      startAct(false);
+
+    } else if (e.type === 'end') {
+      finish();
+    }
+  }
+
+  /* ---------- 臼のはじめと終わり ---------- */
+
+  function startAct(first) {
+    buildDots();
+    missEl.textContent = totalMiss;
+    actEl.textContent = st.act + 1;
+    paintMochi();
+    pose('up');
+    /* **2臼め以降は札を出さない。** ここはまだ、前の臼の出来を見せている
+       さいちゅう。上から重ねると、どちらも読めない。
+       何臼めかは HUD に、つぎに何をするかは輪の字に出ている */
+    if (first) {
+      cue('1臼め', 'タップでつく・横スワイプで返す', 1200, '#ffd60a');
+    }
+    if (window.Sfx) Sfx.bgm('mochi' + (st.act + 1));
+  }
+
+  function endAct(e) {
+    var name = e.stage === 'done' ? 'つやつや' : e.stage === 'soft' ? 'なめらか' : 'ごつごつ';
+    scoreEl.textContent = st.score;
+    if (e.bonus > 0) pop('+' + e.bonus, '#ffd60a');
+    cue(name + 'に つけた！', e.bonus > 0 ? 'おまけ +' + e.bonus + '点' : 'おまけなし',
+        1500, e.stage === 'done' ? '#ffd60a' : '#fff');
+    if (window.Sfx) Sfx.up();
+  }
+
+  function finish() {
+    playing = false;
+    cancelAnimationFrame(raf);
+    if (window.Sfx) { Sfx.bgmStop(); Sfx.over(); }
+    var shiny = 0;
+    for (var i = 0; i < st.acts.length; i++) if (st.acts[i].stage === 'done') shiny++;
+    cue('3臼ぜんぶ ついた！', 'つやつや ' + shiny + '臼　しくじり ' + totalMiss + '回',
+        1600, '#ffd60a');
+    var score = st.score;
+    setTimeout(function () { AfroScore.finish(score); }, 1600);
+  }
+
+  /* ---------- そうさ ----------
+     **指だけ。タップでつく、横スワイプで返す。十字ボタンは作らない。**
+
+     指が降りた時点では、タップかスワイプか分からない。少し待って
+     見分けるが、**待った時間ぶん点を損させない**ように、
+     指が降りた時刻（downT）を core へ渡して、そこで採点させる。 */
+
+  var SWIPE = 24;        /* これだけ横へ動いたらスワイプ（px） */
+  var DECIDE = 110;      /* 指を放さないまま、これだけ経ったらタップと決める（ms） */
+  var downX = 0, downY = 0, downT = 0, pending = false, decideT = 0;
+
+  function fire(kind) {
+    if (!pending) return;
+    pending = false;
+    clearTimeout(decideT);
+    var ev = C.input(st, kind, downT);
+    for (var i = 0; i < ev.length; i++) handle(ev[i]);
+  }
+
+  function onDown(e) {
+    if (!playing) return;
+    if (e) { e.preventDefault(); downX = e.clientX; downY = e.clientY; }
+    downT = st.t;
+    pending = true;
+    clearTimeout(decideT);
+    decideT = setTimeout(function () { fire('pound'); }, DECIDE);
+  }
+
+  function onMove(e) {
+    if (!pending) return;
+    var dx = e.clientX - downX, dy = e.clientY - downY;
+    if (Math.abs(dx) >= SWIPE && Math.abs(dx) > Math.abs(dy)) fire('flip');
+  }
+
+  function onUp(e) {
+    if (e) e.preventDefault();
+    fire('pound');
+  }
+
+  stage.addEventListener('pointerdown', onDown);
+  stage.addEventListener('pointermove', onMove);
+  stage.addEventListener('pointerup', onUp);
+  stage.addEventListener('pointercancel', function () { pending = false; clearTimeout(decideT); });
+  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  addEventListener('keydown', function (e) {
+    if (!playing || e.repeat) return;
+    if (e.code === 'Space' || e.code === 'Enter') {
+      e.preventDefault();
+      downT = st.t; pending = true; fire('pound');
+    } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+      e.preventDefault();
+      downT = st.t; pending = true; fire('flip');
+    }
+  });
+
+  /* ---------- はじめる ---------- */
+
+  function go() {
+    cancelAnimationFrame(raf);
+    clearTimeout(decideT);
+    st = C.start();
+    playing = true;
+    pending = false;
+    totalMiss = 0;
+    poseUntil = 0;
+    fxEl.innerHTML = '';
+    scoreEl.textContent = '0';
+    screen('scPlay');
+    fit();
+
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); }
+    startAct(true);
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', go);
+
+  var snd = document.getElementById('sndBtn');
+  if (snd) {
+    snd.classList.toggle('on', !window.Sfx || Sfx.enabled());
+    snd.addEventListener('click', function () {
+      if (!window.Sfx) return;
+      snd.classList.toggle('on', Sfx.toggle());
+    });
+  }
+
+  buildDots();
+  fit();
+})();
+</script>
+</body>
+</html>

@@ -114,7 +114,15 @@
     <div class="shelf">
       <div class="shelf-head sh-act"><b>うごかす</b><span class="sh-en">ACTION</span><span class="sh-line"></span></div>
       <div class="games">
-      <a class="game-card wide" href="game/daruma" data-game="daruma" data-date="2026-12-31">
+      <a class="game-card wide" href="game/mochi" data-game="mochi" data-date="2027-01-02">
+        <span class="game-badge">点数</span>
+        <span class="game-shot icon"><img src="images/icon/mochi.webp" alt="" loading="lazy" width="320" height="333"></span>
+        <span class="game-body">
+          <span class="game-name">アフロもちつき</span>
+          <p class="game-desc">つく人と返す人を、ひとりで両方やる</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/daruma" data-game="daruma" data-date="2026-12-31">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/daruma.webp" alt="" loading="lazy" width="320" height="338"></span>
         <span class="game-body">
@@ -563,6 +571,7 @@
     tobashi: function (v) { return v + '点'; },
     daruma: function (v) { return v + '点'; },
     fukuwarai: function (v) { return v + '点'; },
+    mochi: function (v) { return v + '点'; },
     gomoku: function (v) { return v + '点'; },
     tower:  function (v) { return v + '段'; },
     find:   function (v) { return v + '問'; },

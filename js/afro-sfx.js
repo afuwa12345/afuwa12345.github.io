@@ -281,6 +281,33 @@
       bass: [0, null, null, null, 0, null, null, null, 4, null, null, null, 3, null, null, null],
       kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
       hat:  [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+    },
+    /* もちつき。**拍もののゲームなので、曲の速さをゲームの拍に合わせてある。**
+       1臼め96・2臼め120・3臼め152で、game/mochi.html の MochiCore.BPM と
+       同じ数字。ここを直したら core も直すこと（かたほうだけ直すと、
+       曲とつく拍がずれて、遊べなくなる）。
+       音は**4分音符の頭だけ**に置いてある。細かく刻むと、こちらが拍に
+       聞こえてしまって、ゲームの合図（count）と取りちがえる */
+    mochi1: {
+      bpm: 96, root: 175, scale: SCALE_MAJ, wave: 'triangle',
+      lead: [null, null, null, null, 4, null, null, null, null, null, null, null, 2, null, null, null],
+      bass: [0, null, null, null, null, null, null, null, 4, null, null, null, null, null, null, null],
+      kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      hat:  [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+    },
+    mochi2: {
+      bpm: 120, root: 175, scale: SCALE_MAJ, wave: 'triangle',
+      lead: [null, null, null, null, 4, null, null, null, 5, null, null, null, 2, null, null, null],
+      bass: [0, null, null, null, null, null, null, null, 4, null, null, null, null, null, null, null],
+      kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      hat:  [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+    },
+    mochi3: {
+      bpm: 152, root: 175, scale: SCALE_MAJ, wave: 'triangle',
+      lead: [0, null, null, null, 4, null, null, null, 5, null, null, null, 4, null, null, null],
+      bass: [0, null, null, null, 2, null, null, null, 4, null, null, null, 2, null, null, null],
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+      hat:  [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
     }
   };
 
@@ -363,7 +390,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma / fukuwarai） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma / fukuwarai / mochi1 / mochi2 / mochi3） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();
