@@ -114,7 +114,15 @@
     <div class="shelf">
       <div class="shelf-head sh-act"><b>うごかす</b><span class="sh-en">ACTION</span><span class="sh-line"></span></div>
       <div class="games">
-      <a class="game-card wide" href="game/kakizome" data-game="kakizome" data-date="2027-01-04">
+      <a class="game-card wide" href="game/hanetsuki" data-game="hanetsuki" data-date="2027-01-05">
+        <span class="game-badge">たいせん</span>
+        <span class="game-shot icon"><img src="images/icon/hanetsuki.webp" alt="" loading="lazy" width="320" height="320"></span>
+        <span class="game-body">
+          <span class="game-name">アフロはねつき</span>
+          <p class="game-desc">当てた場所で、返る角度が変わる</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/kakizome" data-game="kakizome" data-date="2027-01-04">
         <span class="game-badge">点数</span>
         <span class="game-shot icon"><img src="images/icon/kakizome.webp" alt="" loading="lazy" width="320" height="315"></span>
         <span class="game-body">
@@ -590,6 +598,7 @@
     mochi: function (v) { return v + '点'; },
     tako: function (v) { return v + 'm'; },
     kakizome: function (v) { return v + '点'; },
+    hanetsuki: function (v) { return v + '点'; },
     gomoku: function (v) { return v + '点'; },
     tower:  function (v) { return v + '段'; },
     find:   function (v) { return v + '問'; },

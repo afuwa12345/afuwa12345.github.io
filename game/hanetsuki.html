@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>アフロはねつき｜AFRO Horse</title>
+<meta name="description" content="アフワとブルマの羽根つき。羽子板を指でなぞって動かし、当てた場所で返る角度が変わる。先に5点で勝ち、負けたほうは顔に墨。相手の強さは10段から選べて、1台でのふたり対戦もできる無料ゲーム。登録不要でブラウザからすぐ遊べます。">
+<link rel="canonical" href="https://afro-horse.com/game/hanetsuki">
+<link rel="icon" href="../favicon.ico">
+<meta name="theme-color" content="#f0a35e">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/game/hanetsuki">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロはねつき｜AFRO Horse">
+<meta property="og:description" content="羽子板をなぞって動かす羽根つき。当てた場所で返る角度が変わる。先に5点で勝ち。">
+<meta property="og:image" content="https://afro-horse.com/images/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/afro-arcade.css">
+
+<style>
+  #scTitle { --bgt: url(../images/bg/hanetsuki.webp); --veil: .45; }
+  #scTitle .at-best { margin-top: 12px; }
+  #scTitle .abtn { margin-top: 14px; }
+
+  /* 強さ10段のえらびかた。オセロと同じ形にそろえてある */
+  .h-lv { margin: 13px 0 0; width: 100%; max-width: 330px; }
+  .h-lv-h {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 12.5px; font-weight: 700; color: #f3ecf0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  }
+  .h-lv-h b {
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-weight: 800;
+    font-size: 21px; line-height: 1; color: var(--gold);
+    text-shadow: 0 0 10px var(--gold);
+  }
+  .h-lv-h i { font-style: normal; color: var(--cyan); font-weight: 700; }
+  .h-lv-row { display: flex; gap: 4px; justify-content: center; margin: 8px 0 0; }
+  .h-lv-b {
+    flex: 1 1 0; min-width: 0; aspect-ratio: 1 / 1;
+    border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px;
+    background: rgba(8, 6, 10, .58); color: #e8dfe4; cursor: pointer; padding: 0;
+    font-family: 'Bebas Neue', 'Noto Sans JP', sans-serif; font-weight: 800; font-size: 15px;
+    transition: transform .1s, background .15s, border-color .15s, color .15s;
+  }
+  .h-lv-b:active { transform: translateY(2px); }
+  .h-lv-b.on {
+    background: linear-gradient(180deg, #ffe88a, #f0b800);
+    border-color: #fff0a8; color: #2b1a04;
+    box-shadow: 0 0 14px rgba(255, 214, 10, .55);
+  }
+  .h-lv-note {
+    font-size: 11.5px; font-weight: 700; color: #cfc4ca; margin: 7px 0 0;
+    min-height: 17px; text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  }
+  .h-btns { display: flex; gap: 9px; justify-content: center; }
+  .h-btns .abtn.ghost { padding: 11px 20px; font-size: 14.5px; }
+
+  #scPlay { padding-bottom: 2px; }
+  #scPlay .ain.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ---------- 庭 ----------
+     背景は 100% 100%。cover にすると、まん中の無地の砂地がずれて
+     羽根の通り道に物がかかる */
+  #stage {
+    flex: 1; min-height: 0; position: relative;
+    background: #f9e4c0 url(../images/bg/hanetsuki.webp) center/100% 100% no-repeat;
+    overflow: hidden; overflow: clip;
+    touch-action: none;
+    border-radius: 12px;
+    user-select: none; -webkit-user-select: none;
+  }
+  #stage.shake { animation: hShake .3s; }
+  @keyframes hShake {
+    0% { transform: translate(0,0); }   25% { transform: translate(-4px,2px); }
+    50% { transform: translate(4px,-2px); } 75% { transform: translate(-2px,-1px); }
+    100% { transform: translate(0,0); }
+  }
+
+  /* 羽子板のとどく はば。**どこまで届くかが見えないと理不尽になる** */
+  /* **白いバーは、うすい砂の上だと見えない。**
+     色を付けて、どこまで届くかをはっきり出す */
+  .h-zone {
+    position: absolute; z-index: 3; height: 8px; margin-top: -4px;
+    border-radius: 5px; pointer-events: none;
+    transform: translateX(-50%);
+    border: 1.5px solid rgba(255,255,255,.75);
+  }
+  .h-zone.p0 {
+    background: linear-gradient(90deg, rgba(240,120,40,.25), rgba(255,150,40,.95), rgba(240,120,40,.25));
+    box-shadow: 0 0 12px rgba(255,150,40,.8);
+  }
+  .h-zone.p1 {
+    background: linear-gradient(90deg, rgba(40,120,220,.25), rgba(70,170,255,.95), rgba(40,120,220,.25));
+    box-shadow: 0 0 12px rgba(70,170,255,.8);
+  }
+
+  /* アフワとブルマ。**羽子板といっしょに動く。**
+     絵のはばが、そのまま とどく はば（2×PW）になるようにしてある */
+    /* **height: auto を必ず書く。** <img> の height 属性（CLS よけ）は
+       CSS の指定として効いてしまうので、width だけ% で入れると
+       たてが元のpxのまま残って、絵がぺしゃんこに歪む */
+  .h-char {
+    position: absolute; z-index: 4; pointer-events: none; height: auto;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 4px 6px rgba(80,60,30,.35));
+  }
+  .h-char.p0 { bottom: 0; }
+  /* **上のブルマを scaleY(-1) で返してはいけない。**
+     頭が下になって、さかさまにぶら下がって見える。
+     庭を正面から見た絵なので、上に居ても、ふつうに立っていてよい */
+  .h-char.p1 { top: 0; }
+
+  /* 負けたほうの顔に墨。かきぞめの絵を使いまわす */
+  .h-sumi {
+    position: absolute; z-index: 6; width: 46%; height: auto; left: 50%; top: 22%;
+    transform: translate(-50%,-50%) scale(0);
+    pointer-events: none;
+    animation: hSumi .4s forwards cubic-bezier(.2,1.6,.5,1);
+  }
+  @keyframes hSumi { to { transform: translate(-50%,-50%) scale(1); } }
+
+  /* 羽根 */
+  .h-hane {
+    position: absolute; z-index: 5; width: 11%; height: auto;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(80,60,30,.4));
+  }
+  /* 打った瞬間のパッ */
+  .h-pow {
+    position: absolute; z-index: 7; width: 26%; height: auto;
+    transform: translate(-50%,-50%) scale(.3);
+    pointer-events: none; opacity: .95;
+    animation: hPow .3s forwards ease-out;
+  }
+  @keyframes hPow {
+    60% { transform: translate(-50%,-50%) scale(1.05); opacity: .95; }
+    100% { transform: translate(-50%,-50%) scale(1.3); opacity: 0; }
+  }
+
+  /* まん中の線 */
+  .h-net {
+    position: absolute; left: 0; right: 0; top: 50%; height: 2px; z-index: 2;
+    background: repeating-linear-gradient(90deg, rgba(120,90,50,.45) 0 12px, rgba(120,90,50,0) 12px 24px);
+    pointer-events: none;
+  }
+
+  /* 得点。上下に分けて出す */
+  .h-pts {
+    position: absolute; z-index: 8; left: 8px; pointer-events: none;
+    font: 900 15px/1 'Dela Gothic One', sans-serif;
+    color: #fff; text-shadow: 0 2px 0 rgba(90,60,20,.85), 0 0 8px rgba(0,0,0,.5);
+  }
+  .h-pts.p0 { bottom: 8px; }
+  .h-pts.p1 { top: 8px; }
+
+  /* ふたりようの「あなたの番」みたいな案内 */
+  .h-side {
+    position: absolute; z-index: 8; right: 8px; pointer-events: none;
+    font: 700 11px/1 'Noto Sans JP', sans-serif; letter-spacing: .08em;
+    color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.8);
+    opacity: .85;
+  }
+  .h-side.p0 { bottom: 9px; }
+  .h-side.p1 { top: 9px; }
+
+  .ahud-val.sm { font-size: 20px; letter-spacing: 0; }
+
+  /* 説明の中の絵 */
+  .h-how-img { display: block; margin: 6px auto 2px; width: 54px; height: auto; }
+</style>
+
+<!-- ldjson --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://afro-horse.com/"},{"@type":"ListItem","position":2,"name":"あそぶ","item":"https://afro-horse.com/game"},{"@type":"ListItem","position":3,"name":"アフロはねつき","item":"https://afro-horse.com/game/hanetsuki"}]}</script><!-- /ldjson -->
+</head>
+
+<body>
+
+<nav class="anav">
+  <a class="anav-logo" href="../game">AFRO<em>Horse</em></a>
+  <div class="anav-r">
+    <button class="anav-btn" type="button" id="sndBtn">SOUND</button>
+    <a class="anav-btn" href="../game">EXIT</a>
+  </div>
+</nav>
+
+<!-- ===== タイトル ===== -->
+<section class="ascreen active" id="scTitle">
+  <div class="at-eye">RALLY</div>
+  <h1 class="at-logo" data-name="アフロはねつき"><img src="../images/icon/hanetsuki.webp" alt="アフロはねつき" width="320" height="320"></h1>
+  <p class="at-sub">当てた場所で、返る角度が変わる</p>
+
+  <div class="h-lv">
+    <div class="h-lv-h">ブルマの強さ <b id="lvNo">5</b> <i id="lvNm"></i></div>
+    <div class="h-lv-row" id="lvRow"></div>
+    <p class="h-lv-note" id="lvNote"></p>
+  </div>
+
+  <div class="at-best">自己ベスト <b id="gBest">—</b></div>
+  <button class="abtn" type="button" id="startBtn">ひとりで</button>
+  <div class="h-btns">
+    <button class="abtn ghost" type="button" id="twoBtn">ふたりで</button>
+    <button class="abtn ghost" type="button" id="howBtn">説明</button>
+  </div>
+</section>
+
+<!-- ===== 説明 ===== -->
+<div class="ahow" id="howPop" hidden>
+  <div class="ahow-card">
+    <div class="ahow-t">あそびかた</div>
+    <ul class="at-how">
+    <li><b>下半分をなぞると、アフワが左右に動く。</b>それだけ</li>
+    <li><b>羽子板は指のところへ すぐには行かない。</b>
+        指は行き先を決めるだけ。<b>どこへ来るかを読んで、早めに動かす</b></li>
+    <li><img class="h-how-img" src="../images/hanetsuki/ita.webp" alt="" width="160" height="250">
+        <b>当てた場所で、返る角度が変わる。</b>
+        まん中ならまっすぐ、端なら斜めに飛ぶ。
+        <b>相手から遠い所へ返すのが、唯一の攻めかた</b></li>
+    <li><b>打ち合うほど羽根は速くなる。</b>長くは続かない。
+        10回つづくと<b>羽根が金色</b>になる（見た目だけ）</li>
+    <li>落としたら相手に1点。<b>先に5点で勝ち。負けたほうは顔に墨</b></li>
+    <li><b>ブルマの強さは1〜10</b>から選べる。
+        記録がつくのは<b>レベル5以上</b>だけ</li>
+    <li><b>「ふたりで」</b>を押すと、1台で人どうし。
+        下がプレイヤー1、上がプレイヤー2（記録はつかない）</li>
+    </ul>
+    <button class="gr-btn primary" type="button" id="howClose">とじる</button>
+  </div>
+</div>
+
+<!-- ===== プレイ ===== -->
+<section class="ascreen" id="scPlay">
+  <div class="ain">
+    <div class="ahud">
+      <div class="ahud-cell"><span class="ahud-lbl">SCORE</span><span class="ahud-val" id="hScore">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">BEST</span><span class="ahud-val sm" id="hBest">—</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl">RALLY</span><span class="ahud-val" id="hRally">0</span></div>
+      <div class="ahud-cell"><span class="ahud-lbl" id="lFoe">BURUMA</span><span class="ahud-val sm" id="hLv">5</span></div>
+    </div>
+  </div>
+  <div class="ain grow">
+    <div class="astage" id="stage">
+      <div class="h-net"></div>
+      <img class="h-char p1" id="cTop" src="../images/hanetsuki/buruma_ready.webp" alt="" width="263" height="260">
+      <img class="h-char p0" id="cBot" src="../images/hanetsuki/afuwa_ready.webp" alt="" width="263" height="260">
+      <div class="h-zone p1" id="zTop"></div>
+      <div class="h-zone p0" id="zBot"></div>
+      <img class="h-hane" id="hane" src="../images/hanetsuki/hane.webp" alt="" width="150" height="152">
+      <div id="fx"></div>
+      <div class="h-pts p1" id="ptTop">0</div>
+      <div class="h-pts p0" id="ptBot">0</div>
+      <div class="h-side p1" id="sdTop"></div>
+      <div class="h-side p0" id="sdBot"></div>
+      <div class="acue" id="cue"></div>
+    </div>
+    <p class="astage-note" id="note">下半分をなぞって動かす</p>
+  </div>
+</section>
+
+<div id="gResult"></div>
+
+<script src="../js/afro-rank-config.js"></script>
+<script src="../js/afro-sfx.js"></script>
+<script src="../js/afro-score.js"></script>
+<script src="../js/afro-ui.js"></script>
+<script src="../js/hanetsuki-core.js"></script>
+<script>
+(function () {
+
+  var C = HanetsukiCore;        /* 打ち合いと強さ。measure.js と同じものを読む */
+
+  var stage = document.getElementById('stage');
+  var cTop  = document.getElementById('cTop');
+  var cBot  = document.getElementById('cBot');
+  var zTop  = document.getElementById('zTop');
+  var zBot  = document.getElementById('zBot');
+  var haneEl= document.getElementById('hane');
+  var fx    = document.getElementById('fx');
+  var cueEl = document.getElementById('cue');
+  var ptTop = document.getElementById('ptTop');
+  var ptBot = document.getElementById('ptBot');
+  var sdTop = document.getElementById('sdTop');
+  var sdBot = document.getElementById('sdBot');
+  var noteEl= document.getElementById('note');
+  var hScore= document.getElementById('hScore');
+  var hBest = document.getElementById('hBest');
+  var hRally= document.getElementById('hRally');
+  var hLv   = document.getElementById('hLv');
+  var lFoe  = document.getElementById('lFoe');
+  var lvNo  = document.getElementById('lvNo');
+  var lvNm  = document.getElementById('lvNm');
+  var lvRow = document.getElementById('lvRow');
+  var lvNote= document.getElementById('lvNote');
+
+  var lv = 5;                 /* いま選んでいる強さ */
+  var mode = 1;               /* 1=ひとりで 2=ふたりで */
+  var st = null;
+  var raf = 0, last = 0;
+  var poseT = [0, 0];         /* 顔を元にもどすまでの残り秒 */
+  var fingers = {};           /* pointerId → 0(下) / 1(上) */
+
+  /* 絵のはば＝とどくはば（2×PW）。数字を1か所にまとめておく */
+  var CHAR_W = C.PW * 2 * 100;
+  var GOLD_AT = 10;           /* 何回つづいたら羽根が金になるか（見た目だけ） */
+  var goldOn = false;
+
+  function screen(id) {
+    var all = document.querySelectorAll('.ascreen');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].id === id);
+  }
+
+  function cue(text, ms) {
+    cueEl.textContent = text;
+    cueEl.classList.add('on');
+    clearTimeout(cue._t);
+    cue._t = setTimeout(function () { cueEl.classList.remove('on'); }, ms || 900);
+  }
+
+  function pose(who, name) {
+    var el = who === 0 ? cBot : cTop;
+    var pre = who === 0 ? 'afuwa_' : 'buruma_';
+    el.src = '../images/hanetsuki/' + pre + name + '.webp';
+  }
+
+  /* ---------- 強さのえらびかた ---------- */
+
+  function paintLv() {
+    lvNo.textContent = lv;
+    lvNm.textContent = C.LV[lv - 1].nm;
+    lvNote.textContent = C.LV[lv - 1].tx
+      + (lv < C.RANK_FROM ? '（練習。記録はレベル' + C.RANK_FROM + '以上から）' : '');
+    var b = lvRow.children;
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', (i + 1) === lv);
+  }
+
+  for (var i = 1; i <= 10; i++) {
+    (function (n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'h-lv-b';
+      b.textContent = n;
+      b.onclick = function () { lv = n; paintLv(); if (window.Sfx) { Sfx.unlock(); Sfx.tap(); } };
+      lvRow.appendChild(b);
+    }(i));
+  }
+  paintLv();
+
+  /* ---------- 絵を置く ---------- */
+
+  function paint() {
+    var p0 = st.px[0] * 100, p1 = st.px[1] * 100;
+    cBot.style.left = p0 + '%';
+    cTop.style.left = p1 + '%';
+    zBot.style.left = p0 + '%';
+    zTop.style.left = p1 + '%';
+    haneEl.style.left = (st.hane.x * 100) + '%';
+    haneEl.style.top = (st.hane.y * 100) + '%';
+    haneEl.style.visibility = st.live ? 'visible' : 'hidden';
+    /* 長く続いたら羽根が金になる。**見た目だけ。**
+       点やはね返りには一切さわらない（強さの実測をやりなおさずに済む） */
+    var g = (st.rally >= GOLD_AT);
+    if (g !== goldOn) {
+      goldOn = g;
+      haneEl.src = '../images/hanetsuki/' + (g ? 'gold' : 'hane') + '.webp';
+    }
+    hRally.textContent = st.rally;
+    hScore.textContent = mode === 2 ? '—' : C.score(st);
+    ptBot.textContent = (mode === 2 ? 'P1 ' : 'アフワ ') + st.pts[0];
+    ptTop.textContent = (mode === 2 ? 'P2 ' : 'ブルマ ') + st.pts[1];
+  }
+
+  function pow(x, y) {
+    var e = document.createElement('img');
+    e.className = 'h-pow';
+    e.src = '../images/hanetsuki/pow.webp';
+    e.alt = '';
+    e.style.left = (x * 100) + '%';
+    e.style.top = (y * 100) + '%';
+    fx.appendChild(e);
+    setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 320);
+  }
+
+  function sumi(who) {
+    var el = who === 0 ? cBot : cTop;
+    var img = document.createElement('img');
+    img.className = 'h-sumi';
+    img.src = '../images/kakizome/blot.webp';
+    img.alt = '';
+    el.parentNode.insertBefore(img, el.nextSibling);
+    /* **羽子板の高さに置いてはいけない。**
+       そこはキャラの足もと寄りで、墨が体の下にはみ出した。
+       顔は絵の上のほうにあるので、**キャラの絵そのものの高さ**から出す。
+       上のブルマは top:0、下のアフワは bottom:0 で置いてある */
+    var ch = el.getBoundingClientRect().height;
+    var sh = stage.getBoundingClientRect().height || 1;
+    var chPct = ch / sh * 100;
+    img.style.position = 'absolute';
+    img.style.left = (st.px[who] * 100) + '%';
+    img.style.top = (who === 1 ? chPct * 0.30 : 100 - chPct + chPct * 0.30) + '%';
+    img.style.width = (CHAR_W * 0.5) + '%';
+    setTimeout(function () { img.style.transform = 'translate(-50%,-50%) scale(1)'; }, 20);
+  }
+
+  /* ---------- できごと ---------- */
+
+  function handle(ev) {
+    if (ev.type === 'hit') {
+      pose(ev.who, 'hit');
+      poseT[ev.who] = 0.35;
+      pow(ev.x, C.PY[ev.who]);
+      if (window.Sfx) Sfx.hit();
+      if (ev.rally > 0 && ev.rally % 10 === 0) {
+        cue(ev.rally + '回つづいた！' + (ev.rally === GOLD_AT ? '　羽根が金に' : ''), 900);
+        if (window.Sfx) Sfx.up();
+      }
+
+    } else if (ev.type === 'wall') {
+      if (window.Sfx) Sfx.tap();
+
+    } else if (ev.type === 'point') {
+      pose(ev.lost, 'miss');
+      poseT[ev.lost] = 1.0;
+      stage.classList.add('shake');
+      setTimeout(function () { stage.classList.remove('shake'); }, 320);
+      if (window.Sfx) Sfx.bad();
+      var mine = (ev.who === 0);
+      cue(mode === 2
+        ? ('P' + (ev.who + 1) + ' に1点')
+        : (mine ? '1点とった！' : '1点とられた'), 900);
+      paint();
+
+    } else if (ev.type === 'serve') {
+      pose(0, 'ready'); pose(1, 'ready');
+      poseT[0] = poseT[1] = 0;
+
+    } else if (ev.type === 'end') {
+      done(ev.winner);
+    }
+  }
+
+  /* ---------- まわす ---------- */
+
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    if (!last) last = now;
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!st || st.over) return;
+
+    var ev = C.step(st, dt);
+    for (var i = 0; i < ev.length; i++) handle(ev[i]);
+
+    for (var w = 0; w < 2; w++) {
+      if (poseT[w] > 0) {
+        poseT[w] -= dt;
+        if (poseT[w] <= 0) pose(w, 'ready');
+      }
+    }
+    paint();
+  }
+
+  /* ---------- 指 ---------- */
+
+  function sideOf(e) {
+    var r = stage.getBoundingClientRect();
+    return (e.clientY - r.top) / r.height < 0.5 ? 1 : 0;
+  }
+  function xOf(e) {
+    var r = stage.getBoundingClientRect();
+    return (e.clientX - r.left) / r.width;
+  }
+
+  function down(e) {
+    if (!st || st.over) return;
+    var who = sideOf(e);
+    /* ひとりようは、上半分をさわっても下のアフワを動かす。
+       **上を押して何も起きないと、こわれていると思われる** */
+    if (mode === 1) who = 0;
+    fingers[e.pointerId] = who;
+    C.aim(st, who, xOf(e));
+    e.preventDefault();
+    if (window.Sfx) Sfx.unlock();
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function move(e) {
+    var who = fingers[e.pointerId];
+    if (who === undefined || !st || st.over) return;
+    C.aim(st, who, xOf(e));
+    e.preventDefault();
+  }
+  function up(e) { delete fingers[e.pointerId]; }
+
+  stage.addEventListener('pointerdown', down);
+  stage.addEventListener('pointermove', move);
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', up);
+
+  /* パソコンの矢印キーでも動かせるように */
+  document.addEventListener('keydown', function (e) {
+    if (!st || st.over) return;
+    if (e.key === 'ArrowLeft') C.aim(st, 0, st.px[0] - 0.12);
+    else if (e.key === 'ArrowRight') C.aim(st, 0, st.px[0] + 0.12);
+    else return;
+    e.preventDefault();
+  });
+
+  /* ---------- 終わり ---------- */
+
+  function card(eye, big, grade, note) {
+    var box = document.getElementById('gResult');
+    box.innerHTML = '';
+    var c = document.createElement('div');
+    c.className = 'gr-card';
+    c.innerHTML =
+      '<div class="gr-eyebrow">' + eye + '</div>' +
+      '<div class="gr-score">' + big + '</div>' +
+      '<div class="gr-grade">' + grade + '</div>' +
+      '<p class="gr-best">' + note + '</p>' +
+      '<div class="gr-acts">' +
+        '<button class="gr-btn primary" type="button" data-a="go">もう一回</button>' +
+        '<button class="gr-btn" type="button" data-a="tt">えらびなおす</button>' +
+      '</div>' +
+      '<a class="gr-back" href="../game">&larr; ゲーム一覧にもどる</a>';
+    box.appendChild(c);
+    box.classList.add('on');
+    c.querySelector('[data-a="go"]').onclick = function () { box.classList.remove('on'); go(mode); };
+    c.querySelector('[data-a="tt"]').onclick = function () {
+      box.classList.remove('on');
+      if (window.Sfx) Sfx.bgmStop();
+      screen('scTitle');
+    };
+  }
+
+  function done(winner) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    pose(winner, winner === 0 ? 'win' : 'hit');
+    pose(1 - winner, 1 - winner === 1 ? 'lose' : 'miss');
+    sumi(1 - winner);                 /* 負けたほうの顔に墨 */
+    if (window.Sfx) Sfx.bgmStop();
+
+    var mine = (winner === 0);
+    var pts = st.pts[0] + ' 対 ' + st.pts[1];
+    var sc = C.score(st);
+
+    if (mode === 2) {
+      if (window.Sfx) Sfx.record();
+      cue('P' + (winner + 1) + ' の勝ち！', 1300);
+      setTimeout(function () {
+        card('2 PLAYERS', pts, 'P' + (winner + 1) + ' の勝ち',
+             'ふたりで遊んだぶんは記録にのこらへん');
+      }, 1400);
+      return;
+    }
+
+    if (window.Sfx) { if (mine) Sfx.record(); else Sfx.over(); }
+    cue(mine ? 'かった！' : 'まけた…', 1300);
+
+    /* 弱いレベルで勝った点を記録にすると、ランキングが意味を失う。
+       レベル1〜4は練習あつかいで、自己ベストにも残さない */
+    if (lv < C.RANK_FROM) {
+      setTimeout(function () {
+        card('PRACTICE', pts, mine ? 'アフワの勝ち' : 'ブルマの勝ち',
+             'レベル' + lv + '（' + C.LV[lv - 1].nm + '）は練習。記録はレベル'
+             + C.RANK_FROM + '以上から');
+      }, 1400);
+      return;
+    }
+    setTimeout(function () { AfroScore.finish(sc); }, 1400);
+  }
+
+  /* ---------- はじめる ---------- */
+
+  function go(m) {
+    mode = m || 1;
+    st = C.start(lv, mode, (Date.now() & 0x7fffffff) || 1);
+    poseT = [0, 0];
+    fingers = {};
+    var old = stage.querySelectorAll('.h-sumi');
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    cBot.style.width = CHAR_W + '%';
+    cTop.style.width = CHAR_W + '%';
+    zBot.style.width = CHAR_W + '%';
+    zTop.style.width = CHAR_W + '%';
+    zBot.style.top = (C.PY[0] * 100) + '%';
+    zTop.style.top = (C.PY[1] * 100) + '%';
+    pose(0, 'ready'); pose(1, 'ready');
+    goldOn = false;
+    haneEl.src = '../images/hanetsuki/hane.webp';
+    hLv.textContent = mode === 2 ? '2P' : lv;
+    lFoe.textContent = mode === 2 ? 'MODE' : 'BURUMA';
+    sdBot.textContent = mode === 2 ? 'PLAYER 1' : '';
+    sdTop.textContent = mode === 2 ? 'PLAYER 2' : '';
+    noteEl.textContent = mode === 2
+      ? '下はP1、上はP2。それぞれ自分の側をなぞる'
+      : '下半分をなぞって動かす';
+    screen('scPlay');
+    paint();
+    cue(mode === 2 ? 'ふたりで対戦' : ('ブルマ レベル' + lv + '（' + C.LV[lv - 1].nm + '）'), 1200);
+    if (window.Sfx) { Sfx.unlock(); Sfx.start(); Sfx.bgm('hanetsuki'); }
+    last = 0;
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+
+  AfroScore.setup({
+    game: 'hanetsuki',
+    title: 'アフロはねつき',
+    hash: 'アフロはねつき',
+    unit: '点',
+    /* 点は「1点とるごとに レベル×20　＋　打ち返し1回につき1」。
+       **レベルをかけないと、弱い相手に勝っても強い相手に勝っても
+       ほぼ同じ点になり、むずかしいほうに挑む意味が無かった**
+       （実測で Lv5勝ちが527点、Lv9勝ちが620点にしかならなかった）。
+
+       境目は実測（node _art/hanetsuki/measure.js 200）から。
+       腕前のちがう3人に、10段それぞれと200試合ずつ戦わせた勝率（%）:
+
+         腕前            Lv1〜4  Lv5  Lv6  Lv7  Lv8  Lv9  Lv10
+         はじめて触る人    100     72   15    0    0    0     0
+         ふつうに遊ぶ人    100    100  100   96   39    1     0
+         うまい人         100    100  100  100  100   94     0
+
+       そのときの点（中ほど）:
+         はじめて  Lv5 527
+         ふつう    Lv7 769 / Lv8 757
+         うまい    Lv8 881 / Lv9 1031
+
+       レベル5が「勝ったり負けたりの線」。レベル10は意図的に壁。 */
+    grades: [
+      { v: 1000, name: 'はねつきの主' },
+      { v: 820,  name: 'G1級' },
+      { v: 700,  name: 'オープン級' },
+      { v: 560,  name: '3勝クラス' },
+      { v: 400,  name: '1勝クラス' },
+      { v: 0,    name: '新馬' }
+    ],
+    onRetry: function () { go(mode); }
+  });
+
+  document.getElementById('startBtn').onclick = function () { go(1); };
+  document.getElementById('twoBtn').onclick = function () { go(2); };
+
+  var snd = document.getElementById('sndBtn');
+  if (snd && window.Sfx) {
+    snd.textContent = Sfx.enabled() ? 'SOUND' : 'MUTED';
+    snd.onclick = function () {
+      Sfx.toggle();
+      snd.textContent = Sfx.enabled() ? 'SOUND' : 'MUTED';
+    };
+  }
+
+  var gb = document.getElementById('gBest');
+  if (gb && hBest) {
+    var sync = function () { hBest.textContent = gb.textContent; };
+    sync();
+    setTimeout(sync, 300);
+  }
+})();
+</script>
+</body>
+</html>

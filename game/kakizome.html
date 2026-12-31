@@ -98,7 +98,7 @@
 
   /* はみ出したときの墨。**世界が動いて見えるように、紙に残していく** */
   .k-blot {
-    position: absolute; z-index: 3; pointer-events: none;
+    position: absolute; z-index: 3; pointer-events: none; height: auto;
     transform: translate(-50%, -50%) scale(0);
     animation: kSplat .36s forwards cubic-bezier(.2,1.6,.5,1);
   }
@@ -106,7 +106,7 @@
 
   /* 花まる */
   .k-maru {
-    position: absolute; left: 50%; top: 50%; width: 92%;
+    position: absolute; left: 50%; top: 50%; width: 92%; height: auto;
     z-index: 4; pointer-events: none; opacity: 0;
     transform: translate(-50%,-50%) scale(.3) rotate(-14deg);
     animation: kMaru .5s forwards cubic-bezier(.2,1.5,.5,1);
@@ -117,7 +117,7 @@
 
   /* 落款。1字書きおわるとポンと押す */
   .k-seal {
-    position: absolute; right: 5%; bottom: 5%; width: 17%;
+    position: absolute; right: 5%; bottom: 5%; width: 17%; height: auto;
     z-index: 4; pointer-events: none; opacity: 0;
     transform: scale(1.7);
     animation: kSeal .3s forwards;
@@ -125,13 +125,16 @@
   @keyframes kSeal { to { opacity: 1; transform: scale(1); } }
 
   /* ---------- アフワと小物 ---------- */
+    /* **height: auto を必ず書く。** <img> の height 属性（CLS よけ）は
+       CSS の指定として効いてしまうので、width だけ% で入れると
+       たてが元のpxのまま残って、絵がぺしゃんこに歪む */
   .k-afuwa {
-    position: absolute; left: 3%; bottom: 1%; width: 30%;
+    position: absolute; left: 3%; bottom: 1%; width: 30%; height: auto;
     z-index: 5; pointer-events: none;
     filter: drop-shadow(0 4px 6px rgba(60,50,20,.3));
   }
   .k-stone {
-    position: absolute; right: 4%; bottom: 3%; width: 19%;
+    position: absolute; right: 4%; bottom: 3%; width: 19%; height: auto;
     z-index: 5; pointer-events: none; opacity: .95;
     filter: drop-shadow(0 3px 5px rgba(60,50,20,.3));
   }
