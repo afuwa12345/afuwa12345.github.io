@@ -171,6 +171,8 @@ body {
   box-shadow: 0 9px 0 var(--tc2, #14583A), 0 15px 26px rgba(26,30,24,.18);
 }
 .trow:active { transform: translateY(2px); box-shadow: 0 3px 0 var(--tc2, #14583A); }
+/* afro.css の .tools.detail に、行だったころの左よせが残っている。ここで打ち消す */
+.tools.detail .trow { align-items: center; }
 
 .tools .t-ico,
 .tools.icons .t-ico { width: 78px; padding: 0; margin-bottom: 9px; }
