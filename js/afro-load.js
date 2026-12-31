@@ -1,10 +1,10 @@
 /* ============================================================
    はじめて開いたときのローディング演出。
-   使うのは トップ・ミュージック・あそぶ の3ページだけ。
+   使うのは トップ・ミュージック・あそぶ・アフロワールド の4ページだけ。
 
    <body> のすぐ下に、これを置く:
      <script src="js/afro-load.js" data-load="top"></script>
-   data-load は top / music / game。
+   data-load は top / music / game / world。
 
    ・待つのは「最初に見えている絵」だけ。曲やゲームが増えても長くならない
    ・長くても SAICHO で必ず開く。押せばすぐ飛ばせる
@@ -14,7 +14,7 @@
      止めたまま見たいときは ?load=stop（押せば開く）
    ============================================================ */
 (function () {
-  var SAITAN = { top: 1000, music: 1200, game: 1200 };   /* 演出として見せる時間 */
+  var SAITAN = { top: 1000, music: 1200, game: 1200, world: 1300 };   /* 演出として見せる時間 */
   var SAICHO = 3000;                                     /* これ以上は待たせない */
 
   var me = document.currentScript;
@@ -76,6 +76,21 @@
     '@keyframes al-hasi{0%{background-position:0 0}13%{background-position:50% 0}26%{background-position:100% 0}76%{background-position:0 0}88%{background-position:50% 0}}',
     '@keyframes al-saku{0%{transform:translateX(150px);opacity:0}14%,86%{opacity:1}100%{transform:translateX(-150px);opacity:0}}',
 
+    /* アフロワールド: 小舟をこいで島へ。地の色は島のまわりの海（css/afro-shima.css の --umi）と同じ。
+       着いたら舟は右へぬけて、海がそのまま うすれて島になる */
+    '.al-world{background:#00CAFD;transition:opacity .42s .12s}',
+    '.al-fune{position:absolute;left:50%;top:0;width:121px;height:140px;margin-left:-60px;transform-origin:50% 90%;animation:al-yure 1.1s ease-in-out infinite alternate}',
+    '.al-world .al-n{height:188px;margin-top:-94px}.al-world .al-uma{width:121px;height:140px;margin-left:-60px;top:0;background-image:url(images/load/world.webp);animation:al-koma .8s steps(1) infinite}',
+    '.al-world.ok .al-n{animation:al-kogu .6s cubic-bezier(.2,.8,.3,1) both}',
+    '.al-nami{position:absolute;left:0;right:0;top:117px;height:36px;background:url(images/load/nami.webp) 0 0/auto 100% repeat-x;',
+    '  -webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);animation:al-nami 1.3s linear infinite}',
+    '.al-world.owari{opacity:0}.al-world .al-ld,.al-world .al-nami{transition:opacity .14s}.al-world.owari .al-ld,.al-world.owari .al-nami{opacity:0}.al-world.owari .al-uma{animation:none;background-position:100% 0}',
+    '.al-world.owari .al-fune{animation:al-tsuku .5s ease-in both}',
+    '@keyframes al-yure{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-4px)}}',
+    '@keyframes al-kogu{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}',
+    '@keyframes al-tsuku{to{transform:translateX(70px)}}',
+    '@keyframes al-nami{to{background-position:-87.6px 0}}',
+
     /* ミュージックとあそぶの終わりかた: まんなかから丸く開く */
     '.al-music.owari,.al-game.owari{-webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--ana,0%),#000 calc(var(--ana,0%) + .3%));',
     '  mask:radial-gradient(circle at 50% 50%,transparent var(--ana,0%),#000 calc(var(--ana,0%) + .3%))}',
@@ -86,10 +101,12 @@
   var USHIRO = {
     top: '',
     music: e('record', 'al-ban'),
-    game: e('ninjin', 'al-saku')
+    game: e('ninjin', 'al-saku'),
+    world: ''
   };
   var NAKA = (kata === 'top' ? '<div class="al-to h"></div><div class="al-to m"></div>' : '')
-    + '<div class="al-n">' + USHIRO[kata] + '<div class="al-uma"></div>'
+    + '<div class="al-n">' + USHIRO[kata]
+    + (kata === 'world' ? '<div class="al-fune"><div class="al-uma"></div></div><div class="al-nami"></div>' : '<div class="al-uma"></div>')
     + '<div class="al-ld">' + e(kata + '_ld') + e(kata + '_ten') + e(kata + '_ten') + e(kata + '_ten') + '</div></div>';
 
   var st = document.createElement('style');
@@ -147,7 +164,7 @@
     owatta = true;
     clearInterval(tokei);
     maku.classList.add('owari');
-    if (kata !== 'top') {
+    if (kata === 'music' || kata === 'game') {
       var t0 = Date.now();
       var ana = setInterval(function () {
         var p = Math.min((Date.now() - t0) / 420, 1);

@@ -36,10 +36,25 @@ def takasa(im, h):
     return im.resize((int(round(im.width * h / float(im.height))), h), Image.LANCZOS)
 
 
+def nami(c):
+    """波は1山ぶんだけ切る（横にくりかえすため）。まんなかの山と、となりの山の間を
+    ずらしながらくらべて、いちばんぴったり重なる幅を1山とする。下は海にとけるように薄くする"""
+    c = c.crop(waku(c))
+    a = np.asarray(c).astype(float)
+    x0 = c.width // 4
+    haba = min(range(90, 170), key=lambda d: np.abs(a[:, x0:x0 + 150] - a[:, x0 + d:x0 + d + 150]).mean())
+    t = np.asarray(c.crop((x0, 0, x0 + haba, c.height))).copy()
+    h = t.shape[0]
+    usui = np.clip((h * 0.96 - np.arange(h)) / (h * 0.38), 0, 1)[:, None]
+    t[:, :, 3] = (t[:, :, 3] * usui).astype('uint8')
+    print(u'波の1山 %dpx' % haba)
+    hozon(takasa(Image.fromarray(t), 90), 'nami')
+
+
 if not os.path.isdir(DE):
     os.makedirs(DE)
 
-for k, betsu in (('TOP', None), ('MUSIC', 'record'), ('GAME', 'ninjin')):
+for k, betsu in (('TOP', None), ('MUSIC', 'record'), ('GAME', 'ninjin'), ('WORLD', 'nami')):
     s = hiraku(k + '_CHARA.png')
     w, h = s.width // 2, s.height // 2
     koma = [s.crop((x * w, y * h, x * w + w, y * h + h)) for y in (0, 1) for x in (0, 1)]
@@ -55,14 +70,12 @@ for k, betsu in (('TOP', None), ('MUSIC', 'record'), ('GAME', 'ninjin')):
     for i, c in enumerate(naka):
         obi.paste(c, (i * c.width, 0))
     hozon(obi, k.lower())
-    if betsu:
-        hozon(takasa(koma[3].crop(waku(koma[3])), 280 if betsu == 'record' else 110), betsu)
+    if betsu == 'nami':
+        nami(koma[3])
+    elif betsu:
+        hozon(takasa(koma[3].crop(waku(koma[3])), {'record': 280, 'ninjin': 110, 'nami': 90}[betsu]), betsu)
 
-# LOADING: 3段。段ごとに、すきまで区切ると 字・点・点・点 になる
-s = hiraku('LOADING.png')
-a = np.asarray(s)[:, :, 3] >= 24
-
-
+# LOADING: LOADING.png に3段、LOADING_WORLD.png に1段。段ごとに、すきまで区切ると 字・点・点・点 になる
 def kugiru(v):
     out, st = [], None
     for i, t in enumerate(list(v) + [False]):
@@ -75,13 +88,16 @@ def kugiru(v):
     return out
 
 
-dan = kugiru(a.any(axis=1))
-assert len(dan) == 3, dan
-for k, (y0, y1) in zip(('top', 'music', 'game'), dan):
-    yoko = kugiru(a[y0:y1].any(axis=0))
-    assert len(yoko) == 4, yoko
-    bai = 260.0 / (yoko[0][1] - yoko[0][0])
-    for na, (x0, x1) in (('ld', yoko[0]), ('ten', yoko[1])):
-        c = s.crop((x0, y0, x1, y1))
-        c = c.crop(waku(c))
-        hozon(c.resize((int(round(c.width * bai)), int(round(c.height * bai))), Image.LANCZOS), k + '_' + na)
+for na_, namae in (('LOADING.png', ('top', 'music', 'game')), ('LOADING_WORLD.png', ('world',))):
+    s = hiraku(na_)
+    a = np.asarray(s)[:, :, 3] >= 24
+    dan = kugiru(a.any(axis=1))
+    assert len(dan) == len(namae), dan
+    for k, (y0, y1) in zip(namae, dan):
+        yoko = kugiru(a[y0:y1].any(axis=0))
+        assert len(yoko) == 4, yoko
+        bai = 260.0 / (yoko[0][1] - yoko[0][0])
+        for na, (x0, x1) in (('ld', yoko[0]), ('ten', yoko[1])):
+            c = s.crop((x0, y0, x1, y1))
+            c = c.crop(waku(c))
+            hozon(c.resize((int(round(c.width * bai)), int(round(c.height * bai))), Image.LANCZOS), k + '_' + na)
