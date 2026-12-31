@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Anton&display=swap">
 <link rel="stylesheet" href="css/afro.css">
 <link rel="stylesheet" href="css/afro2.css">
+<link rel="stylesheet" href="css/afro-shima.css">
 <script>
   /* ページを開いたら必ず一番上から表示する */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -62,11 +63,39 @@
     </div>
   </div>
 </nav>
-<header class="pbanner">
+<header class="shima">
   <h1 class="pbanner-h1">アフロワールド</h1>
-  <img class="pbanner-pic" src="images/world/banner.webp" alt="アフロワールド"
-       width="1400" height="637" fetchpriority="high" decoding="async">
+  <div class="shima-in">
+    <img class="shima-pic" src="images/shima/shima.webp" alt="アフロ島の地図。建物をタップすると、そのページに行けます"
+         width="1152" height="2048" fetchpriority="high" decoding="sync"
+         onload="this.parentNode.classList.add('mieta')" onerror="this.parentNode.classList.add('mieta')">
+    <!-- うごくもの（飾り）。建物の看板より下に置く -->
+    <div class="sm-kazari" aria-hidden="true">
+      <span class="sm-hashiru"><span class="sm-hashiru-y"><img src="images/shima/buruma.webp" alt="" width="260" height="247"></span></span>
+      <span class="sm-ko sm-ginma"><img src="images/shima/ginma.webp" alt="" width="194" height="260"></span>
+      <span class="sm-ko sm-chafuwa"><img src="images/shima/chafuwa.webp" alt="" width="201" height="260"></span>
+      <span class="sm-ko sm-kurofuwa"><img src="images/shima/kurofuwa.webp" alt="" width="184" height="260"></span>
+      <span class="sm-ko sm-afuwa"><img src="images/shima/afuwa.webp" alt="" width="185" height="260"></span>
+      <span class="sm-fune"><img src="images/shima/fune.webp" alt="" width="196" height="260"></span>
+    </div>
+    <a class="sm-tate" href="keiba" aria-label="競馬" style="left:22.14%;top:1.95%;width:54.25%;height:15.72%;--i:0"><img src="images/shima/k_keiba.webp" alt="" width="200" height="89" style="left:34.88%;top:71.09%;width:32.00%"></a>
+    <a class="sm-tate" href="music" aria-label="MUSIC（アフロ馬のうた）" style="left:14.93%;top:19.29%;width:27.43%;height:12.06%;--i:1"><img src="images/shima/k_music.webp" alt="" width="197" height="67" style="left:19.61%;top:67.60%;width:62.34%"></a>
+    <a class="sm-tate" href="radio" aria-label="アフワラジオ" style="left:59.90%;top:19.04%;width:24.48%;height:12.30%;--i:2"><img src="images/shima/k_radio.webp" alt="" width="189" height="66" style="left:13.46%;top:49.63%;width:67.04%"></a>
+    <a class="sm-tate" href="comic" aria-label="マンガ" style="left:12.85%;top:34.18%;width:24.65%;height:11.47%;--i:3"><img src="images/shima/k_comic.webp" alt="" width="182" height="79" style="left:23.58%;top:32.77%;width:64.09%"></a>
+    <a class="sm-tate" href="game" aria-label="ゲーム" style="left:61.20%;top:33.69%;width:23.87%;height:12.06%;--i:4"><img src="images/shima/k_game.webp" alt="" width="173" height="75" style="left:9.43%;top:41.28%;width:62.92%"></a>
+    <a class="sm-tate" href="afrohorse_characters" aria-label="キャラクター紹介" style="left:33.16%;top:44.53%;width:31.77%;height:13.09%;--i:5"><img src="images/shima/k_chara.webp" alt="" width="198" height="71" style="left:23.48%;top:57.07%;width:54.11%"></a>
+    <a class="sm-tate" href="type16" aria-label="アフロ競走馬診断" style="left:9.72%;top:53.32%;width:25.17%;height:12.01%;--i:6"><img src="images/shima/k_shindan.webp" alt="" width="158" height="68" style="left:24.82%;top:47.12%;width:54.50%"></a>
+    <a class="sm-tate" href="maker" aria-label="アフロ馬メーカー" style="left:62.33%;top:54.10%;width:27.60%;height:11.23%;--i:7"><img src="images/shima/k_maker.webp" alt="" width="197" height="71" style="left:14.14%;top:38.72%;width:61.95%"></a>
+    <a class="sm-tate" href="ticket" aria-label="記念チケット" style="left:13.72%;top:66.99%;width:24.65%;height:10.64%;--i:8"><img src="images/shima/k_ticket.webp" alt="" width="204" height="70" style="left:17.26%;top:42.16%;width:71.84%"></a>
+    <a class="sm-tate" href="kyou" aria-label="今日のアフロ" style="left:57.12%;top:67.48%;width:28.12%;height:10.25%;--i:9"><img src="images/shima/k_kyou.webp" alt="" width="245" height="69" style="left:11.42%;top:38.61%;width:75.63%"></a>
+    <div class="sm-kazari sm-sora" aria-hidden="true">
+      <span class="sm-kikyu kq1"><img src="images/shima/kikyu_cha.webp" alt="" width="227" height="260"></span>
+      <span class="sm-kikyu kq2"><img src="images/shima/kikyu_ao.webp" alt="" width="226" height="260"></span>
+      <span class="sm-kikyu kq3"><img src="images/shima/kikyu_momo.webp" alt="" width="226" height="260"></span>
+    </div>
+  </div>
 </header>
+<div class="shima-nami" aria-hidden="true"></div>
 
 
 <section>
@@ -124,7 +153,7 @@
       <span class="axis-en">GAME</span>
       <span class="axis-ja">あそぶ</span>
     </a>
-    <a class="axis ax-world" href="world" data-bg="04"><img class="axis-pic" src="images/axis/world.webp" alt="" loading="lazy" width="420" height="400">
+    <a class="axis ax-world" href="world" data-bg="04"><img class="axis-pic" src="images/axis/shima.webp" alt="" loading="lazy" width="420" height="289">
       <span class="axis-en">AFRO<br>WORLD</span>
       <span class="axis-ja">キャラと遊び場</span>
     </a>

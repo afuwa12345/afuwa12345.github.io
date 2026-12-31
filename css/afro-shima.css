@@ -1,0 +1,101 @@
+/* ============================================================
+   アフロ島（world.html のいちばん上）
+
+   島の絵 1枚（images/shima/shima.webp 1152x2048）の上に、
+   ・建物ごとの押せる範囲（.sm-tate）
+   ・看板だけを切りぬいた同じ絵（ぷるっと動かして、押せると分からせる）
+   ・気球やキャラ（.sm-kazari、押せない飾り）
+   を % で重ねている。絵を描きなおしたら _art/shima/kanban.py で位置を出しなおす。
+   ============================================================ */
+.shima { --umi: #00CAFD; position: relative; overflow: hidden; background-color: var(--umi); }  /* 絵のまわりの海と同じ色 */
+/* 広い画面で左右にあまる海に、小さな波をならべる（スマホでは見えないので出さない） */
+@media (min-width: 760px) {
+  .shima {
+    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M24 38 q11 -12 22 0 t22 0'/%3E%3Cpath d='M134 104 q11 -12 22 0 t22 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-position: 50% 0;
+  }
+}
+/* 島の下の波。.shima ごと切りぬくと、中が動くたびに全部描きなおしになって重いので、
+   波だけ別の帯にして、そこだけ切りぬく */
+.shima-nami {
+  height: 4.6vw; margin-top: -1px; background: #00CAFD;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H1400 V10 C1118 52, 953 62, 700 50 C457 38, 243 14, 0 34 Z' fill='%23000'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H1400 V10 C1118 52, 953 62, 700 50 C457 38, 243 14, 0 34 Z' fill='%23000'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.shima-in { position: relative; max-width: 640px; margin: 0 auto; }
+.shima-pic { display: block; width: 100%; height: auto; }
+/* 島の絵より先に看板やキャラだけが出ると、海にぷかぷか浮いて見えるので待たせる */
+.sm-tate img, .sm-kazari { transition: opacity .35s; }
+.js-rise .shima-in:not(.mieta) .sm-tate img,
+.js-rise .shima-in:not(.mieta) .sm-kazari { opacity: 0; }
+/* 絵のふちの海が、まわりの海とほんの少し色がちがうのをなじませる */
+.shima-in::after {
+  content: ''; position: absolute; inset: -2px; pointer-events: none;
+  box-shadow: inset 0 0 14px 8px var(--umi);
+}
+
+/* ---- 建物 ---- */
+.sm-tate { position: absolute; display: block; z-index: 2; border-radius: 18%; -webkit-tap-highlight-color: transparent; }
+.sm-tate::before {
+  content: ''; position: absolute; inset: -4%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,255,255,.85), rgba(255,246,170,.45) 60%, transparent);
+  transition: opacity .15s;
+}
+.sm-tate img { position: absolute; height: auto; animation: sm-puru 5s calc(var(--i) * .42s) infinite; }
+.sm-tate:active::before, .sm-tate:focus-visible::before { opacity: 1; }
+.sm-tate:active img, .sm-tate:focus-visible img { animation: none; transform: scale(1.22); }
+.sm-tate:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (hover: hover) {
+  .sm-tate:hover::before { opacity: .8; }
+  .sm-tate:hover img { animation: none; transform: scale(1.18); }
+}
+
+/* ---- 飾り ---- */
+.sm-kazari { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.sm-sora { z-index: 3; }
+.sm-kazari img { display: block; width: 100%; height: auto; }
+.sm-ko, .sm-fune, .sm-kikyu, .sm-hashiru { position: absolute; display: block; }
+.sm-ko { transform-origin: 50% 100%; }
+
+/* ステージで踊る */
+.sm-ginma    { left: 25.1%; top: 23.2%; width: 7.4%; animation: sm-odoru .9s ease-in-out infinite alternate; }
+/* 道でとびはねる */
+.sm-chafuwa  { left: 47.6%; top: 38.2%; width: 8.4%; animation: sm-haneru 1.1s cubic-bezier(.3,0,.6,1) infinite; }
+/* うでぐみで、いらいら */
+.sm-kurofuwa { left: 45%; top: 64%; width: 7.8%; animation: sm-ira 2.6s ease-in-out infinite; }
+/* 門でお出むかえ */
+.sm-afuwa    { left: 44.6%; top: 86.2%; width: 9.2%; animation: sm-yureru 1.4s ease-in-out infinite alternate; }
+
+/* 競馬場のコースを回る。よことたてを4分の1ずらすと、だ円になる */
+.sm-hashiru { left: 45.6%; top: 9.6%; width: 7.6%; animation: sm-x 3.4s cubic-bezier(.37,0,.63,1) infinite alternate; }
+.sm-hashiru-y { display: block; animation: sm-y 3.4s -1.7s cubic-bezier(.37,0,.63,1) infinite alternate; }
+.sm-hashiru img { animation: sm-muki 6.8s steps(1) infinite; }
+
+/* ヨットは左下の海を行ったりきたり */
+.sm-fune { left: 3%; top: 91.6%; width: 9.5%; animation: sm-fune 16s ease-in-out infinite alternate; }
+.sm-fune img { animation: sm-yureru 1.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+
+.sm-kikyu { width: 13%; }
+.sm-kikyu img { animation: sm-fuwa 3.2s ease-in-out infinite alternate; }
+.kq1 { left: -1%; top: 20.4%; animation: sm-ryu 15s ease-in-out infinite alternate; }
+.kq2 { left: 87.6%; top: 28.6%; animation: sm-ryu 19s ease-in-out infinite alternate-reverse; }
+.kq2 img { animation-duration: 3.9s; }
+.kq3 { left: 86.5%; top: 63%; width: 12%; animation: sm-ryu 17s ease-in-out infinite alternate; }
+.kq3 img { animation-duration: 2.8s; }
+
+@keyframes sm-puru   { 0%, 12%, 100% { transform: none; } 3% { transform: scale(1.16) rotate(-3deg); } 6% { transform: scale(1.1) rotate(3deg); } 9% { transform: scale(1.04) rotate(-1deg); } }
+@keyframes sm-odoru  { from { transform: rotate(-9deg); } to { transform: rotate(9deg) translateY(-5%); } }
+@keyframes sm-haneru { 0%, 100% { transform: scale(1.06, .92); } 45%, 55% { transform: translateY(-24%); } }
+@keyframes sm-ira    { 0%, 70%, 100% { transform: none; } 75%, 85% { transform: rotate(-3deg); } 80%, 90% { transform: rotate(3deg); } }
+@keyframes sm-yureru { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes sm-x      { from { transform: translateX(-300%); } to { transform: translateX(300%); } }
+@keyframes sm-y      { from { transform: translateY(-50%) scale(.88); } to { transform: translateY(42%) scale(1.08); } }
+/* 絵は左向き。右へ走る半周だけ裏がえす */
+@keyframes sm-muki   { 0% { transform: scaleX(-1); } 50% { transform: none; } }
+@keyframes sm-fune   { from { transform: none; } to { transform: translateX(170%); } }
+@keyframes sm-fuwa   { from { transform: translateY(0); } to { transform: translateY(-9%); } }
+@keyframes sm-ryu    { from { transform: translate(0, 0); } to { transform: translate(14%, 38%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .shima * { animation: none !important; }
+}
