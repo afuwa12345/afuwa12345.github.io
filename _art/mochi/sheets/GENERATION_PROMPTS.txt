@@ -1,0 +1,218 @@
+アフロもちつき　画像生成プロンプト
+内蔵 image_gen ／ 1回につき1枚 ／ 全7回、採用4枚
+基準ファイル　_art/mochi/Codex生成指示_mochi.md、_art/COMMON.md
+参照画像のパスはサイト本体からの相対パス。描き直しで直前の生成画像を使った場合は生成番号で示す。
+各回の「プロンプト原文」以下は、実際に送信した英文。指定寸法への書き出しと確認結果は CHECKS.txt に記載。
+
+==================== 生成01　MOCHI_ICON.png　初稿　見送り ====================
+transparent_background = true
+添付順
+  1. _art/ref/AFRO_MASTER.png
+  2. images/icon/gate.webp
+  3. _art/fukuwarai/sheets/FUKUWARAI_ICON2.png
+  4. _art/daruma/sheets/DARUMA_ICON.png
+
+プロンプト原文
+Use case: logo-brand. Adapt the provided game badge artwork into the new mochi-pounding badge. Make one transparent PNG.
+Image 1 AFRO_MASTER is the character model. Use ONLY アフワ, the leftmost cream mascot with a chocolate afro. Image 2 gate shows the circular series format. Images 3 FUKUWARAI_ICON2 and 4 DARUMA_ICON are the exact lettering, stroke, colour and sticker finish models. Use the red rim of image 3. Replace the entire scene and title. Do not include any old title or other game props.
+
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024. This is a single icon, NOT a grid.
+
+A round game-icon badge sticker, like a mobile game app icon: a warm red outer ring, a thick white rim inside it, and the scene filling the circle. Thick black outlines, bold saturated colours, glossy sticker look, same art style as the attached icon reference.
+
+BACKGROUND outside the circle: transparent (PNG alpha). The badge must be a perfect circle, fully inside the canvas with a small margin, nothing cut off.
+
+TITLE: write the Japanese title アフロもちつき across the bottom of the badge, large and bold, overlapping the lower edge of the circle. Match the attached icon reference exactly: a heavy rounded Japanese gothic face, bright yellow fill, a thick black outline and a white outer outline around that, set on a gentle upward arc, with a soft drop shadow. The characters must be large, evenly spaced and perfectly legible. Spell it EXACTLY as given, with no extra characters and no other text anywhere in the image.
+
+ALL AFRO HORSES: a chibi cartoon horse MASCOT that stands and moves on TWO legs like a person, NOT on four legs. Body plan: an upright rounded body, TWO short arms with simple rounded hands, TWO short legs ending in dark hooves, and a short tuft tail. The head sits on top and is ROUND and flat-faced, with a small soft oval muzzle inside the lower face and two tiny nostril dots; the snout never sticks out forward. The mane is one ENORMOUS round fluffy afro wrapping the whole head, far bigger than the face, drawn as soft overlapping bumps. Two small pointed ears poke out of the afro. Simple black dot eyes. Thick even black outline, flat colours, almost no shading.
+
+NEVER draw it as a four-legged horse, a pony or a foal.
+
+AFUWA (アフワ, the main character): cream / pale ivory body and face, dark chocolate-brown afro and tail, pink round cheek dots, light brown muzzle, with her expression changed for this badge to a joyful open-mouthed shout as in the action brief.
+
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024. This is a single icon, NOT a grid.
+
+A round game-icon badge sticker, like a mobile game app icon: a warm red outer ring, a thick white rim inside it, and the scene filling the circle. Thick black outlines, bold saturated colours, glossy sticker look, same art style as the attached icon references.
+
+Inside the circle: AFUWA the cream afro horse with the dark chocolate-brown afro, seen from the side, swinging a big wooden mochi-pounding mallet (kine) high over her head with both front hooves, mouth open in a cheerful shout, eyes bright and determined. In front of her sits a chunky wooden mortar (usu) with a glossy white lump of pounded rice cake in it, a few small white specks flying up. Behind them, a flat Japanese New Year garden: a red torii shape or a pine branch, a warm gold sky and a couple of gold sparkles.
+
+Her face is normal, correct and happy: both round black eyes level with each other, the soft oval muzzle in its proper place, a wide cheerful smile. The attached character sheet (AFRO_MASTER) is the authoritative model for her colours, her afro and her head shape.
+
+Leave room across the bottom of the circle for the title.
+
+TITLE: write the Japanese title 「アフロもちつき」 across the bottom of the badge, large and bold, OVERLAPPING the lower edge of the circle and sticking out slightly past it. Match the title style of the attached reference badges EXACTLY: a heavy rounded Japanese gothic face, solid bright yellow fill with no gradient, a thick black outline, and a thick white outer outline around that, set on a gentle upward arc, with a soft drop shadow. The seven characters must be large — about 88% of the circle's width — evenly spaced and perfectly legible.
+
+**The title must be exactly 「アフロもちつき」** — seven characters, no more, no fewer — and no other text anywhere in the image. Before you say this is finished, look at the image you made and read the characters back. If any is missing, wrong, or mangled, generate it again.
+
+BACKGROUND outside the circle: transparent (PNG alpha). The badge must be a perfect circle, fully inside the canvas with a small margin, nothing cut off.
+
+Show the motion in right-facing three-quarter view, Afuwa at left and the mortar at right, both small brown front hooves clearly gripping ONE long handle of a Japanese T-shaped wooden kine, the big cylindrical head up above her. Keep both eyes visible and the pose readable as a thumbnail. The only inscription is the single continuous line アフロもちつき (ア + フ + ロ + も + ち + つ + き; render without any punctuation, spaces or plus signs). All seven characters share the same solid lemon yellow. Let the red and white rim, artwork, and title fit entirely within the square with transparent breathing room at every edge.
+
+==================== 生成02　MOCHI_ICON.png　描き直し1回目　採用 ====================
+transparent_background = true
+添付順
+  1. _art/ref/AFRO_MASTER.png
+  2. images/icon/gate.webp
+  3. _art/fukuwarai/sheets/FUKUWARAI_ICON2.png
+  4. _art/daruma/sheets/DARUMA_ICON.png
+
+プロンプト原文
+Use case: logo-brand. Adapt the provided game badge artwork into the new mochi-pounding badge. Make one transparent PNG.
+Image 1 AFRO_MASTER is the character model. Use ONLY アフワ, the leftmost cream mascot with a chocolate afro. Image 2 gate shows the circular series format. Images 3 FUKUWARAI_ICON2 and 4 DARUMA_ICON are the exact lettering, stroke, colour and sticker finish models. Use the red rim of image 3. Replace the entire scene and title. Do not include any old title or other game props.
+
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024. This is a single icon, NOT a grid.
+
+A round game-icon badge sticker, like a mobile game app icon: a warm red outer ring, a thick white rim inside it, and the scene filling the circle. Thick black outlines, bold saturated colours, glossy sticker look, same art style as the attached icon reference.
+
+BACKGROUND outside the circle: transparent (PNG alpha). The badge must be a perfect circle, fully inside the canvas with a small margin, nothing cut off.
+
+TITLE: write the Japanese title アフロもちつき across the bottom of the badge, large and bold, overlapping the lower edge of the circle. Match the attached icon reference exactly: a heavy rounded Japanese gothic face, bright yellow fill, a thick black outline and a white outer outline around that, set on a gentle upward arc, with a soft drop shadow. The characters must be large, evenly spaced and perfectly legible. Spell it EXACTLY as given, with no extra characters and no other text anywhere in the image.
+
+ALL AFRO HORSES: a chibi cartoon horse MASCOT that stands and moves on TWO legs like a person, NOT on four legs. Body plan: an upright rounded body, TWO short arms with simple rounded hands, TWO short legs ending in dark hooves, and a short tuft tail. The head sits on top and is ROUND and flat-faced, with a small soft oval muzzle inside the lower face and two tiny nostril dots; the snout never sticks out forward. The mane is one ENORMOUS round fluffy afro wrapping the whole head, far bigger than the face, drawn as soft overlapping bumps. Two small pointed ears poke out of the afro. Simple black dot eyes. Thick even black outline, flat colours, almost no shading.
+
+NEVER draw it as a four-legged horse, a pony or a foal.
+
+AFUWA (アフワ, the main character): cream / pale ivory body and face, dark chocolate-brown afro and tail, pink round cheek dots, light brown muzzle, with her expression changed for this badge to a joyful open-mouthed shout as in the action brief.
+
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024. This is a single icon, NOT a grid.
+
+A round game-icon badge sticker, like a mobile game app icon: a warm red outer ring, a thick white rim inside it, and the scene filling the circle. Thick black outlines, bold saturated colours, glossy sticker look, same art style as the attached icon references.
+
+Inside the circle: AFUWA the cream afro horse with the dark chocolate-brown afro, seen from the side, swinging a big wooden mochi-pounding mallet (kine) high over her head with both front hooves, mouth open in a cheerful shout, eyes bright and determined. In front of her sits a chunky wooden mortar (usu) with a glossy white lump of pounded rice cake in it, a few small white specks flying up. Behind them, a flat Japanese New Year garden: a red torii shape or a pine branch, a warm gold sky and a couple of gold sparkles.
+
+Her face is normal, correct and happy: both round black eyes level with each other, the soft oval muzzle in its proper place, a wide cheerful smile. The attached character sheet (AFRO_MASTER) is the authoritative model for her colours, her afro and her head shape.
+
+Leave room across the bottom of the circle for the title.
+
+TITLE: write the Japanese title 「アフロもちつき」 across the bottom of the badge, large and bold, OVERLAPPING the lower edge of the circle and sticking out slightly past it. Match the title style of the attached reference badges EXACTLY: a heavy rounded Japanese gothic face, solid bright yellow fill with no gradient, a thick black outline, and a thick white outer outline around that, set on a gentle upward arc, with a soft drop shadow. The seven characters must be large — about 88% of the circle's width — evenly spaced and perfectly legible.
+
+**The title must be exactly 「アフロもちつき」** — seven characters, no more, no fewer — and no other text anywhere in the image. Before you say this is finished, look at the image you made and read the characters back. If any is missing, wrong, or mangled, generate it again.
+
+BACKGROUND outside the circle: transparent (PNG alpha). The badge must be a perfect circle, fully inside the canvas with a small margin, nothing cut off.
+
+Show the motion in right-facing three-quarter view, Afuwa at left and the mortar at right, both small brown front hooves clearly gripping ONE long handle of a Japanese T-shaped wooden kine, the big cylindrical head up above her. Keep both eyes visible and the pose readable as a thumbnail. The only inscription is the single continuous line アフロもちつき (ア + フ + ロ + も + ち + つ + き; render without any punctuation, spaces or plus signs). All seven characters share the same solid lemon yellow. Let the red and white rim, artwork, and title fit entirely within the square with transparent breathing room at every edge.
+
+Composition correction: Reserve a 5% fully transparent safety margin on all four sides. Center a perfectly round red ring of diameter 90% of canvas. Put the wooden cylinder of the mallet at the very top of the scene, across the area ABOVE Afuwa's afro, leaving a little golden sky between wood and hair. Have Afuwa throw her two hands UP above eye level to raise it for a great overhead swing. Show both wide round eyes at the same height, bright and happy. Keep the title on the bottom rim with its entire edge and shadow cleanly visible.
+
+==================== 生成03　MOCHI_AFUWA.png　初稿　見送り ====================
+transparent_background = true
+添付順
+  1. _art/ref/AFRO_MASTER.png
+
+プロンプト原文
+Use case: illustration-story. Adapt the attached AFRO_MASTER sheet to a transparent 2x2 action sprite sheet for the same mascot. Use the first, cream character ONLY. Her right-facing run pose (bottom left in the reference) shows her side view; see her standing example for exact proportions. Give her a wooden mallet instead of any other prop.
+
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024, laid out as a 2x2 grid of FOUR separate poses.
+
+REFERENCE: The attached character sheet (AFRO_MASTER) is the authoritative model and overrides anything written below. Study it first. Copy the character design EXACTLY: the same head shape, the same muzzle, the same eyes, the same body proportions, the same colours, the same line weight. Do NOT invent a new character, do NOT redesign, do NOT "improve" it. If the words below and the sheet disagree, the sheet wins. Do NOT copy the sheet's text, labels or layout.
+
+HEAD SHAPE (people keep getting this wrong): the head is a ROUND flat-faced head seen almost straight on, with the muzzle drawn as a small soft oval INSIDE the lower part of the face. The snout does NOT stick out forward like a real horse's. The enormous afro wraps all the way around that round head.
+
+STYLE: Cute chunky hand-drawn cartoon mascot. Very thick smooth black outlines, flat colors, almost no shading. Simple, friendly, a little goofy. NOT 3D, NOT realistic, NOT detailed, NOT anime.
+
+LAYOUT:
+- Exactly 4 cells, 2 columns x 2 rows, equal size, generous empty space between cells. No borders, no frames.
+- One full-body pose per cell, centered, nothing cut off: the whole afro, both arms, both legs, the tail and the hooves must be fully inside the cell.
+- Same character size in all 4 cells. No strong perspective.
+
+BACKGROUND: Transparent (PNG alpha). No floor, no shadow, no white halo. No text, letters or numbers. Draw ONLY the props and effect marks a pose explicitly allows.
+
+ACTION: Each pose must read instantly at phone size, as a frozen frame of a big cartoon movement: strong lean, fully stretched arms and legs, squash and stretch, plus speed lines or dust puffs where allowed. The face stays simple; the body does the acting.
+
+ALL AFRO HORSES: a chibi cartoon horse MASCOT that stands and moves on TWO legs like a person, NOT on four legs. Body plan: an upright rounded body, TWO short arms with simple rounded hands, TWO short legs ending in dark hooves, and a short tuft tail. The head sits on top and is ROUND and flat-faced, with a small soft oval muzzle inside the lower face and two tiny nostril dots; the snout never sticks out forward. The mane is one ENORMOUS round fluffy afro wrapping the whole head, far bigger than the face, drawn as soft overlapping bumps. Two small pointed ears poke out of the afro. Simple black dot eyes. Thick even black outline, flat colours, almost no shading.
+
+NEVER draw it as a four-legged horse, a pony or a foal.
+
+AFUWA (アフワ, the main character): cream / pale ivory body and face, dark chocolate-brown afro and tail, pink round cheek dots, light brown muzzle, with eyebrows and mouth acting out the four specific expressions below.
+
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024, laid out as a 2x2 grid of FOUR separate poses of THE SAME ONE CHARACTER.
+
+REFERENCE: The attached character sheet (AFRO_MASTER) is the authoritative model and overrides anything written below. Copy the character design EXACTLY: the same round flat-faced head, the small soft oval muzzle inside the lower face, the same eyes, the same colours, the same thick line weight. The snout does NOT stick out forward like a real horse's. Do NOT invent a new character. Do NOT copy the sheet's text, labels or layout.
+
+All four cells show AFUWA standing and seen from the SIDE, facing to the right, a chibi afro horse, cream / pale ivory body, dark chocolate-brown afro, short tuft tail. Whole body in frame, nothing cut off. There is NO mortar and NO rice cake in any cell — only the horse and the mallet she holds.
+
+**THIS IS THE MOST IMPORTANT RULE: all four must be the SAME CHARACTER at EXACTLY the SAME SIZE, standing with her hooves at the SAME HEIGHT in every cell.** These four swap from one to the next during play, so a change in size or foot height makes her jump.
+
+Reading left to right, top row then bottom row:
+1. UP:   holding a big wooden mochi mallet (kine) raised high above her head with both front hooves, body stretched tall, mouth open in a shout, eyes bright.
+2. DOWN: the mallet swung all the way down in front of her, its head low near the ground, her body crouched forward with the effort, eyes squeezed shut, afro bouncing up.
+3. FLIP: the mallet tucked upright under one arm, leaning forward and reaching down and out with her free front hoof, as if quickly turning something over, eyes looking down, a focused little face.
+4. OOPS: she has hit her own hoof — sitting back hard, holding the hurt hoof up in front of her, eyes screwed shut, mouth a wide wobbly O, the mallet dropped and lying beside her, one small sweat drop.
+
+STYLE: Cute chunky hand-drawn cartoon mascot. Very thick smooth black outlines, flat colours, almost no shading. Transparent background (PNG alpha). No floor, no shadow, no base, no white halo, no frame, no speed lines, no text, no letters, no numbers. Nothing but the four horses and their mallets.
+
+Registration for swapping animation frames: imagine four invisible 512x512 panels. All four drawings share the identical character model and scale, including the same afro diameter of about 250 px, the same head-to-body ratio, the same feet anchor at x=205 in each panel and a common ground contact y=470 (42 px blank below the soles in EACH panel). Preserve this baseline across BOTH rows. The poses use the same squat short legs with brown hoof tips and two simple brown mitten-like hooves at the ends of the arms. Nose stays contained inside the round face. Keep her facing right throughout. One traditional all-wood T-shaped Japanese kine per pose, with long narrow handle and thick cylindrical head crossing the handle. In panel 1 the cylinder is high over her hair. In 2 it is at the lower right, just above ground. In 3 keep it upright at her side while the other hand reaches down-right; in 4 lay it on its side on the ground to her right with the sole sweat bead near her cheek. No other props, no writing, fully transparent space between all sprites.
+
+==================== 生成04　MOCHI_AFUWA.png　描き直し1回目　見送り ====================
+transparent_background = true
+添付順
+  1. 生成03の出力（修正対象）
+  2. _art/ref/AFRO_MASTER.png
+
+プロンプト原文
+Use case: precise-object-edit. Image 1 is the transparent 2x2 Afuwa sprite sheet to clean up. Image 2 AFRO_MASTER is only the official design reference for Afuwa, first cream horse. Return exactly one square transparent PNG, 1024x1024. Retain the four poses, proportions, scale, expressions, hooves and wooden mallets of image 1. No text, labels, dividers or shadows.
+
+Required cleanup: completely ERASE ALL detached cartoon lines and marks, leaving perfect alpha in their place. In the upper right erase both arcs above her hair and the three rays to the right of the low mallet. In the lower left erase the chevron rays beside her reaching hoof. In the lower right erase all rays by her hurt hoof, keeping the single blue tear-shaped sweat drop on her face. There should be only five separate silhouettes in the sheet: four horses, and one fallen mallet. No speed, impact, emphasis or motion lines whatsoever.
+
+Keep the four figures in reading order, facing right: overhead grip shouting, crouching with mallet down eyes shut, holding upright mallet under one arm and reaching her free hand low to the right, and finally sitting holding her injured hoof with mallet lying beside her. No rice, no mortar, no added objects. Registration: use invisible equal quadrants. Adjust only the placement of the figures so the bottom of her feet is at 92% of EACH quadrant height, with 8% transparent space below the hooves and the same horizontal location for her back foot in each panel. The two lower sprites need to move slightly down within their cells. Keep the same afro diameter in all four and leave clear space all around each. Transparent PNG alpha.
+
+==================== 生成05　MOCHI_AFUWA.png　描き直し2回目　採用 ====================
+transparent_background = true
+添付順
+  1. 生成04の出力（修正対象）
+  2. _art/ref/AFRO_MASTER.png
+
+プロンプト原文
+Use case: precise-object-edit. Make a positional correction ONLY to image 1, the 2 by 2 transparent PNG sprite sheet. Image 2 AFRO_MASTER supplies only the official identity of the first cream horse. Return one 1024x1024 transparent PNG sheet. Retain exactly the same art, colors, props, full body poses and proportions, in the same quadrants as image 1. Do not add action marks, writing or objects.
+
+Align these sprite frames by the FEET, as follows. In image 1 the feet in the left column are much too far to the right. Move the ENTIRE upper left horse and her raised mallet horizontally LEFT by about 15 percent of its cell width. Move the whole bottom left horse with the upright mallet LEFT by about 10 percent of its cell width. Move the whole top right character with her lowered mallet slightly to the RIGHT. In each row match the horizontal positions of the two feet relative to the start of each panel (back foot at 27%, front foot at 51%). Keep her head and body size unchanged. 
+
+Move BOTH LOWER figures including all their props DOWN by 5 percent of a cell height. The soles on the bottom row need less blank space underneath, just as little as there is below the upper row. Equalize the vertical pitch of the contact points to precisely one half the canvas height. Top two at y=46% and bottom two at y=96% on the whole sheet. Keep the character and mallet entirely inside each cell. No baseline drawing, no guides, no shadows or floor, no frame, no words, no effects. Transparent alpha in all the negative space.
+
+==================== 生成06　MOCHI_USU.png　初稿　採用 ====================
+transparent_background = true
+添付順
+  なし（生成リストの臼の欄に従った）
+
+プロンプト原文
+Use case: illustration-story. Transparent game prop sprite sheet. One image, 1024x1024. Layout: exactly 4 cells, 2 columns x 2 rows, equal size with generous empty transparent space between cells. No borders, no frames. One isolated complete sprite per cell. Same size and view in all mortar cells, no strong perspective. Cute chunky hand-drawn mascot game art, flat saturated colours, very thick smooth black outlines, simple shapes legible on a phone at 150 px, almost no shading, no realism, no 3D.
+
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024, laid out as a 2x2 grid of FOUR separate objects. No horses, no mallets, no hands.
+
+TOP-LEFT, TOP-RIGHT and BOTTOM-LEFT are THREE versions of THE SAME ONE wooden mortar (usu), drawn at EXACTLY the same size, in the same position in its cell, with the bottom of the mortar at exactly the same height in all three cells. Only the rice cake inside it changes. The mortar: a chunky round cartoon mortar carved from warm brown wood, a thick rim, simple wood-grain curves, thick black outlines, flat saturated colours, seen from slightly above and in front.
+
+TOP-LEFT      ROUGH:  the rice inside is a pale lumpy mass, still grainy, uneven.
+TOP-RIGHT     SOFT:   the rice has become a smooth rounded white lump.
+BOTTOM-LEFT   DONE:   a glossy, springy, pure white mochi dome with a soft shine on it, clearly finished.
+
+BOTTOM-RIGHT  SPECKS: a different object — a small scatter of flying white rice-cake specks and crumbs of different sizes, about eight of them, each with a thin dark outline, spread apart from each other. It does not need to match the mortar's size.
+
+STYLE: Cute chunky hand-drawn cartoon. Very thick smooth black outlines, flat saturated colours, one simple highlight, almost no shading. Transparent background (PNG alpha). No ground, no shadow, no base plate, no white halo, no frame, no text, no letters, no numbers, no motion lines, no steam, no exclamation marks. Nothing but the four objects.
+
+Repeat one identical solid carved Japanese wooden usu three times. A low chunky honey-brown wooden stump with a broad, pale golden oval lip, dark recessed interior and subtle vertical wood grain curves. Its bottom is as wide as the rim. The height, width, lip, wood grain, lighting and base of the three mortars must be identical as if stamped from the same sprite. Center each wooden object horizontally in its quadrant, make the width 78% of its quadrant width, with the base at 86% of the local height, and the same amount of clear air below each one. Nothing floats above the rims except the rice itself. Make the three stages unambiguous: at top left lots of visible uneven grains, top right a lower soft and simple smooth white round mass without grain, bottom left a taller puffy glistening white mochi dome with a clean curved gloss highlight. Lower right has ONLY eight individually spaced little irregular white splatters of mochi, with thin dark contours around solid opaque white interiors, not arranged in a regular pattern. Transparency everywhere outside the drawings. No words or signs.
+
+==================== 生成07　MOCHI_BG.png　初稿　採用 ====================
+transparent_background = false
+添付順
+  1. images/bg/jump.webp
+
+プロンプト原文
+Use case: illustration-story. Adapt the attached landscape into a new Japanese New Year garden game background. Recompose it as a vertical portrait with a 2:3 aspect ratio, 1024 pixels wide and 1536 high, opaque and full bleed. Image 1, jump.webp, is the art direction reference: preserve its quiet graphic treatment of dawn, the golden sunlight, softened distant layered hills, silhouettes, subtle gradients and little horizontal clouds, keeping a sense of air and depth. Replace all racecourse elements and the field with the garden described below.
+
+Use the built-in image_gen tool. Generate ONE image at the size given below. This is a single background picture, NOT a grid.
+
+STYLE: Flat vector illustration, same look as the attached background reference: soft flat colour bands, simple silhouette shapes, gentle gradient sky, no outlines on the scenery, calm and a little retro. NOT 3D, NOT photo-real.
+
+RULES: No characters, no text, no letters, no numbers, no logos, no watermark. Nothing important near the edges. Leave the area where the game is played plain and uncluttered so cartoon characters drawn on top stay readable.
+
+Use the built-in image_gen tool. Generate ONE image, 1024x1536 (TALL, portrait), no transparency. This is a single background picture, NOT a grid.
+
+STYLE: Flat vector illustration, same look as the attached background reference: soft flat colour bands, simple silhouette shapes, no outlines on the scenery, calm and a little retro. NOT 3D, NOT photo-real.
+
+A Japanese New Year garden in the morning, seen straight on. A wide flat stone-and-earth yard across the lower half, where the pounding happens. Behind it, a low wooden fence, a pine tree and a plum branch with small red flowers on one side, a stone lantern on the other, and a glimpse of a tiled roof. Along the top, soft hills with a little snow, a big warm gold sunrise sky and a few flat clouds. A thin scatter of New Year decorations at the EDGES only: a small kadomatsu, a red-and-white rope.
+
+**Keep the whole LOWER MIDDLE of the picture plain and empty** — a horse and a mortar stand there and must stay perfectly readable. No objects, no people, no strong shadows there.
+
+No characters, no horses, no mortars, no mallets, no text, no letters, no numbers, no logos, no watermark.
+
+Composition for phone gameplay: dedicate the entire lower 50% to uninterrupted warm, light, packed-earth garden ground with only subtle low-contrast color variation and a few flat stone shapes confined to the far edges. No path, stepping stones, bands of shadow or plants running into the lower center. Arrange traditional garden details as a loose frame at the sides in the upper half, with the low fence in the middle distance. Allow a luminous rising sun to show above the cool distant snowy hills. Clear still winter morning. Quiet graphic shapes with clean edges and restrained colors, no black contour lines, no busy patterns. No UI or borders.
