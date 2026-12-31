@@ -14,6 +14,9 @@
        pv     … PV（YouTube）のURL。入れると再生画面に
                 「PVをみる」が出て、押すと別タブで開く（曲は止まる）。
                 空 '' ならボタンを出さない。まだ出していないPVは空のまま
+       bpm    … 曲の速さ。haku は、はじめの拍の秒。AFRO NIGHT の5頭が
+                これに合わせて踊る。手で書かなくていい。曲を足したら
+                python -X utf8 _art/night/haku.py を1回うごかすと入る
 
    ▼ 曲の足しかた（元のファイルの置き場所）
      デスクトップの AFRO_HORSE_動画/名馬SONG/ の下に、曲ごとの
@@ -33,6 +36,7 @@ var TRACKS = [
     title: '勝った！勝った！立った！',
     artist: '',
     src: 'audio/goldship.m4a',
+    bpm: 143.98, haku: 0.316,
     art: 'images/music/goldship.webp',
     note: '',
     pv: 'https://www.youtube.com/watch?v=0CofJJKYLwE'
@@ -42,6 +46,7 @@ var TRACKS = [
     title: 'Forever Young',
     artist: '',
     src: 'audio/forever-young.m4a',
+    bpm: 147.90, haku: 0.041,
     art: 'images/music/forever-young.webp',
     note: '',
     pv: 'https://www.youtube.com/watch?v=TI_TYTexVns'
@@ -51,6 +56,7 @@ var TRACKS = [
     title: '真夜中のアフロホース',
     artist: '',
     src: 'audio/mayonaka.m4a',
+    bpm: 175.52, haku: 0.046,
     art: 'images/music/mayonaka.webp',
     note: '',
     pv: ''
@@ -60,6 +66,7 @@ var TRACKS = [
     title: 'アーフワフーフー',
     artist: '',
     src: 'audio/aafuwa-fuufuu.m4a',
+    bpm: 150.00, haku: 0.075,
     art: 'images/music/fuufuu.webp',
     note: '',
     pv: ''
@@ -69,6 +76,7 @@ var TRACKS = [
     title: 'アフロホース爆走',
     artist: '',
     src: 'audio/bakusou.m4a',
+    bpm: 169.99, haku: 0.027,
     art: 'images/music/bakusou.webp',
     note: '',
     pv: ''

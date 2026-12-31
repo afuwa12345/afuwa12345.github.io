@@ -189,7 +189,44 @@
   .mu-note { font-size: 11px; color: #7F7299; margin-top: 7px; line-height: 1.8; }
 
   /* 音に合わせて動くバー */
-  .mu-viz { display: block; width: 100%; height: 54px; margin: 12px 0 2px; }
+  /* ステージのおくの壁で動く。5頭のうしろ */
+  .mu-viz { position: absolute; left: 0; bottom: 38%; width: 100%; height: 30%; opacity: .75; }
+
+  /* ===== AFRO NIGHT ===== */
+  .nt {
+    position: relative; overflow: hidden; margin: 14px -18px 8px;
+    aspect-ratio: 2 / 1; background: #1C0B38 url(images/night/stage.webp) 50% 30% / cover;
+  }
+  .nt-ko {
+    position: absolute; left: var(--x); bottom: 7%; width: 21%; margin-left: -10.5%;
+    aspect-ratio: 1 / 1; background-size: 400% 100%; background-repeat: no-repeat;
+    transform-origin: 50% 100%; will-change: transform;
+  }
+  .nt-mannaka { width: 26%; margin-left: -13%; bottom: 2%; z-index: 1; }
+  .nt-hikari {
+    --iro: 255,90,200; position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(60% 90% at 50% 100%, rgba(var(--iro),.75), rgba(var(--iro),0) 100%);
+    mix-blend-mode: screen;
+  }
+  /* 再生画面が、たてに短いスマホからはみ出さないようにする。
+     ジャケットのぶんで調整する（ほかは高さが決まっているので）。
+     dvh は、アドレスバーが出ているときの本当の高さ */
+  .mu-pop .mu-stage { max-width: clamp(120px, calc(94vh - 505px), 268px); }
+  .mu-pop .mu-stage { max-width: clamp(120px, calc(94dvh - 505px), 268px); }
+  @media (max-width: 420px) {
+    .mu-pop .mu-stage { max-width: clamp(120px, calc(94vh - 505px), 228px); }
+    .mu-pop .mu-stage { max-width: clamp(120px, calc(94dvh - 505px), 228px); }
+  }
+  .mu-pop .mu-pop-card { max-height: 94vh; max-height: 94dvh; }
+  @media (max-height: 720px) {
+    .nt { aspect-ratio: 5 / 2; margin-top: 8px; }
+    .nt-ko { width: 19%; margin-left: -9.5%; }
+    .nt-mannaka { width: 23%; margin-left: -11.5%; }
+    .mu-pop .mu-meta { padding-top: 12px; }
+  }
+  /* 止まっている間は、明かりを落としておく */
+  .nt-yami { position: absolute; inset: 0; z-index: 2; background: rgba(12,6,26,.62); transition: opacity .5s; }
+  .nt.is-on .nt-yami { opacity: 0; }
 
   /* 送り（つまみを動かせる） */
   .mu-seekrow { display: flex; align-items: center; gap: 10px; padding: 2px 2px 0; }
@@ -670,7 +707,17 @@
           <div class="mu-note" id="muNote"></div>
         </div>
 
-        <canvas class="mu-viz" id="muViz" aria-hidden="true"></canvas>
+        <!-- AFRO NIGHT。曲を流すと明かりがついて、5頭が拍に合わせて踊る（js/afro-night.js） -->
+        <div class="nt" id="muNight" aria-hidden="true">
+          <canvas class="mu-viz" id="muViz"></canvas>
+          <div class="nt-hikari"></div>
+          <div class="nt-ko" style="--x:10%;background-image:url(images/night/afuwa.webp)"></div>
+          <div class="nt-ko" style="--x:30%;background-image:url(images/night/buruma.webp)"></div>
+          <div class="nt-ko nt-mannaka" style="--x:50%;background-image:url(images/night/ginma.webp)"></div>
+          <div class="nt-ko" style="--x:70%;background-image:url(images/night/chafuwa.webp)"></div>
+          <div class="nt-ko" style="--x:90%;background-image:url(images/night/kurofuwa.webp)"></div>
+          <div class="nt-yami"></div>
+        </div>
 
         <div class="mu-seekrow">
           <span class="mu-t" id="muCur">0:00</span>
@@ -725,6 +772,7 @@
 <script src="js/afro-music.js"></script>
 <script src="js/afro-lyrics.js"></script>
 <script src="js/afro-ui.js"></script>
+<script src="js/afro-night.js"></script>
 <script src="js/music.js"></script>
 <script src="js/afro-rise.js"></script>
 </body>

@@ -280,6 +280,7 @@
     el.note.textContent = t.note || '';
     kashi(t);
     pv(t);
+    if (window.AFRO_NIGHT) { window.AFRO_NIGHT.kyoku(t); }
     el.seek.value = 0;
     el.seek.style.setProperty('--p', '0%');
     el.cur.textContent = '0:00';
@@ -417,6 +418,7 @@
   function sugata(nagareteru) {
     el.now.classList.toggle('is-play', nagareteru);
     list.classList.toggle('mu-now-playing', nagareteru);
+    odori(nagareteru);
     var michi = el.icon.querySelector('path');
     if (michi) { michi.setAttribute('d', nagareteru ? ICON_STOP : ICON_PLAY); }
     el.play.setAttribute('aria-label', nagareteru ? '一時停止' : '再生');
@@ -426,6 +428,11 @@
 
   /* ---------- 再生画面（ポップ）の出し入れ ----------
      とじても音は止めない。下の小さい帯から、またひらける。 */
+
+  /* AFRO NIGHT（js/afro-night.js）。画面をとじている間は踊らせない（電池のむだ） */
+  function odori(nagareteru) {
+    if (window.AFRO_NIGHT) { window.AFRO_NIGHT.nagareru(nagareteru && aita); }
+  }
 
   var aita = false;
   var modorisaki = 0;   /* ポップを出したときの、ページの位置 */
@@ -454,6 +461,7 @@
     if (aita) { return; }
     aita = true;
     el.pop.hidden = false;
+    odori(!el.audio.paused);
     tometeoku();
     /* hidden を外したそのフレームで class を足すと、せり上がりが出ない */
     requestAnimationFrame(function () {
@@ -476,7 +484,7 @@
 
     var owari = function () {
       el.card.removeEventListener('transitionend', owari);
-      if (!aita) { el.pop.hidden = true; }
+      if (!aita) { el.pop.hidden = true; odori(false); }
     };
     el.card.addEventListener('transitionend', owari);
     setTimeout(owari, 430);  /* transitionend が来ない端末のため */
