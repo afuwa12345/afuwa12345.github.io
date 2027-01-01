@@ -1,0 +1,212 @@
+﻿# アフロこままわし　画像生成プロンプト
+
+内蔵の image_gen で下記の順に1枚ずつ生成。参照画像のパスはサイト本体からの相対パスです。
+
+## 1. KOMA_ICON.png
+
+1. `_art/ref/AFRO_MASTER.png`
+2. `_art/hanetsuki/sheets/HANE_ICON.png`
+3. `_art/kakizome/sheets/KAKI_ICON.png`
+4. `images/icon/gate.webp`
+
+`transparent_background = true`
+
+```text
+Adapt the attached Hanetsuki and Kakizome badges into their new sister game sticker. Keep the same red circular frame, white inner rim, black ink strokes, flat cream AFUWA, and chunky yellow outlined title treatment. Replace all content and lettering with the scene and exact title below. Image 1 AFRO_MASTER is the authoritative character sheet: ONLY the brown-haired cream アフワ, front-facing. Images 2 and 3 are the exact style reference badges, including for the typography. Image 4 gate is a secondary composition reference only (ignore its lettering, palette and character). 
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024. This is a single icon, NOT a grid.
+
+A round game-icon badge sticker, like a mobile game app icon: a warm red outer ring, a thick white rim inside it, and the scene filling the circle. Thick black outlines, bold saturated colours, glossy sticker look, same art style as the attached icon references.
+
+Inside the circle: AFUWA the cream afro horse with the dark chocolate-brown afro, crouching low on two legs, one hoof just released a spinning top (koma) onto the ground, the winding string still trailing from her other hoof. Her mouth is open in an excited shout, eyes bright and wide. The wooden spinning top is below and in front of her, tilted and spinning fast, drawn with curved white speed arcs around it and a small puff of dust at its tip. The top is a classic Japanese wooden koma: a squat cone with a metal tip, painted in concentric rings of red, cream and dark blue. Behind her, a warm wooden floor and a paper shoji screen. A couple of gold sparkles.
+
+Her face is normal, correct and happy: both round black eyes level with each other, the soft oval muzzle in its proper place, a wide cheerful open-mouthed smile. The attached character sheet (AFRO_MASTER) is the authoritative model. The snout must NOT stick out forward like a real horse's.
+
+Leave room across the bottom of the circle for the title.
+
+TITLE: write the Japanese title exactly as these eight characters: アフロこままわし
+across the bottom of the badge, large and bold, OVERLAPPING the lower edge of the circle and sticking out slightly past it. Match the title style of the attached reference badges EXACTLY: a heavy rounded Japanese gothic face, solid bright yellow fill with no gradient, a thick black outline, and a thick white outer outline around that, set on a gentle upward arc, with a soft drop shadow. The characters must be large - about 90% of the circle's width - evenly spaced and perfectly legible.
+
+The title must be exactly アフロこままわし - eight characters, no more, no fewer - and no other text anywhere in the image. Before you say this is finished, look at the image you made and read the characters back. If any is missing, wrong, or mangled, generate it again.
+
+BACKGROUND outside the circle: transparent (PNG alpha). The badge must be a perfect circle, fully inside the canvas with a small margin, nothing cut off.
+
+ALL AFRO HORSES: a chibi cartoon horse MASCOT that stands and moves on TWO legs like a person, NOT on four legs. Body plan: an upright rounded body, TWO short arms with simple rounded hands, TWO short legs ending in dark hooves, and a short tuft tail. The head sits on top and is ROUND and flat-faced, with a small soft oval muzzle inside the lower face and two tiny nostril dots; the snout never sticks out forward. The mane is one ENORMOUS round fluffy afro wrapping the whole head, far bigger than the face, drawn as soft overlapping bumps. Two small pointed ears poke out of the afro. Simple black dot eyes. Thick even black outline, flat colours, almost no shading.
+
+NEVER draw it as a four-legged horse, a pony or a foal.
+
+Keep the new game scene readable as a tiny icon. AFUWA's joyful face is fully frontal like image 3, with pink cheek dots, pale ivory skin, chocolate afro and a flat tan oval inside the face with two tiny dots for nostrils. Pose her low just behind the top, with an unfurling red cord. The squat top is clearly visible above the title. No duplicate objects.
+Typeset ONLY 「アフロこままわし」 without the corner quotes. One line. Check by position: 1 ア, 2 フ, 3 ロ, 4 こ, 5 ま, 6 ま, 7 わ, 8 し. There are TWO consecutive identical hiragana ま glyphs. Keep each one completely distinct. Print: アフロこままわし
+```
+
+## 2. KOMA_AFUWA.png
+
+1. `_art/ref/AFRO_MASTER.png`
+2. `_art/koma/sheets/KOMA_ICON.png`
+
+`transparent_background = true`
+
+```text
+Adapt ONLY the AFUWA character from these two reference artworks for a transparent 2x2 game sprite sheet. Reference 1 = AFRO_MASTER model, only the first brown-afro cream character. Reference 2 = KOMA_ICON, the finished icon from this game. Take that icon's exact flat frontal face, ears, centered oval, cheek dots, afro, hooves, fur colors, toy and red cord, changing poses and expressions as specified below. Remove all type, badge, room and floor.
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024, laid out as a 2x2 grid of FOUR separate poses of THE SAME ONE CHARACTER.
+
+REFERENCE: The attached character sheet (AFRO_MASTER) is the authoritative model and overrides anything written below. Copy the character design EXACTLY: the same round flat-faced head, the small soft oval muzzle inside the lower face, two large round eyes, the same colours, the same thick line weight. The snout does NOT stick out forward like a real horse's.
+
+THE CHARACTER: AFUWA, a small cream-coloured horse standing on two legs, with a huge round dark chocolate-brown afro. Chibi proportions, big head, short body. Seen from a three-quarter view, turned slightly to the left, with her face toward the viewer so her expression is always readable. She wears nothing special - she is just herself.
+
+THE FOUR CELLS, left to right, top row then bottom row:
+
+1. TOP-LEFT - WINDING. Standing upright, holding a squat wooden spinning top in one hoof and winding a red string around it with the other. Looking down at her hooves, tongue poking out in concentration, brow furrowed slightly. Calm, careful.
+
+2. TOP-RIGHT - THROWING. Crouched low, one arm sweeping forward and down in a big throwing motion, the red string snapping out behind. Mouth wide open in a shout, eyes squeezed with effort. Dynamic, leaning forward.
+
+3. BOTTOM-LEFT - WATCHING. Standing upright, both hooves clasped together in front of her chest, leaning forward slightly, watching something on the ground below with wide hopeful eyes and a small open-mouthed smile. Tense, excited.
+
+4. BOTTOM-RIGHT - DISAPPOINTED. Slumped, shoulders dropped, both arms hanging loose, head tipped forward, eyes closed into downward curves, mouth a small flat wobble. A single small sweat-drop by her head. Deflated but cute, not sad enough to be upsetting.
+
+CRITICAL LAYOUT RULES:
+- All four poses must be the SAME CHARACTER at the SAME SCALE. Her head must be the same size in all four cells.
+- **The ground line must be identical in all four cells.** Her feet (or her lowest point when crouching) must sit at the SAME height from the bottom of each cell. Do not let one pose float higher than another.
+- Each pose must be fully inside its own quarter of the image, with clear empty space around it. Nothing may touch or cross into a neighbouring cell.
+- Do NOT draw the grid lines, frames, borders, numbers, labels or any text.
+- BACKGROUND: fully transparent (PNG alpha) everywhere, including between and behind the characters. No ground shadow, no floor, no colour wash.
+
+HIGHEST PRIORITY: in all FOUR poses even throwing, her round symmetrical face is seen straight from the front, looking toward us. The body may turn to the left but the head stays facing the camera with both cheeks and BOTH ears equally visible, never a side view. Even looking down, only the pupils shift. The tan mouth area is a flat, small horizontal oval drawn ON the bottom of the cream face, centered under both eyes. It stays within the round silhouette. If you find yourself drawing a profile with a nose sticking out, you have it wrong - turn her head more towards the viewer and flatten the face.
+
+ALL AFRO HORSES: a chibi cartoon horse MASCOT that stands and moves on TWO legs like a person, NOT on four legs. Body plan: an upright rounded body, TWO short arms with simple rounded hands, TWO short legs ending in dark hooves, and a short tuft tail. The head sits on top and is ROUND and flat-faced, with a small soft oval muzzle inside the lower face and two tiny nostril dots; the snout never sticks out forward. The mane is one ENORMOUS round fluffy afro wrapping the whole head, far bigger than the face, drawn as soft overlapping bumps. Two small pointed ears poke out of the afro. Simple black dot eyes. Thick even black outline, flat colours, almost no shading.
+
+NEVER draw it as a four-legged horse, a pony or a foal.
+STYLE: Cute chunky hand-drawn cartoon mascot. Very thick smooth black outlines, flat colors, almost no shading. Simple, friendly, a little goofy. NOT 3D, NOT realistic, NOT detailed, NOT anime. Cream / pale ivory skin, dark brown simple rounded hand hooves and flat brown foot hooves, little brown tail, two pink cheeks. Keep the head scale and line thickness IDENTICAL everywhere. Use the icon's same short wooden peg, squat red/cream/navy concentric-striped body and silver point on the single koma in cell 1. In cell 2 the red cord whips back in a curve, NO spinning top, one arm low toward the viewer, weight down, knees bent wide. No top or cord in bottom row.
+Registration: EACH 512 by 512 cell has a bottom inset of exactly 32 pixels. Plant soles of both feet on the SAME invisible baseline y=480 locally, at y=480 for upper pair and y=992 for lower pair. For the crouch add headroom above, keep the feet down and the head the SAME width. All four have clear transparent margins top, bottom and sides; separate alpha silhouettes. No lines, captions or decoration.
+```
+
+## 3. KOMA_TOP.png
+
+1. `_art/koma/sheets/KOMA_ICON.png`
+2. `_art/koma/sheets/KOMA_AFUWA.png`
+3. `_art/ref/AFRO_MASTER.png`
+
+`transparent_background = true`
+
+```text
+Extract and adapt only the striped toy spinning top in the attached KOMA_ICON into its transparent four-frame game animation model sheet. Image 1 is the game icon which defines the top's design. Image 2 is the previous AFUWA sprite sheet showing the same top in the upper left character's hooves. Image 3 (AFRO_MASTER) is only for ink line quality. Omit every character and other prop, all titles, backdrop and badge.
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024, laid out as a 2x2 grid of FOUR separate objects.
+
+All four are THE SAME wooden Japanese spinning top (koma) in four different states. It is a squat cone: a wide flat-ish top surface painted in concentric rings of deep red, cream and dark navy, tapering down to a short polished metal tip. Thick black outlines, bold flat saturated colours, glossy sticker look, no gradients.
+
+Seen from slightly ABOVE and in front - a three-quarter overhead view, so you can see both the painted top surface and a little of the side. This is important: the game looks down at the floor.
+
+THE FOUR CELLS, left to right, top row then bottom row:
+
+1. TOP-LEFT - STILL. The top standing upright and motionless, perfectly vertical, resting on its tip. Crisp and clean, no motion lines.
+
+2. TOP-RIGHT - SPINNING FAST. The same top, upright, with the painted rings blurred into smooth bands of colour, three or four curved white speed arcs around its middle, and a small white puff of dust at the tip. It should read as spinning hard.
+
+3. BOTTOM-LEFT - WOBBLING. The same top leaning over to one side at about 25 degrees, one curved white arc trailing it, the rings only slightly blurred, and a small wobble line under the tip. It should read as about to fall.
+
+4. BOTTOM-RIGHT - GOLDEN. The same shape, but entirely polished gold with bright highlights and darker gold rings, upright and spinning, with white speed arcs and several gold sparkles around it. The special version.
+
+CRITICAL LAYOUT RULES:
+- All four must be the SAME top at the SAME SCALE and the SAME viewing angle. Only the lean and the motion change.
+- Each object must be fully inside its own quarter, with clear empty space around it. Nothing may touch or cross into a neighbouring cell.
+- Do NOT draw the grid lines, frames, borders, numbers, labels or any text.
+- BACKGROUND: fully transparent (PNG alpha) everywhere. No shadow, no floor.
+
+Precision animation registration is essential. Think of four copies of ONE master cutout. Match the icon's exact design: one short straight light-wood cylindrical peg on the top, dark outline, red center around peg, then a dark navy-blue concentric band, then an ivory band then a bright red outer band and rim. Red shoulder, ivory stripe, navy base cone, silver metal tip. Crisp near-black outline like the icon. Keep the entire toy opaque, including the cream bands. No cord here.
+Use one locked orthographic camera slightly above, identical in all four frames. Make an identical ellipse for the rim of each top, height about 46% of width; all FOUR top bodies have an identical diameter about 320 pixels, 62% of each cell's width, including the one without effects. Center the toy in each cell. Leave room around the model in EVERY view even in cell 1. The tilted one in cell 3 is the same projected sprite tilted by 25 degrees counterclockwise in the picture plane, keeping the exact same ellipse aspect, size, peg and tip; do not enlarge it. Cell 4 is the exact same upright cutout painted in gold. Do not shrink the tops to fit their effect marks. Pure white short tapered swooshes should float outside the silhouette, clear of other cells. Nothing else.
+```
+
+## 4. KOMA_ITEM.png
+
+1. `_art/koma/sheets/KOMA_ICON.png`
+2. `_art/koma/sheets/KOMA_TOP.png`
+3. `_art/ref/AFRO_MASTER.png`
+
+`transparent_background = true`
+
+```text
+Adapt the game art in the attached references into one FOUR-OBJECT effects sprite sheet. Reference image 1 KOMA_ICON provides the red winding cord, glossy style and yellow star color; image 2 KOMA_TOP provides the exact gold and dust palette and smooth outline; image 3 AFRO_MASTER is only for line style. Use the art style only. Remove all lettering, frames, horses, tops and settings. Only the four isolated items below belong on this sheet.
+Use the built-in image_gen tool. Generate ONE square image, 1024x1024, laid out as a 2x2 grid of FOUR separate objects. Thick black outlines, bold flat saturated colours, glossy sticker look, no gradients.
+
+THE FOUR CELLS, left to right, top row then bottom row:
+
+1. TOP-LEFT - GOLD RING. A flat golden hoop lying on the ground, drawn as a squashed ellipse seen from above at a shallow angle, thick and bright, with a few gold sparkles around it. It is a target the player steers the top through.
+
+2. TOP-RIGHT - RING OF DUST. A ring-shaped puff of pale grey-white dust, drawn as a squashed ellipse seen from above, soft and billowy with rounded lobes, slightly transparent at the edges. Used where the top scrapes the floor.
+
+3. BOTTOM-LEFT - SPARK BURST. A bright burst for the moment the top is nudged: a chunky eight-pointed star of warm yellow with a white centre and a thin black outline, with three or four short motion dashes flying off it.
+
+4. BOTTOM-RIGHT - RED STRING. A length of red winding cord, coiled into a loose open spiral with one end trailing free and a small wooden toggle on that end. Seen flat, from above.
+
+CRITICAL LAYOUT RULES:
+- Each object must be fully inside its own quarter, with clear empty space around it. Nothing may touch or cross into a neighbouring cell.
+- Fill its own cell generously - do not draw tiny objects floating in a large empty square.
+- Do NOT draw the grid lines, frames, borders, numbers, labels or any text.
+- BACKGROUND: fully transparent (PNG alpha) everywhere. No shadow, no floor.
+
+Fill about 78-84% of the width of each quadrant. Center the four objects at 25% / 75% x and y positions. Both elliptical rings in the upper row are hollow and have completely TRANSPARENT open centers. Keep the band of dust readable as pale opaque white scalloped cloud puffs with soft grey undersides, short thin dark outlines, translucent wisps and transparent void in the middle. The golden hoop has a continuous smooth edge and a few small diamond gleams. The lower left spark is ONE clean eight-ray cartoon impact with four long cardinal points and four shorter diagonal points, a crisp white core, yellow body, thin black contour, and four small detached dashes. The lower right is a vivid red slightly thick round cord like the icon's cord with a simple smooth black outline; two loose spiral turns with empty spaces between them, one free trailing tip attached to a little light-wood cylindrical toggle. Keep everything fully inside its quarter. No glow or cast shadows.
+```
+
+## 5. KOMA_BG.png
+
+1. `_art/koma/sheets/KOMA_ICON.png`
+2. `images/bg/jump.webp`
+3. `_art/ref/AFRO_MASTER.png`
+4. `_art/koma/sheets/KOMA_ITEM.png`
+
+`transparent_background = false`
+
+```text
+Adapt the warm floor and shoji from the attached first illustration, KOMA_ICON, into a full-bleed VERTICAL portrait Japanese room game background, 2:3. Remove the entire badge, lettering, mascot, top, effects, sparkles and action. Only the room and its specified edge props remain. Image 2 jump is a landscape game background for its flat restrained graphic style and open play space only; no outdoors. Image 3 AFRO_MASTER is only for the series' line style; NO characters, labels, or text. Image 4 KOMA_ITEM is the reference for just the coiled red cord and wood toggle in the bottom-right quadrant; draw it small at the very bottom edge of the room.
+Use the built-in image_gen tool. Generate ONE image, 1024x1536, portrait orientation. This is a single background illustration, NOT a grid.
+
+A traditional Japanese room floor seen from above and slightly in front, in the same flat, bold, thick-outlined picture-book style as the other backgrounds: a wide expanse of warm honey-coloured wooden floorboards running up the image, their seams drawn as clean dark lines converging very gently toward the top.
+
+THE MIDDLE OF THE IMAGE MUST BE PLAIN. The spinning top moves around the centre, so keep the middle 70% of the picture an even, uncluttered wooden floor with no furniture, no patterns, no objects and no strong shading. Gentle, almost flat lighting.
+
+Decoration only around the edges:
+- Across the TOP: a pale cream paper shoji screen with a dark lattice, and below it a low step up to it. A small potted pine in one corner.
+- Down the LEFT and RIGHT edges: a narrow dark wooden threshold beam, and on one side a folded cushion and a stacked pair of tangerines on a tray.
+- Across the BOTTOM: the near edge of the floor and a strip of dark shadow, with a coiled red string and a small cloth bag resting there.
+
+Warm New Year daylight. No people, no animals, no characters, no text anywhere.
+
+Layout: use a high overhead viewpoint looking down at the floor. Portrait mobile gameplay scene from edge to edge, one continuous room, near-symmetrical, screen at the far end. Foreshortened shoji lattice and low threshold in ONLY the top 12% of image height, a miniature potted pine tucked at the upper left. Floor extends from there all the way down to the bottom 8%. Left and right slim threshold strips in outermost 4% of width. Place the folded cushion and tray of two stacked mandarins snugly together right at the far right edge, leaving the playing space clear. Small tied cloth pouch and the coiled red cord on the near dark sill at the bottom. Keep all props modest in scale.
+Clear middle: empty honey maple floor, broad clean simple vertical planks with thin, quiet warm brown seams and almost no wood texture. The few long lines of the planks converge only very gently in the distance, without horizontal breaks. All props must stay out of the large central play area. Use even warm, soft flat colour bands, minimal cel shadows, easy-to-read children's game illustration like the floor behind the icon character. No cast lattice shadows, no spotlight, no speed lines, no round arena, no mats, no human or animal figures, no symbols, no text, no border, no white margins. Opaque portrait art to all four corners.
+```
+
+========================================================
+アフロこままわし　生成の記録（Claude が書き足した分）
+========================================================
+
+■ 1回だけ。5枚とも一発で通った（描き直しなし）
+  codex exec --skip-git-repo-check --sandbox workspace-write
+    -i _art/ref/AFRO_MASTER.png
+    -i _art/hanetsuki/sheets/HANE_ICON.png   （題字の書体のお手本）
+    -i _art/kakizome/sheets/KAKI_ICON.png    （同上）
+  プロンプトの中身は _art/koma/Codex生成指示_koma.md のとおり。
+
+■ はねつきに続いて2回つづけて一発。効いているのはこの3つ
+
+  1. **先まわりして釘を刺す。** 頼むときの前書きに
+     「キャラの4コマで鼻先が前に出る失敗を3回つづけています。
+       そこだけは念入りに見てください」と書いた。
+
+  2. **「だめ」だけでなく「どう直すか」を英文にも入れる。**
+     "If you find yourself drawing a profile with a nose sticking out,
+      you have it wrong - turn her head more towards the viewer and
+      flatten the face."
+
+  3. **1枚目のアイコンを、2枚目以降の参照画像にさせる。**
+     「自分が描いたアイコンの顔が、いちばん確実なお手本になります」と
+     頼むと、Codex が自分で添付してくれる。これで3作つづけて顔が崩れていない。
+
+■ 受け取ったあとに確かめたこと（Claude が目で見た）
+
+  - 題字「アフロこままわし」8文字、誤字・欠字なし
+  - アフワ4コマ、4つとも顔がこちらを向いていて鼻先は出ていない
+  - 独楽4つ、同じ形・同じ角度で、傾きと回転の表現だけが違う
+  - 背景のまん中はほぼ無地。独楽の通り道に物がかかっていない
+  - 1〜4枚目は透過あり、背景は 1024x1536 の不透過
+
+  ※ 足もとの高さと独楽の大きさは、cut.py で実測して合わせる。
+    Codex の自己申告（「Y座標479pxで統一」）は、まだ確かめていない。
