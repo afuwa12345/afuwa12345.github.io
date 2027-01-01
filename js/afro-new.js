@@ -22,6 +22,13 @@ var NEWS = [
   },
   {
     "kind": "曲",
+    "title": "福が来た！",
+    "href": "music",
+    "pic": "images/music/fukukitaru.webp",
+    "date": "2027-01-01"
+  },
+  {
+    "kind": "曲",
     "title": "アフロ天下取れ",
     "href": "music",
     "pic": "images/music/tenkatore.webp",
@@ -39,13 +46,6 @@ var NEWS = [
     "title": "誕生馬366",
     "href": "https://www.amazon.co.jp/dp/B0HY6JZJZB",
     "pic": "images/kyouuma/hon-icon.webp",
-    "date": "2026-12-30"
-  },
-  {
-    "kind": "マンガ",
-    "title": "第32話　チャフワがいない。",
-    "href": "comic",
-    "pic": "images/comic/32.webp",
     "date": "2026-12-30"
   }
 ];
