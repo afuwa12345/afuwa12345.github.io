@@ -70,6 +70,15 @@
   var kurikaesi = false;
   var tsumami = false;   // 送りのつまみを押している間
   var rows = [];
+  var byosu = [];        // 曲の長さ（秒）。読めた分だけ
+
+  /* いま、どのならびで流しているか。
+       all   … 曲の一覧ぜんぶ
+       mine  … マイプレイリスト
+       okuri … URLで送られてきたリスト（okurareta に写してある） */
+  var moto = 'all';
+  var okurareta = { name: '', ids: [] };
+  var basho = 0;         // そのならびの何番めか
 
   /* ---- 曲をまるごと手元に置く ----
      Cloudflare が「途中から配る」(Range) に対応していないので、
@@ -131,6 +140,11 @@
         +      '<span class="mu-rowby">' + e(by(t)) + '</span>'
         +    '</span>'
         +  '</button>'
+        /* ボタンの中にボタンは置けないので、札のとなりに重ねる */
+        +  '<button type="button" class="mu-add" data-a="' + i + '" aria-pressed="false"><i>'
+        +    '<svg class="tasu" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+        +    '<svg class="ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+        +  '</i></button>'
         +  '</li>';
     }
     list.innerHTML = h;
@@ -142,8 +156,9 @@
     rows.forEach(function (r) {
       r.addEventListener('click', function () {
         var i = Number(r.getAttribute('data-i'));
+        moto = 'all';              /* 一覧からえらんだら、次も一覧の順 */
         /* 同じ曲をもう一度おしたら、止めずに再生画面をひらく */
-        if (i === ima) { hiraku(); } else { erabu(i, true); }
+        if (i === ima) { ichiwo(); hiraku(); } else { erabu(i, true); }
       });
     });
   }
@@ -156,6 +171,8 @@
       a.addEventListener('loadedmetadata', function () {
         var span = list.querySelector('[data-t="' + i + '"]');
         if (span) { span.textContent = jikan(a.duration); }
+        byosu[i] = a.duration;
+        plHyoji();
       });
       a.src = t.src;
     });
@@ -278,7 +295,6 @@
     el.art.src = art(t);
     el.art.alt = t.title + ' のジャケット';
     el.name.textContent = t.title;
-    el.by.textContent = by(t);
     el.note.textContent = t.note || '';
     kashi(t);
     pv(t);
@@ -296,6 +312,8 @@
     document.body.classList.add('has-mini');
 
     rows.forEach(function (r, n) { r.classList.toggle('is-on', n === i); });
+    ichiwo();
+    plHyoji();
     shirase(t);
 
     if (sugu) { if (!shizuka) { hiraku(); } narasu(); }
@@ -310,22 +328,45 @@
 
   function kiru() { el.audio.pause(); }
 
+  /* いまのならび（曲の番号の列）。リストが空なら、一覧ぜんぶ */
+  function narabi() {
+    var ids = (moto === 'mine') ? mine.ids : (moto === 'okuri') ? okurareta.ids : [];
+    if (!ids.length) { return tracks.map(function (t, i) { return i; }); }
+    return ids.map(bango);
+  }
+
+  /* 何番めかを数えなおして、再生画面の曲名の下に出す。
+     流している曲がリストからぬかれたら、basho は前のまま残しておく */
+  function ichiwo() {
+    if (ima < 0) { return; }
+    var n = narabi(), i = n.indexOf(ima), moji = by(tracks[ima]);
+    if (i >= 0) { basho = i; }
+    if (moto !== 'all') {
+      moji = ((moto === 'mine') ? (mine.name || KARI) : (okurareta.name || '送られてきたリスト'))
+           + (i >= 0 ? '　' + (i + 1) + ' / ' + n.length : '');
+    }
+    el.by.textContent = moji;
+  }
+
+  /* ならびの中で、となりの曲。はしまで来たら反対のはしへ */
+  function tonari(muki) {
+    var n = narabi(), i = n.indexOf(ima);
+    /* ぬかれた曲の次は、その場所に詰まってきた曲 */
+    if (i < 0) { i = (muki > 0) ? basho - 1 : basho; }
+    return n[(i + muki + n.length) % n.length];
+  }
+
   /* 次の曲へ。最後の曲の次は、1曲目にもどる */
   function tsugi(temotode) {
-    if (random && tracks.length > 1) {
-      var n = ima;
-      while (n === ima) { n = Math.floor(Math.random() * tracks.length); }
-      erabu(n, true, !temotode);
-      return;
-    }
-    erabu((ima + 1) % tracks.length, true, !temotode);
+    var hoka = narabi().filter(function (i) { return i !== ima; });
+    var n = (random && hoka.length) ? hoka[Math.floor(Math.random() * hoka.length)] : tonari(1);
+    erabu(n, true, !temotode);
   }
 
   function mae() {
     /* 3秒より後なら、まず頭にもどす（よくある動き） */
     if (el.audio.currentTime > 3) { el.audio.currentTime = 0; return; }
-    if (ima - 1 >= 0) { erabu(ima - 1, true); }
-    else { erabu(tracks.length - 1, true); }
+    erabu(tonari(-1), true);
   }
 
   /* スマホのロック画面にも曲名を出す */
@@ -493,8 +534,9 @@
 
   /* 下にはらってとじる。つまみだけでなく、カードのどこからでも。
      ただし中身を上までスクロールしているときだけ。でないと、
-     ふつうに中を下へスクロールできなくなる。操作は指だけ */
-  (function () {
+     ふつうに中を下へスクロールできなくなる。操作は指だけ。
+     再生画面と、プレイリストの画面の両方で使う */
+  function harau(pop, card, aiteru, toji) {
     var hajimeY = 0, hajimeX = 0, saigoY = 0;
     var oshiteru = false, kimatta = false, ue = false;
 
@@ -507,13 +549,14 @@
     }
 
     function sawaru(ev) {
-      if (!aita) { return; }
-      if (naka(ev, '.mu-seek')) { return; }   /* 送りのつまみの上では拾わない */
+      if (!aiteru()) { return; }
+      /* 送りのつまみ、並べかえのつまみ、名前を書くところでは拾わない */
+      if (naka(ev, '.mu-seek, .pl-tsumami, input')) { return; }
       oshiteru = true; kimatta = false;
       hajimeY = saigoY = yy(ev);
       hajimeX = xx(ev);
       /* つまみからなら、いつでも。それ以外は いちばん上にいるときだけ */
-      ue = naka(ev, '.mu-grab') || el.card.scrollTop <= 0;
+      ue = naka(ev, '.mu-grab') || card.scrollTop <= 0;
     }
 
     function ugoku(ev) {
@@ -526,7 +569,7 @@
         if (Math.abs(dy) < 8 && dx < 8) { return; }   /* まだ向きが決まらない */
         if (dy > 0 && dy > dx && ue) {
           kimatta = true;
-          el.pop.classList.add('is-drag');
+          pop.classList.add('is-drag');
         } else {
           oshiteru = false;        /* 上むき・横むきは、ふつうのスクロールに任せる */
           return;
@@ -534,8 +577,8 @@
       }
 
       var d = Math.max(0, dy);
-      el.card.style.transform = 'translateY(' + d + 'px)';
-      el.pop.style.setProperty('--d', String(Math.max(0, 1 - d / 420)));
+      card.style.transform = 'translateY(' + d + 'px)';
+      pop.style.setProperty('--d', String(Math.max(0, 1 - d / 420)));
       if (ev.cancelable) { ev.preventDefault(); }
     }
 
@@ -543,18 +586,18 @@
       if (!oshiteru) { return; }
       oshiteru = false;
       var susunda = saigoY - hajimeY;
-      el.pop.classList.remove('is-drag');
-      el.card.style.transform = '';
-      el.pop.style.removeProperty('--d');
-      if (kimatta && susunda > 86) { tojiru(); }
+      pop.classList.remove('is-drag');
+      card.style.transform = '';
+      pop.style.removeProperty('--d');
+      if (kimatta && susunda > 86) { toji(); }
       kimatta = false;
     }
 
-    el.card.addEventListener('touchstart', sawaru, { passive: true });
-    el.card.addEventListener('touchmove', ugoku, { passive: false });
-    el.card.addEventListener('touchend', hanasu);
-    el.card.addEventListener('touchcancel', hanasu);
-    el.card.addEventListener('mousedown', sawaru);
+    card.addEventListener('touchstart', sawaru, { passive: true });
+    card.addEventListener('touchmove', ugoku, { passive: false });
+    card.addEventListener('touchend', hanasu);
+    card.addEventListener('touchcancel', hanasu);
+    card.addEventListener('mousedown', sawaru);
     document.addEventListener('mousemove', ugoku);
     document.addEventListener('mouseup', hanasu);
     /* 指やマウスを はなしたことを取りこぼすと、画面が
@@ -562,8 +605,9 @@
     document.addEventListener('pointerup', hanasu);
     document.addEventListener('pointercancel', hanasu);
     window.addEventListener('blur', hanasu);
-    el.card.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
-  })();
+    card.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+  }
+  harau(el.pop, el.card, function () { return aita; }, tojiru);
 
   /* ---------- つなぐ ---------- */
 
@@ -653,9 +697,367 @@
 
   window.addEventListener('resize', habawo);
 
+  /* ============================================================
+     マイプレイリスト（1人に1つ）
+
+     ・入れた曲は localStorage の afro.music.list に
+         { name: '名前', ids: ['曲の id', …] }
+       の形で入るだけ。サーバーには何も送らない
+     ・「友だちに送る」は、URL のうしろに曲の id と名前を付けたもの
+         music#list=fukukitaru.goldship&n=名前
+       # より後ろはサーバーに届かないので、だれにも記録されない
+     ・サイトから消えた曲の id が入っていても、だまって飛ばす
+     ============================================================ */
+
+  var KAGI = 'afro.music.list';
+  var KARI = 'マイプレイリスト';      /* 名前をつけていないときの名前 */
+  var mine = { name: '', ids: [] };
+  var moratta = null;                 /* URLで送られてきたリスト。無ければ null */
+
+  var p = {};
+  ['Bar', 'Open', 'BarArt', 'BarName', 'BarSub', 'BarGo', 'Pop', 'PopBg', 'Card', 'Close', 'Art', 'Okuri',
+   'Dai', 'Name', 'Kaku', 'Sub', 'Btns', 'Go', 'Okuru', 'Morau', 'Tasu', 'Kara', 'Rows', 'Memo',
+   'Fuda', 'FudaTxt', 'FudaBtn'].forEach(function (k) { p[k] = document.getElementById('pl' + k); });
+
+  function bango(id) {
+    for (var i = 0; i < tracks.length; i++) { if (tracks[i].id === id) { return i; } }
+    return -1;
+  }
+
+  /* 知らない id と、かぶりを落とす。人から来たものも必ずここを通す */
+  function totonoeru(o) {
+    var ids = [];
+    ((o && o.ids) || []).forEach(function (id) {
+      if (bango(id) >= 0 && ids.indexOf(id) < 0) { ids.push(id); }
+    });
+    return { name: String((o && o.name) || '').replace(/\s+/g, ' ').trim().slice(0, 16), ids: ids };
+  }
+
+  function yomu() {
+    try { mine = totonoeru(JSON.parse(localStorage.getItem(KAGI) || '{}')); } catch (err) { /* 使えないときは空のまま */ }
+  }
+
+  function shimau() {
+    try { localStorage.setItem(KAGI, JSON.stringify(mine)); return true; } catch (err) { return false; }
+  }
+
+  function utsushi(o) { return { name: o.name, ids: o.ids.slice() }; }
+
+  /* 変えたら、しまって、見えているところを全部そろえる */
+  function kawatta() {
+    var hozon = shimau();
+    if (!mine.ids.length && moto === 'mine') { moto = 'all'; }
+    plHyoji();
+    ichiwo();
+    return hozon;
+  }
+
+  function nagasaGokei(ids) {
+    var s = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var n = byosu[bango(ids[i])];
+      if (!n) { return ''; }          /* まだ長さの分からない曲がある */
+      s += n;
+    }
+    return '・' + Math.max(1, Math.round(s / 60)) + '分';
+  }
+
+  function hyoshi(el, ids) {
+    var n = ids.length >= 4 ? 4 : (ids.length ? 1 : 0);
+    var h = '';
+    for (var i = 0; i < n; i++) { h += '<i style="background-image:url(&#39;' + e(art(tracks[bango(ids[i])])) + '&#39;)"></i>'; }
+    el.className = 'pl-hyoshi is-' + n;
+    el.innerHTML = h || '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  }
+
+  var BATSU = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var SEN = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
+
+  function plHyoji() {
+    if (!p.Bar) { return; }
+
+    /* 一覧の ＋ */
+    [].forEach.call(list.querySelectorAll('.mu-add'), function (b) {
+      var t = tracks[Number(b.getAttribute('data-a'))];
+      var haitteru = mine.ids.indexOf(t.id) >= 0;
+      b.classList.toggle('is-in', haitteru);
+      b.setAttribute('aria-pressed', haitteru ? 'true' : 'false');
+      b.setAttribute('aria-label', t.title + (haitteru ? ' をプレイリストからぬく' : ' をプレイリストに入れる'));
+    });
+
+    /* 一覧の上の帯 */
+    var kazu = mine.ids.length;
+    hyoshi(p.BarArt, mine.ids);
+    p.BarName.textContent = mine.name || KARI;
+    p.BarSub.textContent = kazu ? kazu + '曲' + nagasaGokei(mine.ids) : '曲の ＋ を押すと、ここに入る';
+    p.BarGo.hidden = !kazu;
+    p.Bar.hidden = false;
+
+    /* リストの画面 */
+    var o = moratta || mine;
+    var n = o.ids.length;
+    hyoshi(p.Art, o.ids);
+    p.Name.textContent = o.name || (moratta ? 'プレイリスト' : KARI);
+    p.Dai.disabled = !!moratta;
+    p.Okuri.hidden = !moratta;
+    p.Sub.textContent = n + '曲' + (n ? nagasaGokei(o.ids) : '');
+    p.Btns.hidden = !n;
+    p.Kara.hidden = !!n;
+    p.Memo.hidden = !n || !!moratta;
+    p.Okuru.hidden = !!moratta;
+    p.Morau.hidden = !moratta;
+    p.Morau.textContent = kazu ? 'リストと入れかえる' : '自分のリストにする';
+    p.Tasu.hidden = !moratta || !kazu;  p.Btns.classList.toggle('is-3', !p.Tasu.hidden);
+
+    var h = '';
+    o.ids.forEach(function (id) {
+      var i = bango(id), t = tracks[i];
+      h += '<li data-id="' + e(id) + '"' + (i === ima ? ' class="is-on"' : '') + '>'
+        +  '<button type="button" class="pl-kyoku"><img src="' + e(art(t)) + '" alt="" width="46" height="46">'
+        +  '<span><b>' + e(t.title) + '</b><small>' + (byosu[i] ? jikan(byosu[i]) : '') + '</small></span></button>'
+        +  (moratta ? '' : '<button type="button" class="pl-nuku" aria-label="' + e(t.title) + ' をぬく">' + BATSU + '</button>'
+        +  '<span class="pl-tsumami" aria-hidden="true">' + SEN + '</span>')
+        +  '</li>';
+    });
+    /* 並べかえの途中なら組みなおさない。持っている行が消えてしまう */
+    if (!p.Rows.querySelector('.is-mochi')) { p.Rows.innerHTML = h; }
+  }
+
+  /* ひとことの札。modosu を渡すと「もどす」が付く */
+  var fudaMatsu = 0, fudaModosu = null;
+  function fuda(moji, modosu) {
+    p.FudaTxt.textContent = moji;
+    fudaModosu = modosu || null;
+    p.FudaBtn.hidden = !modosu;
+    p.Fuda.classList.add('is-out');
+    clearTimeout(fudaMatsu);
+    fudaMatsu = setTimeout(function () { p.Fuda.classList.remove('is-out'); }, modosu ? 5000 : 2200);
+  }
+
+  function ireru(t) {
+    var i = mine.ids.indexOf(t.id);
+    if (i < 0) {
+      mine.ids.push(t.id);
+      fuda(kawatta() ? 'プレイリストに入れました' : 'このブラウザでは保存できません。ページをとじると消えます');
+    } else { nuku(t.id); }
+  }
+
+  function nuku(id) {
+    var mae = utsushi(mine);
+    mine.ids.splice(mine.ids.indexOf(id), 1);
+    kawatta();
+    fuda('プレイリストからぬきました', function () { mine = mae; kawatta(); });
+  }
+
+  /* ---- リストの画面の出し入れ。つくりは再生画面と同じ ---- */
+  var plAita = false;
+
+  function plHiraku() {
+    if (plAita || aita) { return; }
+    plAita = true;
+    p.Fuda.classList.remove('is-out');
+    plHyoji();
+    p.Card.scrollTop = 0;
+    p.Pop.hidden = false;
+    tometeoku();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { if (plAita) { p.Pop.classList.add('is-open'); } });
+    });
+  }
+
+  function plTojiru() {
+    if (!plAita) { return; }
+    plAita = false;
+    namaeOwari(true);
+    p.Pop.classList.remove('is-open', 'is-drag');
+    p.Card.style.transform = '';
+    modosu();
+    setTimeout(function () {
+      if (plAita) { return; }
+      p.Pop.hidden = true;
+      if (moratta) {                 /* 見おわったので、URL のうしろも片づける */
+        moratta = null;
+        if (/^#list=/.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search); }
+        plHyoji();
+      }
+    }, 360);
+  }
+
+  /* リストの i 番めから流す。無指定なら頭から（ランダム中はどれか） */
+  function plNagasu(o, id) {
+    if (!o.ids.length) { return; }
+    moto = (o === mine) ? 'mine' : 'okuri';
+    okurareta = utsushi(o);
+    var i = bango(id || o.ids[random ? Math.floor(Math.random() * o.ids.length) : 0]);
+    plTojiru();
+    if (id && i === ima) { ichiwo(); hiraku(); narasu(); return; }
+    erabu(i, true);
+  }
+
+  /* ---- 名前 ---- */
+  function namaeKaku() {
+    if (moratta) { return; }
+    p.Dai.hidden = true;
+    p.Kaku.hidden = false;
+    p.Kaku.value = mine.name;
+    p.Kaku.placeholder = KARI;
+    p.Kaku.focus();
+  }
+  function namaeOwari(ireru) {
+    if (p.Kaku.hidden) { return; }
+    p.Kaku.hidden = true;            /* 先に隠す。blur でもう一度ここへ来るため */
+    p.Dai.hidden = false;
+    if (ireru) { mine = totonoeru({ name: p.Kaku.value, ids: mine.ids }); kawatta(); }
+  }
+
+  /* ---- 送る ---- */
+  function okuriUrl() {
+    return location.origin + location.pathname.replace(/\.html$/, '') + '#list=' + mine.ids.join('.')
+         + (mine.name ? '&n=' + encodeURIComponent(mine.name) : '');
+  }
+
+  function utsusu(url) {
+    var dame = function () { window.prompt('このURLをコピーして送ってください', url); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { fuda('URLをコピーしました'); }, dame);
+    } else { dame(); }
+  }
+
+  function okuru() {
+    var url = okuriUrl();
+    /* スマホは、いつもの「共有」の画面（LINE・Instagram など） */
+    if (navigator.share) {
+      navigator.share({ title: 'アフロ馬のうた', text: '「' + (mine.name || KARI) + '」を作ったよ！', url: url })
+        ['catch'](function (err) { if (!err || err.name !== 'AbortError') { utsusu(url); } });
+      return;
+    }
+    utsusu(url);
+  }
+
+  /* URL にリストが付いていたら、ひらいて見せる */
+  function todoita() {
+    var m = /^#list=([\w.-]+)(?:&n=([^&]*))?/.exec(location.hash);
+    if (!m) { return; }
+    var na = '';
+    try { na = decodeURIComponent(m[2] || ''); } catch (err) { /* こわれた名前は捨てる */ }
+    var o = totonoeru({ name: na, ids: m[1].split('.') });
+    if (!o.ids.length) { return; }
+    /* 自分のリストと同じなら、自分のものとして見せる */
+    moratta = (o.ids.join() === mine.ids.join() && o.name === mine.name) ? null : o;
+    if (aita) { tojiru(); }
+    if (plAita) { plHyoji(); } else { plHiraku(); }
+  }
+
+  function morau(tasu) {
+    var mae = utsushi(mine);
+    mine = tasu ? totonoeru({ name: mine.name, ids: mine.ids.concat(moratta.ids) }) : utsushi(moratta);
+    moratta = null;
+    if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
+    kawatta();
+    p.Card.scrollTop = 0;
+    fuda(tasu ? '自分のリストに足しました' : '自分のリストにしました',
+         mae.ids.length ? function () { mine = mae; kawatta(); } : null);
+  }
+
+  /* ---- 並べかえ。つまみを持って上下に動かす ----
+     持っている行は動かさず、となりの行のほうを入れかえる。
+     持っている行を組みなおすと、指の動きが途中で切れてしまう */
+  function narabekae() {
+    var li = null, y0 = 0, yIma = 0, mawari = 0;
+
+    function awaseru() {
+      li.style.transform = 'translateY(' + (yIma - y0) + 'px)';
+      var d = yIma - y0, tonari;
+      if (d > 0 && (tonari = li.nextElementSibling) && d > tonari.offsetHeight / 2) {
+        y0 += tonari.offsetHeight; li.parentNode.insertBefore(tonari, li); awaseru();
+      } else if (d < 0 && (tonari = li.previousElementSibling) && -d > tonari.offsetHeight / 2) {
+        y0 -= tonari.offsetHeight; li.parentNode.insertBefore(tonari, li.nextElementSibling); awaseru();
+      }
+    }
+    /* はしまで持っていったら、画面のほうを送る */
+    function okuri() {
+      if (!li) { return; }
+      var r = p.Card.getBoundingClientRect(), mae = p.Card.scrollTop;
+      if (yIma > r.bottom - 54) { p.Card.scrollTop += 6; }
+      else if (yIma < r.top + 54) { p.Card.scrollTop -= 6; }
+      if (p.Card.scrollTop !== mae) { y0 -= p.Card.scrollTop - mae; awaseru(); }
+      mawari = requestAnimationFrame(okuri);
+    }
+    function hanasu() {
+      if (!li) { return; }
+      cancelAnimationFrame(mawari);
+      li.style.transform = '';
+      li.classList.remove('is-mochi');
+      li = null;
+      mine.ids = [].map.call(p.Rows.children, function (x) { return x.getAttribute('data-id'); });
+      kawatta();
+    }
+    p.Rows.addEventListener('pointerdown', function (ev) {
+      var t = ev.target.closest('.pl-tsumami');
+      if (!t || li || moratta) { return; }
+      ev.preventDefault();
+      li = t.parentNode; y0 = yIma = ev.clientY;
+      li.classList.add('is-mochi');
+      mawari = requestAnimationFrame(okuri);
+    });
+    document.addEventListener('pointermove', function (ev) { if (li) { yIma = ev.clientY; awaseru(); } });
+    document.addEventListener('pointerup', hanasu);
+    document.addEventListener('pointercancel', hanasu);
+    window.addEventListener('blur', hanasu);
+  }
+
+  function plHajime() {
+    if (!p.Bar || !p.Pop) { return; }
+    yomu();
+
+    list.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.mu-add');
+      if (b) { ireru(tracks[Number(b.getAttribute('data-a'))]); }
+    });
+    p.Open.addEventListener('click', plHiraku);
+    p.BarGo.addEventListener('click', function () { plNagasu(mine); });
+    p.Go.addEventListener('click', function () { plNagasu(moratta || mine); });
+    p.Rows.addEventListener('click', function (ev) {
+      var id = ev.target.closest('li') && ev.target.closest('li').getAttribute('data-id');
+      if (ev.target.closest('.pl-nuku')) { nuku(id); }
+      else if (ev.target.closest('.pl-kyoku')) { plNagasu(moratta || mine, id); }
+    });
+    p.Close.addEventListener('click', plTojiru);
+    p.PopBg.addEventListener('click', plTojiru);
+    p.Okuru.addEventListener('click', okuru);
+    p.Morau.addEventListener('click', function () { morau(false); });
+    p.Tasu.addEventListener('click', function () { morau(true); });
+    p.Dai.addEventListener('click', namaeKaku);
+    p.Kaku.addEventListener('blur', function () { namaeOwari(true); });
+    p.Kaku.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) { return; }   /* 漢字をえらんでいる途中 */
+      if (ev.key === 'Enter') { p.Kaku.blur(); }
+      if (ev.key === 'Escape') { ev.stopPropagation(); namaeOwari(false); }
+    });
+    p.FudaBtn.addEventListener('click', function () {
+      if (fudaModosu) { fudaModosu(); fudaModosu = null; }
+      p.Fuda.classList.remove('is-out');
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (plAita && (ev.key === 'Escape' || ev.key === 'Esc')) { plTojiru(); }
+    });
+    harau(p.Pop, p.Card, function () { return plAita; }, plTojiru);
+    narabekae();
+
+    /* べつのタブで変えたら、こちらもそろえる。古いほうで上書きしないため */
+    window.addEventListener('storage', function (ev) {
+      if (ev.key === KAGI) { yomu(); plHyoji(); ichiwo(); }
+    });
+    window.addEventListener('hashchange', todoita);
+
+    plHyoji();
+    todoita();
+  }
+
   /* ---------- はじまり ---------- */
 
   tsukuru();
+  plHajime();
   nagasa();
   /* はじめは一覧だけ。曲をえらんで、はじめて再生画面が出る */
 })();

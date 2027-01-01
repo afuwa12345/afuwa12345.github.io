@@ -323,7 +323,7 @@
   }
   .mu-row:active { transform: scale(.985); }
   @media (hover: hover) {
-    .mu-row:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(0,0,0,.52); }
+    .mu-row:hover { box-shadow: 0 16px 34px rgba(0,0,0,.52); }
   }
 
   /* うしろに敷いたジャケット。文字のところに曲の色がにじむ */
@@ -552,8 +552,168 @@
     position: fixed; left: 0; right: 0; width: 100%; overflow: hidden;
   }
 
+  /* ===== マイプレイリスト =====
+     えらんだ曲は、その人のブラウザの中（localStorage の afro.music.list）に
+     入るだけ。サーバーには何も送らない。動きは js/music.js の下のほう */
+
+  /* 一覧の上の帯。曲を足しても高さが変わらないこと。
+     変わると、＋を押した指の下で一覧がずれてしまう */
+  .pl-bar {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    height: 76px; margin: 20px 0 0; padding: 0 12px; overflow: hidden;
+    border-radius: 18px; border: 1px solid rgba(201,166,255,.34);
+    background: linear-gradient(100deg, #3A2470 0%, #2A1C52 52%, #1D1538 100%);
+    box-shadow: 0 10px 26px rgba(0,0,0,.4);
+  }
+  .pl-bar[hidden] { display: none; }
+  .pl-open {
+    flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; gap: 13px;
+    border: 0; padding: 0; background: transparent; color: inherit; font: inherit;
+    text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  /* 表紙。入れた曲のジャケットを4枚まで組む */
+  .pl-hyoshi {
+    position: relative; flex: 0 0 auto; width: 52px; height: 52px; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    border-radius: 11px; background: #1A1230;
+    box-shadow: 0 5px 14px rgba(0,0,0,.5);
+  }
+  .pl-hyoshi i { display: block; background: #2C2050 center / cover; }
+  .pl-hyoshi.is-1 i { grid-area: 1 / 1 / 3 / 3; }
+  .pl-hyoshi.is-0 { border: 1.5px dashed rgba(201,166,255,.5); box-shadow: none; }
+  .pl-hyoshi.is-0 svg { grid-area: 1 / 1 / 3 / 3; margin: auto; color: #C9A6FF; }
+  .pl-txt { min-width: 0; display: block; }
+  .pl-name {
+    display: block; font-family: 'Dela Gothic One', sans-serif; font-size: 14px; line-height: 1.5; color: #fff;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pl-sub {
+    display: block; font-size: 11px; font-weight: 700; color: #BBA9DD; margin-top: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pl-go {
+    flex: 0 0 auto; width: 46px; height: 46px; border: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    background: linear-gradient(160deg, #C9A6FF, #8A5CF0); color: #17102A;
+    -webkit-tap-highlight-color: transparent; transition: transform .14s;
+  }
+  .pl-go:active { transform: scale(.94); }
+  .pl-go[hidden] { display: none; }
+
+  /* 曲の右上の ＋。押せるところは 42px、見た目は 27px */
+  .mu-list > li { position: relative; }
+  .mu-add {
+    position: absolute; top: 0; right: 0; z-index: 2; width: 42px; height: 42px;
+    display: flex; align-items: flex-start; justify-content: flex-end; padding: 5px;
+    border: 0; background: transparent; color: #fff; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform .16s;
+  }
+  .mu-add i {
+    width: 27px; height: 27px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: rgba(14,9,26,.72); border: 1.5px solid rgba(255,255,255,.7);
+    transition: background .18s, border-color .18s, transform .18s;
+  }
+  .mu-add:active i { transform: scale(.86); }
+  .mu-add .ok { display: none; }
+  .mu-add.is-in i { background: #8A5CF0; border-color: #E3D2FF; }
+  .mu-add.is-in .ok { display: block; }
+  .mu-add.is-in .tasu { display: none; }
+  @media (hover: hover) {
+    .mu-list > li:hover .mu-row, .mu-list > li:hover .mu-add { transform: translateY(-3px); }
+  }
+
+  /* リストの画面。出しかたは再生画面（.mu-pop）と同じ */
+  .pl-card { min-height: min(560px, 80vh); }
+  .pl-atama { display: flex; align-items: center; gap: 15px; padding: 12px 40px 16px 0; }
+  .pl-atama .pl-hyoshi { width: 92px; height: 92px; border-radius: 15px; }
+  .pl-okuri { display: block; font-size: 11px; font-weight: 900; color: #C9A6FF; margin-bottom: 3px; }
+  .pl-okuri[hidden] { display: none; }
+  .pl-dai {
+    display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 4px 0; border: 0;
+    background: transparent; color: #fff; text-align: left; cursor: pointer;
+    font-family: 'Dela Gothic One', sans-serif; font-size: 18px; line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pl-dai span { overflow-wrap: anywhere; }
+  .pl-dai svg { flex: 0 0 auto; color: #A396BE; }
+  .pl-dai:disabled { cursor: default; color: #fff; }
+  .pl-dai:disabled svg, .pl-dai[hidden] { display: none; }
+  /* 16px より小さいと、iPhone が画面ごと拡大してしまう */
+  .pl-kaku {
+    width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 10px;
+    border: 1.5px solid #C9A6FF; background: rgba(0,0,0,.34); color: #fff;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 16px;
+  }
+  .pl-kaku[hidden] { display: none; }
+  .pl-migi { flex: 1 1 auto; min-width: 0; }
+
+  .pl-btns { display: flex; flex-wrap: wrap; gap: 9px; }
+  .pl-btn {
+    flex: 1 1 130px; min-height: 48px; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1.5px solid rgba(201,166,255,.5); background: rgba(201,166,255,.12); color: #EDE2FF;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 14px; font-weight: 900;
+    -webkit-tap-highlight-color: transparent; transition: transform .14s;
+  }
+  .pl-btn:active { transform: scale(.97); }
+  .pl-btn.is-omo { border-color: transparent; background: linear-gradient(160deg, #C9A6FF, #8A5CF0); color: #17102A; }
+  .pl-btns.is-3 .is-omo { flex-basis: 100%; }   /* 3つのときは、再生だけ1段まるごと */
+  .pl-btn[hidden], .pl-btns[hidden] { display: none; }
+
+  .pl-rows { list-style: none; margin: 16px -6px 0; padding: 0; }
+  .pl-rows li {
+    position: relative; display: flex; align-items: center; border-radius: 13px;
+    -webkit-user-select: none; user-select: none;
+  }
+  .pl-rows li.is-on { background: rgba(138,92,240,.24); }
+  .pl-rows li.is-mochi { z-index: 2; background: #43307A; box-shadow: 0 12px 26px rgba(0,0,0,.5); }
+  .pl-kyoku {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 11px;
+    padding: 7px 4px 7px 6px; border: 0; background: transparent; color: inherit; font: inherit;
+    text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .pl-kyoku img { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 9px; object-fit: cover; display: block; }
+  .pl-kyoku b {
+    display: block; font-size: 13.5px; font-weight: 900; color: #F2ECFA; line-height: 1.45;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pl-kyoku small { display: block; font-size: 11px; color: #A396BE; }
+  .pl-rows li.is-on b { color: #DCC4FF; }
+  .pl-kyoku > span { min-width: 0; }
+  .pl-nuku, .pl-tsumami {
+    flex: 0 0 auto; width: 42px; height: 52px; border: 0; background: transparent; color: #9C8EBA;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* つまみの上では、ページを動かさずに指についてこさせる */
+  .pl-tsumami { touch-action: none; cursor: grab; }
+  .pl-kara { padding: 34px 10px 30px; text-align: center; color: #B3A4CE; font-size: 13.5px; line-height: 2; }
+  .pl-kara[hidden] { display: none; }
+  .pl-kara i {
+    display: inline-flex; vertical-align: -7px; width: 25px; height: 25px; margin: 0 3px; border-radius: 50%;
+    align-items: center; justify-content: center; border: 1.5px solid rgba(255,255,255,.7); color: #fff;
+  }
+  .pl-memo { margin: 18px 2px 0; font-size: 11px; line-height: 1.9; color: #9184AC; }
+  .pl-memo[hidden] { display: none; }
+
+  /* ひとこと知らせる札 */
+  .pl-fuda {
+    position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 460;
+    display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box;
+    padding: 11px 18px; border-radius: 14px; background: #F4EDFF; color: #26194A;
+    font-size: 13px; font-weight: 900; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    opacity: 0; transform: translate(-50%, 14px); pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .pl-fuda.is-out { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .pl-fuda button {
+    flex: 0 0 auto; margin: -6px -8px -6px 0; padding: 8px 10px; border: 0; border-radius: 9px; cursor: pointer;
+    background: #DCC9FF; color: #4A2A9A; font: inherit;
+  }
+  .pl-fuda button[hidden] { display: none; }
+
   @media (max-width: 380px) {
     .mu-list { gap: 8px; }
+    .pl-btn { font-size: 12.5px; padding: 8px 8px; }
     .mu-rowname { font-size: 11px; }
     .mu-rowby { font-size: 9px; }
     .mu-rowtxt { padding: 7px 6px 9px; }
@@ -570,7 +730,7 @@
   /* 動きを減らす設定の人には、回転と点滅を止める */
   @media (prefers-reduced-motion: reduce) {
     .mu-disc, .mu-eq i { animation: none !important; }
-    .mu-discwrap, .mu-disc { transition: none; }
+    .mu-discwrap, .mu-disc, .pl-fuda { transition: none; }
   }
 </style>
 <!-- ldjson --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://afro-horse.com/"},{"@type":"ListItem","position":2,"name":"MUSIC","item":"https://afro-horse.com/music"}]}</script><!-- /ldjson -->
@@ -601,6 +761,20 @@
            alt="MUSIC アフロ馬のうた" width="1400" height="637"
            fetchpriority="high" decoding="async">
           </header>
+
+    <!-- マイプレイリストの帯。中身は js/music.js が入れる -->
+    <div class="pl-bar" id="plBar" hidden>
+      <button type="button" class="pl-open" id="plOpen">
+        <span class="pl-hyoshi" id="plBarArt" aria-hidden="true"></span>
+        <span class="pl-txt">
+          <span class="pl-name" id="plBarName"></span>
+          <span class="pl-sub" id="plBarSub"></span>
+        </span>
+      </button>
+      <button type="button" class="pl-go" id="plBarGo" aria-label="プレイリストを再生" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z"/></svg>
+      </button>
+    </div>
 
     <div class="mu-listhead" id="muListHead" hidden>
       <b>曲の一覧</b><span class="mu-count" id="muCount"></span>
@@ -768,6 +942,48 @@
         <div class="mu-lyr" id="muLyr" hidden></div>
   </section>
 </div>
+
+<!-- プレイリストの画面。自分のリストと、URLで送られてきたリストの両方に使う -->
+<div class="mu-pop" id="plPop" hidden>
+  <div class="mu-pop-bg" id="plPopBg"></div>
+  <section class="mu-pop-card pl-card" id="plCard" role="dialog" aria-modal="true" aria-label="プレイリスト">
+    <div class="mu-grab" aria-hidden="true"><i></i></div>
+    <button type="button" class="mu-close" id="plClose" aria-label="とじる">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="pl-atama">
+      <span class="pl-hyoshi" id="plArt" aria-hidden="true"></span>
+      <div class="pl-migi">
+        <span class="pl-okuri" id="plOkuri" hidden>送られてきたプレイリスト</span>
+        <button type="button" class="pl-dai" id="plDai" aria-label="名前を変える">
+          <span id="plName"></span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>
+        </button>
+        <input class="pl-kaku" id="plKaku" type="text" maxlength="16" autocomplete="off" aria-label="プレイリストの名前" hidden>
+        <span class="pl-sub" id="plSub"></span>
+      </div>
+    </div>
+    <div class="pl-btns" id="plBtns">
+      <button type="button" class="pl-btn is-omo" id="plGo">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1l-10.6-6.8A.6.6 0 0 0 8 5.2z"/></svg>
+        まとめて再生
+      </button>
+      <button type="button" class="pl-btn" id="plOkuru">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="m21 3-6.5 18-4-7.5L3 9.5z"/></svg>
+        友だちに送る
+      </button>
+      <button type="button" class="pl-btn" id="plMorau" hidden></button>
+      <button type="button" class="pl-btn" id="plTasu" hidden>リストに足す</button>
+    </div>
+    <div class="pl-kara" id="plKara" hidden>
+      まだ曲が入っていません。<br>曲の右上の<i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i>を押すと、ここに入ります。
+    </div>
+    <ol class="pl-rows" id="plRows"></ol>
+    <p class="pl-memo" id="plMemo" hidden>リストは、いま使っているブラウザの中に保存されます。サイトのデータを消すとなくなるので、「友だちに送る」で自分にも送っておくと、そのURLからもとにもどせます。</p>
+  </section>
+</div>
+
+<div class="pl-fuda" id="plFuda" role="status"><span id="plFudaTxt"></span><button type="button" id="plFudaBtn" hidden>もどす</button></div>
 
 <audio id="muAudio" preload="metadata" playsinline></audio>
 
