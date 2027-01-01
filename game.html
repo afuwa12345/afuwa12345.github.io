@@ -114,7 +114,15 @@
     <div class="shelf">
       <div class="shelf-head sh-act"><b>うごかす</b><span class="sh-en">ACTION</span><span class="sh-line"></span></div>
       <div class="games">
-      <a class="game-card wide" href="game/hanetsuki" data-game="hanetsuki" data-date="2027-01-05">
+      <a class="game-card wide" href="game/koma" data-game="koma" data-date="2027-01-06">
+        <span class="game-badge">うでだめし</span>
+        <span class="game-shot icon"><img src="images/icon/koma.webp" alt="" loading="lazy" width="320" height="323"></span>
+        <span class="game-body">
+          <span class="game-name">アフロこままわし</span>
+          <p class="game-desc">ひもを巻いて、まわし続ける</p>
+        </span>
+      </a>
+      <a class="game-card" href="game/hanetsuki" data-game="hanetsuki" data-date="2027-01-05">
         <span class="game-badge">たいせん</span>
         <span class="game-shot icon"><img src="images/icon/hanetsuki.webp" alt="" loading="lazy" width="320" height="320"></span>
         <span class="game-body">
@@ -599,6 +607,7 @@
     tako: function (v) { return v + 'm'; },
     kakizome: function (v) { return v + '点'; },
     hanetsuki: function (v) { return v + '点'; },
+    koma: function (v) { return v + '点'; },
     gomoku: function (v) { return v + '点'; },
     tower:  function (v) { return v + '段'; },
     find:   function (v) { return v + '問'; },

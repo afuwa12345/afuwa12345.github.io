@@ -309,6 +309,15 @@
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
       hat:  [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
     },
+    /* こままわし。**まわり続ける曲。** ぐるぐる同じ形が返ってくる音型にして、
+       独楽が回っている間じゅう鳴っていても飽きないようにする */
+    koma: {
+      bpm: 112, root: 247, scale: SCALE_MIN, wave: 'triangle',
+      lead: [0, 2, 4, 2, 5, 4, 2, 0, 4, 5, 7, 5, 4, 2, 0, null],
+      bass: [0, null, 0, null, 5, null, 5, null, 3, null, 3, null, 4, null, 4, null],
+      kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+      hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]
+    },
     /* はねつき。**打ち合いの曲。** 打ち返すたびに速くなるゲームなので、
        曲のほうは走らせず、拍をはっきり刻んで的をつくる */
     hanetsuki: {
@@ -418,7 +427,7 @@
   var Sfx = {
     unlock: function () { ready(); },
 
-    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma / fukuwarai / mochi1 / mochi2 / mochi3 / tako / kakizome / hanetsuki） */
+    /* BGMを鳴らす。名前は SONGS のキー（jump / catch / whack / memory / gate / pair / tower / dodge / find / race / mori / osero / kuzushi / gomoku / gyoretsu / awase / nobori / sugoroku / tsumiki / meiro / bakudan / odori / tobashi / daruma / fukuwarai / mochi1 / mochi2 / mochi3 / tako / kakizome / hanetsuki / koma） */
     bgm: function (name) {
       if (!SONGS[name]) return;
       this.bgmStop();
