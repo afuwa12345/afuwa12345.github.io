@@ -266,7 +266,9 @@
     });
   }
 
-  function erabu(i, sugu) {
+  /* shizuka … 曲が終わって自動で進むとき。再生画面をとじている人の前に
+     勝手に出てこないように、ひらかずに鳴らす */
+  function erabu(i, sugu, shizuka) {
     if (i < 0 || i >= tracks.length) { return; }
     var t = tracks[i];
     ima = i;
@@ -296,7 +298,7 @@
     rows.forEach(function (r, n) { r.classList.toggle('is-on', n === i); });
     shirase(t);
 
-    if (sugu) { hiraku(); narasu(); }
+    if (sugu) { if (!shizuka) { hiraku(); } narasu(); }
   }
 
   function narasu() {
@@ -308,16 +310,15 @@
 
   function kiru() { el.audio.pause(); }
 
+  /* 次の曲へ。最後の曲の次は、1曲目にもどる */
   function tsugi(temotode) {
     if (random && tracks.length > 1) {
       var n = ima;
       while (n === ima) { n = Math.floor(Math.random() * tracks.length); }
-      erabu(n, true);
+      erabu(n, true, !temotode);
       return;
     }
-    if (ima + 1 < tracks.length) { erabu(ima + 1, true); }
-    else if (temotode || kurikaesi) { erabu(0, true); }
-    else { kiru(); }                          // 最後まで来たら、そこで止まる
+    erabu((ima + 1) % tracks.length, true, !temotode);
   }
 
   function mae() {
@@ -619,10 +620,17 @@
   el.audio.addEventListener('play', function () { sugata(true); if (ac) { if (ac.state === 'suspended') { ac.resume(); } tomeru(); egaku(); } });
   el.audio.addEventListener('pause', function () {
     sugata(false); tomeru();
-    sashikae();                 /* 止まっている間に差しかえておく */
+    /* 止まっている間に差しかえておく。ただし曲が終わったときはやらない。
+       ここで差しかえると「終わった」の合図が消えて、次の曲に行かなくなる */
+    if (!el.audio.ended) { sashikae(); }
   });
   el.audio.addEventListener('ended', function () {
-    if (kurikaesi && tracks.length === 1) { el.audio.currentTime = 0; narasu(); return; }
+    /* リピート中は、ランダムより先に、いまの曲をもう一度 */
+    if (kurikaesi) {
+      if (!sashikae(0)) { el.audio.currentTime = 0; }
+      narasu();
+      return;
+    }
     tsugi(false);
   });
   el.audio.addEventListener('loadedmetadata', function () {
