@@ -53,7 +53,7 @@ RULES = [
     # ゲームと道具
     (lambda p: p.startswith('game/'), '0.8', 'monthly'),
     (lambda p: p.startswith('tool/') or p in (
-        'tools.html', 'umamei.html', 'type16.html', 'ticket.html',
+        'tools.html', 'umamei.html', 'type16.html', 'ticket.html', 'kimeru.html',
         'afuwa_quiz.html', 'radio.html', 'afrohorse_characters.html'),
      '0.8', 'monthly'),
     # お約束ごと

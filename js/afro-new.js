@@ -10,9 +10,23 @@
    帯ごと出さない。「新着」が古びると逆効果なため。
    ============================================================ */
 
-var NEW_MADE = '2027-01-01';
+var NEW_MADE = '2027-01-02';
 
 var NEWS = [
+  {
+    "kind": "あそび",
+    "title": "アフロ馬で決めよう",
+    "href": "kimeru",
+    "pic": "images/kimeru/icon.webp",
+    "date": "2027-01-02"
+  },
+  {
+    "kind": "ゲーム",
+    "title": "アフロもちつき",
+    "href": "game/mochi",
+    "pic": "images/icon/mochi.webp",
+    "date": "2027-01-02"
+  },
   {
     "kind": "ゲーム",
     "title": "アフロふくわらい",
@@ -33,19 +47,5 @@ var NEWS = [
     "href": "music",
     "pic": "images/music/tenkatore.webp",
     "date": "2027-01-01"
-  },
-  {
-    "kind": "ゲーム",
-    "title": "アフロだるま",
-    "href": "game/daruma",
-    "pic": "images/icon/daruma.webp",
-    "date": "2026-12-31"
-  },
-  {
-    "kind": "本",
-    "title": "誕生馬366",
-    "href": "https://www.amazon.co.jp/dp/B0HY6JZJZB",
-    "pic": "images/kyouuma/hon-icon.webp",
-    "date": "2026-12-30"
   }
 ];

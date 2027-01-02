@@ -50,6 +50,9 @@
   .sm-tate:hover img { animation: none; transform: scale(1.18); }
 }
 
+/* 右下の小島。島の絵は動かさず、看板だけ動かす */
+.sm-tate.sm-kojima .kj { animation: none; transform: none; }
+
 /* ---- 飾り ---- */
 .sm-kazari { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .sm-sora { z-index: 3; }

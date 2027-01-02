@@ -35,7 +35,7 @@ OYA = {
     'nyumon': 'koza', 'nyumon-baken': 'koza', 'nyumon-course': 'koza',
     'nyumon-umabashira': 'koza', 'nyumon-yougo': 'koza',
     'afrohorse_characters': 'world', 'kyou': 'world', 'maker': 'world',
-    'radio': 'world', 'type16': 'world',
+    'radio': 'world', 'type16': 'world', 'kimeru': 'world',
     'afuwa_quiz': 'game',
 }
 

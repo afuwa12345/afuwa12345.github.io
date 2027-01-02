@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>アフロ馬で決めよう｜おごる人・罰ゲームをレースで決める</title>
+<meta name="description" content="おごる人、買い出し、罰ゲームをアフロ馬のレースで決めよう。みんなの名前を馬につけて走らせるだけ。2〜8人、登録なしの無料です。だれが選ばれるかは完全にランダムで、結果は画像で送れます。">
+<link rel="canonical" href="https://afro-horse.com/kimeru">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico">
+<meta name="theme-color" content="#FFD21F">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afro-horse.com/kimeru">
+<meta property="og:site_name" content="AFRO Horse">
+<meta property="og:title" content="アフロ馬で決めよう">
+<meta property="og:description" content="おごる人も罰ゲームも、アフロ馬のレースで決めよう。名前を入れて「出走！」を押すだけ。">
+<meta property="og:image" content="https://afro-horse.com/images/ogp/kimeru.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AFUWA12345">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8NV6044LPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8NV6044LPZ');
+</script>
+
+<!-- 広告のコードは入れていない。下に出る広告が「出走！」とレースにかぶるため -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<style>
+  :root { --ink: #1d1410; --yel: #FFD21F; --red: #E8321E; --paper: #FFF9E6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--yel); color: var(--ink); font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 700;
+         -webkit-tap-highlight-color: transparent; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  .dela { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; }
+
+  /* ===== 入れる画面 ===== */
+  #in { min-height: 100%; padding: 18px 16px 120px; max-width: 520px; margin: 0 auto; }
+  #in header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  #in header a { color: inherit; text-decoration: none; font-size: 14px; }
+  h1 { margin: 0 0 10px; }
+  h1 img { display: block; width: min(100%, 400px); height: auto; margin: 0 auto; }
+  .lead { margin: 0 0 18px; font-size: 15px; line-height: 1.7; }
+  .box { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 16px 14px; margin-bottom: 14px; }
+  .box h2 { margin: 0 0 11px; font-size: 16px; font-weight: 900; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 2px solid var(--ink); background: #fff; border-radius: 999px; padding: 9px 15px; font-size: 15px; font-weight: 900; }
+  .chip.on { background: var(--ink); color: var(--yel); }
+  #dai { width: 100%; margin-top: 10px; padding: 12px 13px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 16px; }
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .who .chip { border-radius: 12px; padding: 11px 6px; }
+
+  .row { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+  .row img { width: 46px; height: 46px; object-fit: contain; flex: none; }
+  .row input { flex: 1; min-width: 0; height: 46px; padding: 0 13px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 16px; }
+  .row button { width: 44px; height: 44px; flex: none; border: 0; background: none; font-size: 22px; line-height: 1; opacity: .55; }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  #add { width: 100%; height: 46px; border: 2px dashed var(--ink); border-radius: 12px; background: none; font-weight: 900; font-size: 15px; }
+  .note { font-size: 13px; margin: 11px 0 0; line-height: 1.6; opacity: .8; }
+  .go { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+        background: linear-gradient(to top, var(--yel) 72%, transparent); }
+  .big { display: block; width: 100%; max-width: 488px; margin: 0 auto; height: 62px; border: 3px solid var(--ink); border-radius: 18px;
+         background: var(--red); color: #fff; font-size: 23px; box-shadow: 0 5px 0 var(--ink); }
+  .big:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+
+  /* ===== レース ===== */
+  #race { position: fixed; inset: 0; background: #5bb0e8; overflow: hidden; }
+  #cv { display: block; width: 100%; height: 100%; }
+  #call { position: absolute; left: 0; right: 0; top: calc(12px + env(safe-area-inset-top)); margin: 0 auto;
+          width: min(94%, 560px); min-height: 56px; padding: 9px 14px; display: flex; align-items: center; justify-content: center; text-align: center;
+          background: var(--ink); color: #fff; border-radius: 14px; font-size: clamp(17px, 5vw, 24px); line-height: 1.3; }
+  #call.don { animation: don .26s; }
+  @keyframes don { 0% { scale: 1.12; } 100% { scale: 1; } }
+  #cue { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; pointer-events: none;
+         font-size: clamp(56px, 20vw, 130px); color: #fff; -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; line-height: 1.1; }
+  #cue.shashin { align-items: flex-end; padding-bottom: 13vh; background: linear-gradient(to top, rgba(20,12,8,.75), rgba(20,12,8,.1) 55%); font-size: clamp(44px, 14vw, 100px); color: var(--yel); }
+  #snd { position: absolute; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); height: 44px; padding: 0 14px;
+         border: 2px solid #fff; border-radius: 12px; background: rgba(29,20,16,.7); color: #fff; font-size: 13px; }
+
+  /* ===== けっか ===== */
+  #out { position: fixed; inset: 0; overflow-y: auto; background: var(--yel);
+         background-image: repeating-conic-gradient(from 0deg at 50% 230px, rgba(255,255,255,.34) 0 9deg, transparent 9deg 18deg); }
+  .oi { max-width: 520px; margin: 0 auto; padding: 24px 16px 40px; text-align: center; min-height: 100%; }
+  #oEye { font-size: 16px; font-weight: 900; }
+  #oFace { width: 210px; height: 210px; object-fit: contain; display: block; margin: 6px auto 0; animation: deru .5s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes deru { 0% { transform: scale(.2) rotate(-14deg); } 100% { transform: none; } }
+  #oName { font-size: clamp(36px, 12vw, 62px); line-height: 1.2; overflow-wrap: anywhere; margin: 4px 0 0; }
+  #oWhat { display: inline-block; margin: 8px 0 20px; padding: 8px 22px; background: var(--red); color: #fff; border: 3px solid var(--ink);
+           border-radius: 14px; font-size: clamp(21px, 6.6vw, 32px); transform: rotate(-2deg); }
+  #oList { list-style: none; margin: 0 0 18px; padding: 6px 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; text-align: left; }
+  #oList li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 16px; font-weight: 900; }
+  #oList li + li { border-top: 2px dotted rgba(29,20,16,.25); }
+  #oList img { width: 38px; height: 38px; object-fit: contain; }
+  #oList .j { width: 50px; font-size: 17px; }
+  #oList .n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  #oList .s { font-size: 13px; opacity: .7; }
+  #oList li.ata { color: var(--red); }
+  #send:disabled { opacity: .6; }
+  #sMsg { margin: 8px 0 0; min-height: 1.4em; font-size: 14px; }
+  #sMsg:empty { display: none; }
+  .sub { display: block; width: 100%; max-width: 488px; margin: 14px auto 0; height: 50px; border: 3px solid var(--ink); border-radius: 16px; background: var(--paper); font-weight: 900; font-size: 16px; }
+</style>
+<!-- ldjson --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://afro-horse.com/"},{"@type":"ListItem","position":2,"name":"アフロワールド","item":"https://afro-horse.com/world"},{"@type":"ListItem","position":3,"name":"アフロ馬で決めよう","item":"https://afro-horse.com/kimeru"}]}</script><!-- /ldjson -->
+</head>
+<body>
+
+<main id="in">
+  <header><a href="world">← もどる</a></header>
+  <h1><img src="images/kimeru/ji.webp" alt="アフロ馬で決めよう"></h1>
+  <p class="lead">みんなの名前をアフロ馬につけて走らせます。</p>
+
+  <section class="box">
+    <h2>なにを決める？</h2>
+    <div class="chips" id="dais"></div>
+    <input id="dai" maxlength="12" placeholder="例：そうじする" aria-label="なにを決めるか" hidden>
+    <div class="who" id="who">
+      <button class="chip" type="button" data-w="biri">ビリの人</button>
+      <button class="chip" type="button" data-w="ichi">1着の人</button>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>だれが走る？</h2>
+    <div id="rows"></div>
+    <button id="add" type="button">＋ ふやす</button>
+    <p class="note">2〜8人。だれが選ばれるかは完全にランダムで、確率はみんなおなじです。</p>
+  </section>
+
+  <div class="go"><button class="big dela" id="go" type="button">出走！</button></div>
+</main>
+
+<div id="race" hidden>
+  <canvas id="cv"></canvas>
+  <div id="call" class="dela" aria-live="polite"></div>
+  <div id="cue" class="dela" hidden></div>
+  <button id="snd" type="button">音 ON</button>
+</div>
+
+<div id="out" hidden>
+  <div class="oi">
+    <div id="oEye"></div>
+    <img id="oFace" alt="">
+    <p id="oName" class="dela"></p>
+    <div id="oWhat" class="dela"></div>
+    <ol id="oList"></ol>
+    <button class="big dela" id="send" type="button" disabled>画像を送る</button>
+    <p id="sMsg" aria-live="polite"></p>
+    <button class="sub" id="again" type="button">もう1回</button>
+    <button class="sub" id="back" type="button">メンバーをかえる</button>
+  </div>
+</div>
+
+<script src="js/afro-sfx.js"></script>
+<script src="js/kimeru.js"></script>
+</body>
+</html>

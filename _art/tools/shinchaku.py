@@ -11,6 +11,7 @@ u"""トップに出す「あたらしいもの」の一覧を作る。
     マンガ … その話の投稿URLが js/afro-comics.js に入った日
     曲    … その曲の行が js/afro-music.js に足された日
     本    … index.html の HON_URL に、そのAmazonのURLが入った日
+    あそび … 下の ASOBI（手で書く。ゲーム一覧に入らない遊び場）
     マンガと曲には日付の欄が無いので、履歴から取る。
     絵や音のファイルが入った日では**ない**。あとから絵を作りなおしたり
     曲を軽くしたりすると、その日がぜんぶ「今日」になってしまうため
@@ -147,8 +148,15 @@ def hon():
              'pic': 'images/kyouuma/hon-icon.webp', 'date': hi}]
 
 
+# ゲーム一覧に入らない遊び場。公開した日を手で書く
+ASOBI = [
+    {'kind': u'あそび', 'title': u'アフロ馬で決めよう', 'href': 'kimeru',
+     'pic': 'images/kimeru/icon.webp', 'date': '2027-01-02'},
+]
+
+
 def main():
-    mono = hon() + game() + comic() + music()
+    mono = ASOBI + hon() + game() + comic() + music()
     # ゲームは先の日付のぶんも game.html に入れてある。公開日が来ていないものは出さない
     kyou = datetime.date.today().isoformat()
     mono = [x for x in mono if x['date'] <= kyou]
